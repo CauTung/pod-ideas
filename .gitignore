@@ -6,3 +6,8 @@ Desktop.ini
 # Temp / lock files
 *.tmp
 ~$*
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo

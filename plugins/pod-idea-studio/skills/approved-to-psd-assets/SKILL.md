@@ -1,0 +1,66 @@
+---
+name: approved-to-psd-assets
+description: >-
+  Use this skill in Phase 2 after the Seller approves a specific shirt concept:
+  decompose the approved concept into clean modular Asset Mode PNGs with Nano Banana
+  (no customer text or customer faces baked in) and generate a photoshop-agent-ready
+  PSD layer checklist plus clean Amazon Custom Fields for the Seller.
+---
+
+# Approved To PSD Assets (GĐ 2 — Tách nguyên liệu & Chuẩn PSD)
+
+Chuyển mẫu Concept đã được Seller duyệt thành **bộ nguyên liệu rời sạch nền (Asset Mode)** và **bản hướng dẫn dựng PSD khớp 100% ngàm `photoshop-agent`** để khi đơn về HapiTrack chạy ăn **🟢 XANH** ngay từ đơn đầu.
+
+## Các bước thực hiện
+
+### Bước 1 — Xác nhận đầu vào đã chốt
+1. Xác nhận chính xác file ảnh Concept đã chốt (thường nằm trong `02_concepts\concept_XX.png`) và thư mục dự án chứa nó.
+2. Xác định rõ loại phôi áo trong `photoshop-agent`:
+   - `bootleg_shirt` (`FREEFORM_CUTOUT`)
+   - `frame_memorial_shirt` (`ORIGINAL_CLIP`)
+   - `character_skin_variant_toggle`
+3. Tạo thư mục đầu ra `03_psd_assets\` bên trong cùng thư mục dự án (nếu chưa có).
+
+### Bước 2 — Lập kế hoạch tách nguyên liệu (Asset Mode — BẮT BUỘC)
+Mọi nguyên liệu sinh ra ở bước này phải tuân thủ luật **Asset Mode**:
+- Nền đơn sắc tương phản cao (**đen thuần `#000000`** cho khói/sét/phát sáng hoặc **trắng thuần `#FFFFFF`** cho khung/họa tiết tối).
+- **TUYỆT ĐỐI KHÔNG** có chữ cá nhân hoá của khách (tên riêng, năm, câu quote mẫu) và **TUYỆT ĐỐI KHÔNG** có ảnh mặt người mẫu/thú cưng của khách dính chết vào nền hoặc khung.
+- Giữ nguyên **Safe Zones**: vùng trống rõ ràng giữa áo cho 1–6 ảnh khách và dải thoáng trên/dưới để Designer đặt layer Text / Smart Object `.psb` riêng.
+
+Chia concept đã chốt thành 3–4 file tách biệt:
+1. `01_background_fx.png`: Lớp nền chính và hiệu ứng khí quyển (khói, tia sét, tia sáng, texture retro, mây) với vùng giữa trống thoáng làm Safe Zone đặt ảnh khách.
+2. `02_frame_border.png` *(nếu là áo khung / có viền / có bảng đáy)*: Khung ảnh, vòng hoa, cánh thiên thần hoặc plaque **rỗng lòng hoàn toàn** (lòng khung là màu nền trơn) để Designer cắt/làm Clipping Mask trong 1 phút.
+3. `03_accents_character.png`: Cụm họa tiết phụ, icon trang trí góc, hoặc nhân vật minh hoạ sạch tách khỏi chữ và nền.
+4. *(Tuỳ chọn)* Đặt bản `concept_XX.png` đã chốt làm layer tham khảo tạm thời đặt tên `MẪU PREVIEW` (nhớ tắt mắt hoặc xoá trước khi xuất PSD chính thức nếu không dùng).
+
+### Bước 3 — Gọi `image-generator` xuất nguyên liệu rời
+1. Với từng file cần tách (`01_background_fx.png`, `02_frame_border.png`, `03_accents_character.png`), gọi subagent **`image-generator`** kèm đường dẫn ảnh Concept đã chốt làm ảnh tham khảo.
+2. Nhấn mạnh trong brief từng lần gọi: `NO TEXT, NO WORDS, NO LETTERS, NO PEOPLE FACES, NO SAMPLE PHOTOS, empty center safe zone, isolated on solid pure black/white background, 4:5 vertical`.
+3. Lưu kết quả vào `03_psd_assets\`.
+
+### Bước 4 — Xuất `03_psd_assets\psd-handoff-checklist.md`
+Đọc [psd-layer-blueprints.md](./references/psd-layer-blueprints.md), rồi tạo file `03_psd_assets\psd-handoff-checklist.md` theo đúng phôi áo của dự án, gồm đủ 3 phần:
+1. **Cây Layer & Group PSD chuẩn `photoshop-agent`** (tên group ảnh khách, tên layer Text / Smart Object `.psb`, quy tắc tránh tên cấm như `-Photoroom` + ID hay `Vector Smart Object`).
+2. **Checklist tự kiểm trước khi lưu lên Google Drive `G:`** (quy ước đặt tên `1.psd..9.psd`, kiểm `structural_sig`, tắt/ẩn layer `DEMO` / `MẪU PREVIEW`).
+3. **Bảng Amazon Custom Fields gợi ý cho Seller** (copy gửi thẳng cho Seller cài lên Amazon để HapiTrack bóc tách sạch 100%).
+
+### Bước 5 — Bàn giao
+Trả lời người dùng kèm link `file://` tới các file ảnh trong `03_psd_assets\` và `psd-handoff-checklist.md`. Nhắc: nếu mẫu này bắt đầu ra đơn ngon, có thể gọi tiếp `shirt-variant-scaler` để đẻ nhanh bộ màu `bg1..bg9` hoặc đổi màu da/ngách.
+
+## Scripts hỗ trợ có sẵn (`scripts/`)
+
+Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử dụng (chỉ cần gọi bằng `python`, không cần viết lại từ đầu):
+
+1. **[`scripts/remove_white_bg.py`](./scripts/remove_white_bg.py)** — Tách nền trắng Asset Mode thành PNG RGBA không viền trắng cho in DTG (hỗ trợ `--remove-interior`, `--preserve-box x,y,w,h`, `--resize 2000x2500`, `--verify-dark`):
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/remove_white_bg.py" `
+     --input "01_topper.png" --output "toppers_transparent/01_topper_rgba.png" `
+     --remove-interior --resize 2000x2500
+   ```
+2. **[`scripts/generate_monogram_az.py`](./scripts/generate_monogram_az.py)** — Tạo bộ chữ cái Monogram A–Z chuẩn `2000×2500` RGBA (phủ pattern liền mạch hoặc màu trơn, viền đen + mũi khâu, tự gắn topper lên đỉnh chữ, chừa Safe Zone đáy và xuất kèm contact sheet 6×5):
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/generate_monogram_az.py" `
+     --output-dir "set_red_plaid_AZ" --pattern "03_pattern_red_buffalo_plaid.png" `
+     --topper "toppers_transparent/01_topper_rgba.png" --stitch `
+     --preview-out "preview_sheet_red_AZ.png"
+   ```

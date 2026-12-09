@@ -6,6 +6,8 @@ Thư mục làm việc dành riêng cho khâu lên ý tưởng, test Concept v�
 
 ```text
 d:\pod-ideas\
+├── plugins\
+│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (kèm skills & scripts tái sử dụng)
 ├── reference-packs\                  # Kho "train" Nano Banana (bỏ thêm ảnh mẫu đẹp vào đây)
 │   ├── bootleg-90s\                  # Mẫu áo Bootleg 90s bán chạy + style-dna.md
 │   ├── memorial-frame\               # Mẫu áo Khung / Memorial + style-dna.md
