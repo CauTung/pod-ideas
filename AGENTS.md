@@ -50,4 +50,4 @@ Trước khi kết thúc **bất kỳ lượt chat nào** mà Agent có tạo, s
 ## 4. Quy ước cấu trúc thư mục
 
 - Giữ đúng cấu trúc `projects/YYYY-MM-DD_seller_<ten-mau>/{01_seller_input,02_concepts,03_psd_assets}` và `reference-packs/<style>/`.
-- Không lưu file tạm (`*.tmp`, `~$*`, `Thumbs.db`, `.DS_Store`); `.gitignore` đã cấu hình sẵn để bỏ qua các tệp này.
+- Thư mục đầu ra Photoshop `04_psd_output/` và các file nhị phân nặng `*.psd`, `*.psb` cùng file tạm (`*.tmp`, `~$*`, `Thumbs.db`, `.DS_Store`) đã được cấu hình trong `.gitignore` để không đẩy lên GitHub.

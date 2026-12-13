@@ -1,0 +1,342 @@
+{
+  "archetype": "frame_memorial_cutout_sandwich",
+  "output_dir": "../04_psd_output",
+  "canvas": {
+    "width": 4500,
+    "height": 5400,
+    "dpi": 300
+  },
+  "layers": [
+    {
+      "kind": "png",
+      "layer_name": "01_back_wings_glow",
+      "asset_key": "back",
+      "visible": true
+    },
+    {
+      "kind": "photo_group",
+      "name": "Ảnh Khách",
+      "demo_visible": true,
+      "demo_box": {
+        "x_ratio": 0.3,
+        "y_ratio": 0.28,
+        "w_ratio": 0.4,
+        "h_ratio": 0.4
+      },
+      "bottom_fade_mask": {
+        "start_y_ratio": 0.57,
+        "end_y_ratio": 0.69
+      }
+    },
+    {
+      "kind": "png",
+      "layer_name": "02_front_flowers_glow",
+      "asset_key": "front",
+      "visible": true
+    },
+    {
+      "kind": "text_group",
+      "group_name": "CUSTOM TEXT",
+      "items": [
+        {
+          "layer_name": "CUSTOM TEXT (Above)",
+          "contents": "Custom Text",
+          "fonts": [
+            "VladimirScript",
+            "Vladimir Script",
+            "ScriptMTBold",
+            "Script MT Bold",
+            "BrushScriptMT",
+            "Brush Script MT",
+            "FrenchScriptMT",
+            "French Script MT",
+            "Vivaldii",
+            "Vivaldi",
+            "Georgia-Italic"
+          ],
+          "size_px": 460,
+          "x_ratio": 0.5,
+          "y_ratio": 0.165,
+          "warp_bend": 16,
+          "use_variant_tint": true,
+          "tint_white_mix": 0.78,
+          "effects": {
+            "outer_glow": {
+              "use_variant_tint": true,
+              "opacity": 78,
+              "blur_px": 42
+            },
+            "drop_shadow": {
+              "opacity": 85,
+              "distance_px": 10,
+              "blur_px": 24
+            }
+          }
+        },
+        {
+          "layer_name": "Sunrise",
+          "contents": "SUNRISE",
+          "fonts": [
+            "Georgia-Bold",
+            "Georgia Bold",
+            "TimesNewRomanPS-BoldMT",
+            "Times New Roman Bold",
+            "BookmanOldStyle-Bold",
+            "Georgia"
+          ],
+          "size_px": 106,
+          "x_ratio": 0.108,
+          "y_ratio": 0.665,
+          "tracking": 40,
+          "color": "#F4F6FA",
+          "effects": {
+            "outer_glow": {
+              "use_variant_tint": true,
+              "opacity": 45,
+              "blur_px": 18
+            },
+            "drop_shadow": {
+              "opacity": 92,
+              "distance_px": 8,
+              "blur_px": 22
+            }
+          }
+        },
+        {
+          "layer_name": "00-00-0000",
+          "contents": "00-00-0000",
+          "fonts": [
+            "Georgia-Bold",
+            "Georgia Bold",
+            "TimesNewRomanPS-BoldMT",
+            "Times New Roman Bold",
+            "BookmanOldStyle-Bold",
+            "Georgia"
+          ],
+          "size_px": 96,
+          "x_ratio": 0.108,
+          "y_ratio": 0.698,
+          "tracking": 25,
+          "color": "#F4F6FA",
+          "effects": {
+            "outer_glow": {
+              "use_variant_tint": true,
+              "opacity": 40,
+              "blur_px": 16
+            },
+            "drop_shadow": {
+              "opacity": 92,
+              "distance_px": 8,
+              "blur_px": 22
+            }
+          }
+        },
+        {
+          "layer_name": "Sunset",
+          "contents": "SUNSET",
+          "fonts": [
+            "Georgia-Bold",
+            "Georgia Bold",
+            "TimesNewRomanPS-BoldMT",
+            "Times New Roman Bold",
+            "BookmanOldStyle-Bold",
+            "Georgia"
+          ],
+          "size_px": 106,
+          "x_ratio": 0.892,
+          "y_ratio": 0.665,
+          "tracking": 40,
+          "color": "#F4F6FA",
+          "effects": {
+            "outer_glow": {
+              "use_variant_tint": true,
+              "opacity": 45,
+              "blur_px": 18
+            },
+            "drop_shadow": {
+              "opacity": 92,
+              "distance_px": 8,
+              "blur_px": 22
+            }
+          }
+        },
+        {
+          "layer_name": "00-00-0000",
+          "contents": "00-00-0000",
+          "fonts": [
+            "Georgia-Bold",
+            "Georgia Bold",
+            "TimesNewRomanPS-BoldMT",
+            "Times New Roman Bold",
+            "BookmanOldStyle-Bold",
+            "Georgia"
+          ],
+          "size_px": 96,
+          "x_ratio": 0.892,
+          "y_ratio": 0.698,
+          "tracking": 25,
+          "color": "#F4F6FA",
+          "effects": {
+            "outer_glow": {
+              "use_variant_tint": true,
+              "opacity": 40,
+              "blur_px": 16
+            },
+            "drop_shadow": {
+              "opacity": 92,
+              "distance_px": 8,
+              "blur_px": 22
+            }
+          }
+        },
+        {
+          "layer_name": "Name Here",
+          "contents": "Name Here",
+          "fonts": [
+            "VladimirScript",
+            "Vladimir Script",
+            "ScriptMTBold",
+            "Script MT Bold",
+            "BrushScriptMT",
+            "Brush Script MT",
+            "FrenchScriptMT",
+            "French Script MT",
+            "Vivaldii",
+            "Vivaldi",
+            "Georgia-Italic"
+          ],
+          "size_px": 470,
+          "x_ratio": 0.5,
+          "y_ratio": 0.825,
+          "use_variant_tint": true,
+          "tint_white_mix": 0.78,
+          "effects": {
+            "outer_glow": {
+              "use_variant_tint": true,
+              "opacity": 78,
+              "blur_px": 40
+            },
+            "drop_shadow": {
+              "opacity": 88,
+              "distance_px": 10,
+              "blur_px": 24
+            }
+          }
+        },
+        {
+          "layer_name": "Custom quote",
+          "contents": "CUSTOM QUOTES",
+          "fonts": [
+            "Georgia-Bold",
+            "Georgia Bold",
+            "TimesNewRomanPS-BoldMT",
+            "Times New Roman Bold",
+            "BookmanOldStyle-Bold",
+            "Georgia"
+          ],
+          "size_px": 122,
+          "x_ratio": 0.5,
+          "y_ratio": 0.918,
+          "tracking": 90,
+          "use_variant_tint": true,
+          "tint_white_mix": 0.84,
+          "effects": {
+            "outer_glow": {
+              "use_variant_tint": true,
+              "opacity": 45,
+              "blur_px": 20
+            },
+            "drop_shadow": {
+              "opacity": 88,
+              "distance_px": 8,
+              "blur_px": 20
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "filename": "1.psd",
+      "label": "Gold",
+      "tint": "#F5C249",
+      "assets": {
+        "back": "02_variants_back_rgba/1_gold.png",
+        "front": "03_variants_front_rgba/1_gold.png"
+      }
+    },
+    {
+      "filename": "2.psd",
+      "label": "Silver",
+      "tint": "#DCE6F2",
+      "assets": {
+        "back": "02_variants_back_rgba/2_silver.png",
+        "front": "03_variants_front_rgba/2_silver.png"
+      }
+    },
+    {
+      "filename": "3.psd",
+      "label": "Pink",
+      "tint": "#FF8AB8",
+      "assets": {
+        "back": "02_variants_back_rgba/3_pink.png",
+        "front": "03_variants_front_rgba/3_pink.png"
+      }
+    },
+    {
+      "filename": "4.psd",
+      "label": "Purple",
+      "tint": "#C682FF",
+      "assets": {
+        "back": "02_variants_back_rgba/4_purple.png",
+        "front": "03_variants_front_rgba/4_purple.png"
+      }
+    },
+    {
+      "filename": "5.psd",
+      "label": "Blue",
+      "tint": "#58A6FF",
+      "assets": {
+        "back": "02_variants_back_rgba/5_blue.png",
+        "front": "03_variants_front_rgba/5_blue.png"
+      }
+    },
+    {
+      "filename": "6.psd",
+      "label": "Teal",
+      "tint": "#45E0D0",
+      "assets": {
+        "back": "02_variants_back_rgba/6_teal.png",
+        "front": "03_variants_front_rgba/6_teal.png"
+      }
+    },
+    {
+      "filename": "7.psd",
+      "label": "Red",
+      "tint": "#FF4D5E",
+      "assets": {
+        "back": "02_variants_back_rgba/7_red.png",
+        "front": "03_variants_front_rgba/7_red.png"
+      }
+    },
+    {
+      "filename": "8.psd",
+      "label": "Orange",
+      "tint": "#FF8024",
+      "assets": {
+        "back": "02_variants_back_rgba/8_orange.png",
+        "front": "03_variants_front_rgba/8_orange.png"
+      }
+    },
+    {
+      "filename": "9.psd",
+      "label": "Rainbow",
+      "tint": "#C9B3FF",
+      "assets": {
+        "back": "02_variants_back_rgba/9_rainbow.png",
+        "front": "03_variants_front_rgba/9_rainbow.png"
+      }
+    }
+  ]
+}

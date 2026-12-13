@@ -146,3 +146,12 @@ Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) m
 | `Enter Woman Name` | Text Input | Tên nhân vật nữ |
 | `Enter Man Name` | Text Input | Tên nhân vật nam |
 | `Since / Est. Year` | Text Input | Năm kỷ niệm (tùy chọn) |
+
+---
+
+## 4. Hợp đồng Auto-PSD `.jsx` (`generate_psd_builder.py`)
+
+Khi xuất `psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat` vào `03_psd_assets\`:
+- **Canvas mặc định:** `4500 × 5400 px @ 300 DPI` (`RGB 8-bit`, `maximizeCompatibility = ALWAYS`), artwork `4:5` tự scale vừa khít (`4320 × 5400`) và khóa tọa độ `0.00 px` lệch giữa các file `1.psd..9.psd`.
+- **Group `Ảnh Khách`:** Chứa layer hướng dẫn căn tỷ lệ đặt tên `DEMO` (vùng 40%–50% trung tâm, opacity 25%) + tự gắn Layer Mask gradient mờ đáy trên Group `Ảnh Khách` với phôi `frame_memorial_cutout_sandwich`.
+- **Thư mục xuất:** Mặc định lưu vào `projects/<du-an>/04_psd_output/` (đã ignore khỏi Git trong `.gitignore`); hỗ trợ truyền đích tùy chọn qua `run_build_psd.bat "G:\SKU_NAME"`.

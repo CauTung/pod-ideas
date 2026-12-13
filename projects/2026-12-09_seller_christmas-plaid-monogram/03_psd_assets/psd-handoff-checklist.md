@@ -2,6 +2,8 @@
 
 - **Dự án:** `2026-12-09_seller_christmas-plaid-monogram`
 - **Nhóm Concept đã chốt:** **Nhóm A** ([concept_01.png](file:///d:/pod-ideas/projects/2026-12-09_seller_christmas-plaid-monogram/02_concepts/concept_01.png) — Kẻ Đỏ & [concept_02.png](file:///d:/pod-ideas/projects/2026-12-09_seller_christmas-plaid-monogram/02_concepts/concept_02.png) — Kẻ Xanh)
+- **Dựng PSD tự động 1-click trên máy có Photoshop:**
+  - Chạy [run_build_psd.bat](file:///c:/Users/laptop/Documents/pod-ideas/projects/2026-12-09_seller_christmas-plaid-monogram/03_psd_assets/run_build_psd.bat) (hoặc chạy `run_build_psd.bat "G:\SKU_NAME"`, hoặc mở Photoshop chọn *File → Scripts → Browse...* trỏ tới [build_psd.jsx](file:///c:/Users/laptop/Documents/pod-ideas/projects/2026-12-09_seller_christmas-plaid-monogram/03_psd_assets/build_psd.jsx)) để xuất tự động **`1.psd` & `2.psd` (`4500×5400 px @ 300 DPI`)** vào `04_psd_output\` theo cấu hình [psd_spec.json](file:///c:/Users/laptop/Documents/pod-ideas/projects/2026-12-09_seller_christmas-plaid-monogram/03_psd_assets/psd_spec.json).
 - **Bộ nguyên liệu rời (Asset Mode):**
   - **2 bộ chữ cái hoàn chỉnh A–Z (`2000×2500`, PNG nền trong suốt, đã ghép sẵn Topper + Viền đen + Mũi khâu + Chừa Safe Zone tên khách ở đáy):**
     - Bộ Kẻ Đỏ (26 file `A.png`..`Z.png`): `set_red_plaid_AZ\` — xem tổng quan tại [preview_sheet_red_AZ.png](file:///d:/pod-ideas/projects/2026-12-09_seller_christmas-plaid-monogram/03_psd_assets/preview_sheet_red_AZ.png)

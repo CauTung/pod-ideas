@@ -1,0 +1,324 @@
+{
+  "archetype": "monogram_alphabet",
+  "output_dir": "../04_psd_output",
+  "canvas": {
+    "width": 4500,
+    "height": 5400,
+    "dpi": 300
+  },
+  "layers": [
+    {
+      "kind": "png_set",
+      "group_name": "Initial Letter",
+      "set_key": "letters"
+    },
+    {
+      "kind": "text_group",
+      "group_name": "",
+      "items": [
+        {
+          "layer_name": "CUSTOM NAME (Below)",
+          "contents": "Andrew",
+          "fonts": [
+            "VladimirScript",
+            "Vladimir Script",
+            "ScriptMTBold",
+            "Script MT Bold",
+            "BrushScriptMT",
+            "Brush Script MT",
+            "FrenchScriptMT",
+            "French Script MT",
+            "Vivaldii",
+            "Vivaldi",
+            "Georgia-Italic"
+          ],
+          "size_px": 520,
+          "x_ratio": 0.5,
+          "y_ratio": 0.845,
+          "color": "#141414",
+          "effects": {}
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "filename": "1.psd",
+      "label": "set_red_plaid_AZ",
+      "tint": "#141414",
+      "asset_sets": {
+        "letters": [
+          {
+            "layer_name": "A",
+            "path": "set_red_plaid_AZ/A.png",
+            "visible": true
+          },
+          {
+            "layer_name": "B",
+            "path": "set_red_plaid_AZ/B.png",
+            "visible": false
+          },
+          {
+            "layer_name": "C",
+            "path": "set_red_plaid_AZ/C.png",
+            "visible": false
+          },
+          {
+            "layer_name": "D",
+            "path": "set_red_plaid_AZ/D.png",
+            "visible": false
+          },
+          {
+            "layer_name": "E",
+            "path": "set_red_plaid_AZ/E.png",
+            "visible": false
+          },
+          {
+            "layer_name": "F",
+            "path": "set_red_plaid_AZ/F.png",
+            "visible": false
+          },
+          {
+            "layer_name": "G",
+            "path": "set_red_plaid_AZ/G.png",
+            "visible": false
+          },
+          {
+            "layer_name": "H",
+            "path": "set_red_plaid_AZ/H.png",
+            "visible": false
+          },
+          {
+            "layer_name": "I",
+            "path": "set_red_plaid_AZ/I.png",
+            "visible": false
+          },
+          {
+            "layer_name": "J",
+            "path": "set_red_plaid_AZ/J.png",
+            "visible": false
+          },
+          {
+            "layer_name": "K",
+            "path": "set_red_plaid_AZ/K.png",
+            "visible": false
+          },
+          {
+            "layer_name": "L",
+            "path": "set_red_plaid_AZ/L.png",
+            "visible": false
+          },
+          {
+            "layer_name": "M",
+            "path": "set_red_plaid_AZ/M.png",
+            "visible": false
+          },
+          {
+            "layer_name": "N",
+            "path": "set_red_plaid_AZ/N.png",
+            "visible": false
+          },
+          {
+            "layer_name": "O",
+            "path": "set_red_plaid_AZ/O.png",
+            "visible": false
+          },
+          {
+            "layer_name": "P",
+            "path": "set_red_plaid_AZ/P.png",
+            "visible": false
+          },
+          {
+            "layer_name": "Q",
+            "path": "set_red_plaid_AZ/Q.png",
+            "visible": false
+          },
+          {
+            "layer_name": "R",
+            "path": "set_red_plaid_AZ/R.png",
+            "visible": false
+          },
+          {
+            "layer_name": "S",
+            "path": "set_red_plaid_AZ/S.png",
+            "visible": false
+          },
+          {
+            "layer_name": "T",
+            "path": "set_red_plaid_AZ/T.png",
+            "visible": false
+          },
+          {
+            "layer_name": "U",
+            "path": "set_red_plaid_AZ/U.png",
+            "visible": false
+          },
+          {
+            "layer_name": "V",
+            "path": "set_red_plaid_AZ/V.png",
+            "visible": false
+          },
+          {
+            "layer_name": "W",
+            "path": "set_red_plaid_AZ/W.png",
+            "visible": false
+          },
+          {
+            "layer_name": "X",
+            "path": "set_red_plaid_AZ/X.png",
+            "visible": false
+          },
+          {
+            "layer_name": "Y",
+            "path": "set_red_plaid_AZ/Y.png",
+            "visible": false
+          },
+          {
+            "layer_name": "Z",
+            "path": "set_red_plaid_AZ/Z.png",
+            "visible": false
+          }
+        ]
+      }
+    },
+    {
+      "filename": "2.psd",
+      "label": "set_green_plaid_AZ",
+      "tint": "#141414",
+      "asset_sets": {
+        "letters": [
+          {
+            "layer_name": "A",
+            "path": "set_green_plaid_AZ/A.png",
+            "visible": true
+          },
+          {
+            "layer_name": "B",
+            "path": "set_green_plaid_AZ/B.png",
+            "visible": false
+          },
+          {
+            "layer_name": "C",
+            "path": "set_green_plaid_AZ/C.png",
+            "visible": false
+          },
+          {
+            "layer_name": "D",
+            "path": "set_green_plaid_AZ/D.png",
+            "visible": false
+          },
+          {
+            "layer_name": "E",
+            "path": "set_green_plaid_AZ/E.png",
+            "visible": false
+          },
+          {
+            "layer_name": "F",
+            "path": "set_green_plaid_AZ/F.png",
+            "visible": false
+          },
+          {
+            "layer_name": "G",
+            "path": "set_green_plaid_AZ/G.png",
+            "visible": false
+          },
+          {
+            "layer_name": "H",
+            "path": "set_green_plaid_AZ/H.png",
+            "visible": false
+          },
+          {
+            "layer_name": "I",
+            "path": "set_green_plaid_AZ/I.png",
+            "visible": false
+          },
+          {
+            "layer_name": "J",
+            "path": "set_green_plaid_AZ/J.png",
+            "visible": false
+          },
+          {
+            "layer_name": "K",
+            "path": "set_green_plaid_AZ/K.png",
+            "visible": false
+          },
+          {
+            "layer_name": "L",
+            "path": "set_green_plaid_AZ/L.png",
+            "visible": false
+          },
+          {
+            "layer_name": "M",
+            "path": "set_green_plaid_AZ/M.png",
+            "visible": false
+          },
+          {
+            "layer_name": "N",
+            "path": "set_green_plaid_AZ/N.png",
+            "visible": false
+          },
+          {
+            "layer_name": "O",
+            "path": "set_green_plaid_AZ/O.png",
+            "visible": false
+          },
+          {
+            "layer_name": "P",
+            "path": "set_green_plaid_AZ/P.png",
+            "visible": false
+          },
+          {
+            "layer_name": "Q",
+            "path": "set_green_plaid_AZ/Q.png",
+            "visible": false
+          },
+          {
+            "layer_name": "R",
+            "path": "set_green_plaid_AZ/R.png",
+            "visible": false
+          },
+          {
+            "layer_name": "S",
+            "path": "set_green_plaid_AZ/S.png",
+            "visible": false
+          },
+          {
+            "layer_name": "T",
+            "path": "set_green_plaid_AZ/T.png",
+            "visible": false
+          },
+          {
+            "layer_name": "U",
+            "path": "set_green_plaid_AZ/U.png",
+            "visible": false
+          },
+          {
+            "layer_name": "V",
+            "path": "set_green_plaid_AZ/V.png",
+            "visible": false
+          },
+          {
+            "layer_name": "W",
+            "path": "set_green_plaid_AZ/W.png",
+            "visible": false
+          },
+          {
+            "layer_name": "X",
+            "path": "set_green_plaid_AZ/X.png",
+            "visible": false
+          },
+          {
+            "layer_name": "Y",
+            "path": "set_green_plaid_AZ/Y.png",
+            "visible": false
+          },
+          {
+            "layer_name": "Z",
+            "path": "set_green_plaid_AZ/Z.png",
+            "visible": false
+          }
+        ]
+      }
+    }
+  ]
+}

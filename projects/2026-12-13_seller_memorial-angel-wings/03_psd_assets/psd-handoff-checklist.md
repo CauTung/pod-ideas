@@ -2,6 +2,8 @@
 
 - **Dự án:** `2026-12-13_seller_memorial-angel-wings`
 - **Phân loại phôi:** `frame_memorial_cutout_sandwich` (**Memorial Cutout kiểu Sandwich**)
+- **Dựng PSD tự động 1-click trên máy có Photoshop:**
+  - Chạy [run_build_psd.bat](file:///c:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/run_build_psd.bat) (hoặc `run_build_psd.bat "G:\SKU_NAME"`, hoặc mở Photoshop chọn *File → Scripts → Browse...* trỏ tới [build_psd.jsx](file:///c:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/build_psd.jsx)) để xuất tự động đủ **`1.psd`..`9.psd` (`4500×5400 px @ 300 DPI`)** vào `04_psd_output\` theo [psd_spec.json](file:///c:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/psd_spec.json).
 - **Bảng chọn màu tự động (Single-Source):** [COLOR_DESIGN_OPTION.png](file:///c:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/COLOR_DESIGN_OPTION.png) (render từ 1 file cấu hình duy nhất [option_sheet_config.json](file:///c:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/option_sheet_config.json) — đảm bảo 9/9 ô đồng nhất `Name Here`, không sót chữ demo ở ô ⑧).
 - **Bộ nguyên liệu rời (`2000×2500` RGBA nền trong suốt, khớp từng pixel 100%):**
   - Master trung tính đã tách nền đen:

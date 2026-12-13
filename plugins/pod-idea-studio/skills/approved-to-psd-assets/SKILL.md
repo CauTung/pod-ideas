@@ -41,14 +41,16 @@ Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + F
 2. Nhấn mạnh trong brief từng lần gọi: `NO TEXT, NO WORDS, NO LETTERS, NO PEOPLE FACES, NO SAMPLE PHOTOS, empty center safe zone, isolated on solid pure black/white background, 4:5 vertical`.
 3. Lưu kết quả vào `03_psd_assets\`.
 
-### Bước 4 — Xuất `03_psd_assets\psd-handoff-checklist.md`
-Đọc [psd-layer-blueprints.md](./references/psd-layer-blueprints.md), rồi tạo file `03_psd_assets\psd-handoff-checklist.md` theo đúng phôi áo của dự án, gồm đủ 3 phần:
-1. **Cây Layer & Group PSD chuẩn `photoshop-agent`** (tên group ảnh khách, tên layer Text / Smart Object `.psb`, quy tắc tránh tên cấm như `-Photoroom` + ID hay `Vector Smart Object`).
-2. **Checklist tự kiểm trước khi lưu lên Google Drive `G:`** (quy ước đặt tên `1.psd..9.psd`, kiểm `structural_sig`, tắt/ẩn layer `DEMO` / `MẪU PREVIEW`).
-3. **Bảng Amazon Custom Fields gợi ý cho Seller** (copy gửi thẳng cho Seller cài lên Amazon để HapiTrack bóc tách sạch 100%).
+### Bước 4 — Xuất `03_psd_assets\psd-handoff-checklist.md` & Bộ Auto-PSD `.jsx`
+Đọc [psd-layer-blueprints.md](./references/psd-layer-blueprints.md), rồi thực hiện 2 việc:
+1. Tạo `03_psd_assets\psd-handoff-checklist.md` theo đúng phôi áo của dự án, gồm đủ 3 phần:
+   - **Cây Layer & Group PSD chuẩn `photoshop-agent`** (tên group ảnh khách, tên layer Text / Smart Object `.psb`, quy tắc tránh tên cấm như `-Photoroom` + ID hay `Vector Smart Object`).
+   - **Checklist tự kiểm trước khi lưu lên Google Drive `G:`** (quy ước đặt tên `1.psd..9.psd`, kiểm `structural_sig`, tắt/ẩn layer `DEMO` / `MẪU PREVIEW`).
+   - **Bảng Amazon Custom Fields gợi ý cho Seller** (copy gửi thẳng cho Seller cài lên Amazon để HapiTrack bóc tách sạch 100%).
+2. **Sinh bộ Auto-PSD 1-click (`psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat`)** bằng [`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py) theo đúng phôi áo (`frame_memorial_cutout_sandwich`, `monogram_alphabet`, `bootleg_shirt`, `character_skin_variant_toggle`), mặc định canvas **`4500×5400 px @ 300 DPI`**, xuất mặc định vào `04_psd_output\` (bị ignore khỏi Git).
 
 ### Bước 5 — Bàn giao
-Trả lời người dùng kèm link `file://` tới các file ảnh trong `03_psd_assets\` và `psd-handoff-checklist.md`. Nhắc: nếu mẫu này bắt đầu ra đơn ngon, có thể gọi tiếp `shirt-variant-scaler` để đẻ nhanh bộ màu `bg1..bg9` hoặc đổi màu da/ngách.
+Trả lời người dùng kèm link `file://` tới các file ảnh trong `03_psd_assets\`, `psd-handoff-checklist.md`, và `run_build_psd.bat` / `build_psd.jsx` (nhắc có thể chạy `run_build_psd.bat "G:\SKU_NAME"` trên máy có Photoshop để dựng tự động `1.psd..9.psd`). Nhắc: nếu mẫu này bắt đầu ra đơn ngon, có thể gọi tiếp `shirt-variant-scaler` để đẻ nhanh bộ màu `bg1..bg9` hoặc đổi màu da/ngách.
 
 ## Scripts hỗ trợ có sẵn (`scripts/`)
 
@@ -73,4 +75,10 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
      --input "00_master_raw/01_master_back_wings_glow.png" `
      --output "01_master_transparent/master_back_wings_rgba.png" `
      --resize 2000x2500 --verify-dark "01_master_transparent/verify_back_dark.png"
+   ```
+4. **[`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py)** — Đóng gói bộ Auto-PSD (`psd_spec.json` + `build_psd.jsx` chuẩn ES3 + `run_build_psd.bat`) cho 4 phôi `photoshop-agent`, mặc định `4500×5400 px @ 300 DPI`, đặt `DEMO` + mask đáy trong Group `Ảnh Khách` và giữ Live Text có Outer Glow / Drop Shadow / Warp chỉnh được:
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/generate_psd_builder.py" `
+     --archetype frame_memorial_cutout_sandwich --assets-dir "03_psd_assets" `
+     --manifest "03_psd_assets/variants_manifest.json" --option-config "03_psd_assets/option_sheet_config.json"
    ```

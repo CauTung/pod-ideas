@@ -11,3 +11,9 @@ Desktop.ini
 __pycache__/
 *.pyc
 *.pyo
+
+# Generated Photoshop deliverables (heavy binaries, store on Google Drive G:)
+04_psd_output/
+*.psd
+*.psb
+._output_override.tmp
