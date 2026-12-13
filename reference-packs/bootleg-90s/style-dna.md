@@ -11,3 +11,9 @@
 ## Ghi chú riêng của team (tự điền thêm khi cần)
 - Phong cách chữ hay dùng: *(ví dụ: Chrome 90s vàng-cam, Retro serif trắng viền đỏ...)*
 - Bảng màu Seller chuộng: *(ví dụ: Tím neon, Đỏ lửa, Xanh băng...)*
+
+## Winning Insights & Anti-Patterns (Nhật ký đúc kết)
+- **Tỷ lệ Chủ thể & Hiệu ứng:** Collage 1–5 ảnh tách nền của khách phải chiếm **40%–55%** trọng tâm giữa áo; tia sét/khói neon chỉ làm nền tôn mặt chứ không che mặt hay lem mờ sát mép ngoài DTG.
+- **Độ ma sát Custom:** Khi mẫu gốc nhồi 5–6 ô upload ảnh gây ngại cho khách chỉ có 1–2 ảnh đẹp, luôn đề xuất thêm 1 Concept tối giản `1–2 ảnh` (Hero + 1 ảnh phụ) để giảm bỏ giỏ hàng.
+- **Copy & IP:** Tránh nhại tên thương hiệu/ca sĩ/đội bóng có bản quyền; ưu tiên vibe hài hước/ngầu tự nhiên kiểu Mỹ (*"Vintage Edition"*, *"World Tour"*, *"My Favorite Human"*) và chữ 3D đọc rõ ngay ở thumbnail 200px.
+

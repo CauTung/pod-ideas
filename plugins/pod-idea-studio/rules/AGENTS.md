@@ -13,6 +13,8 @@
    - Tuyệt đối **không hard-block** dừng ngang quy trình; luôn để Designer tự quyết định chọn phương án nào.
 3. **Luôn kèm phương án Safe Remix (`>= 40%` khác biệt):**
    - Ngay cả khi giữ 1–2 phương án bám sát ghi chú Seller, luôn bổ sung ít nhất 2 phương án **Safe Remix** thay đổi rõ bố cục, họa tiết nền, kiểu chữ hoặc thay nhân vật/biểu tượng dính bản quyền thành biến thể chung an toàn (safe-generic).
+4. **Tư duy Idea thương mại trước khi sinh ảnh (`idea-first-analysis`):**
+   - Trong GĐ 1 (`seller-idea-remix`), không chỉ phân loại phôi và đổi hoa lá cơ học: luôn kiểm tra **Winning DNA & lỗi thumbnail 200px** (vùng chủ thể/tên khách giữ **35%–55%** trọng tâm, chữ phụ đủ nét), **Copy tiếng Anh chuẩn Mỹ** (tự nhiên, mặc được nhiều dịp), **Độ ma sát Custom** (tách input bắt buộc tối thiểu vs tùy chọn có sẵn mặc định), và phân kỳ các Concept theo giả thuyết test bán hàng rõ rệt.
 
 ---
 

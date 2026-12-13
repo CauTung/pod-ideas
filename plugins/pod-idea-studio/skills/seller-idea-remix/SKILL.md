@@ -2,8 +2,9 @@
 name: seller-idea-remix
 description: >-
   Use this skill when the user provides a Seller's reference POD shirt image (and optional Seller note)
-  to analyze the concept, scan for Amazon Trademark/Copyright risks, optionally apply Reference Style Packs,
-  and generate 3 to 5 print-ready 4:5 Concept images with Nano Banana for Seller approval (Phase 1 only).
+  to run commercial POD ideation analysis (Winning DNA, 200px thumbnail audit, US native copy & buyer friction audit),
+  scan for Amazon Trademark/Copyright risks, apply Reference Style Packs, and generate 3 to 5 divergent
+  print-ready 4:5 Concept images with Nano Banana for Seller approval (or run Direct Productize).
 ---
 
 # Seller Idea Remix (GĐ 1 — Ý tưởng & Duyệt Seller)
@@ -28,28 +29,38 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept áo
    - Sau đó chuyển thẳng sang `approved-to-psd-assets` (sinh 1 Master Asset trung tính tách Back/Front nếu cần) và `shirt-variant-scaler` (đẻ 9 màu pixel-locked + xuất `COLOR DESIGN OPTION`).
 4. Nếu người dùng chưa nêu rõ tên Seller hay số lượng phương án ở luồng brainstorm thường, mặc định `<seller-slug>` là `seller` và sinh **4 phương án** (nằm trong khoảng 3–5).
 
-### Bước 2 — Phân tích mẫu & Quét rủi ro bản quyền (Amazon IP)
-1. Phân loại phôi áo tương ứng trong `photoshop-agent`:
+### Bước 2 — Phân tích Idea thương mại & Quét rủi ro bản quyền (Amazon IP)
+Đọc và áp dụng [idea-analysis-framework.md](./references/idea-analysis-framework.md) để đánh giá mẫu như một **POD Creative Strategist**, không chỉ tách phôi máy móc:
+1. **Phân loại phôi áo tương ứng trong `photoshop-agent`:**
    - `bootleg_shirt` (`FREEFORM_CUTOUT`): áo Bootleg ghép 1–6 ảnh tách nền, chữ 3D trên/dưới, nền khói/sét/vintage.
-   - `frame_memorial_shirt` (`ORIGINAL_CLIP`): áo khung tim/cánh thiên thần/mây tưởng nhớ (`Sunrise`/`Sunset`) hoặc khung ảnh cố định.
+   - `frame_memorial_shirt` (`ORIGINAL_CLIP` hoặc `frame_memorial_cutout_sandwich`): áo khung tim/cánh thiên thần/mây tưởng nhớ (`Sunrise`/`Sunset`) hoặc cutout kẹp 2 lớp Back+Front.
    - `character_skin_variant_toggle`: áo nhân vật minh hoạ đổi màu da/kiểu tóc, tên trái/phải, dòng năm `Since`/`Est.` hoặc bảng trắng đáy.
-2. Quét mọi yếu tố dễ dính Trademark / Copyright (logo hãng, thương hiệu, đội bóng, nhân vật phim/anime/game, người nổi tiếng, slogan bản quyền, bố cục quá sát mẫu gốc).
-3. Nếu phát hiện rủi ro -> viết mục **`🔴 Cảnh báo bản quyền / Rủi ro IP`** rõ ràng (không hard-block, luôn để Designer chọn phương án đi tiếp).
+   - `monogram_alphabet`: áo chữ cái đầu A–Z cá nhân hoá kèm tên riêng bên dưới và topper theo chủ đề/mùa lễ.
+2. **Chạy Audit Idea 3 lớp (ngắn gọn, đi thẳng vào điểm ra tiền):**
+   - **Winning DNA & Thumbnail 200px:** Xác định đúng người mua → người nhận & tông cảm xúc cốt lõi; kiểm tra thứ tự hút mắt `1→2→3`, tỷ lệ vùng chủ thể khách (**35%–55%** trung tâm), và độ dễ đọc ở ảnh thu nhỏ 200px.
+   - **US Copy & Độ ma sát Custom:** Bắt lỗi tiếng Anh non-native/sến hoặc quá bó dịp mặc, gợi ý **2–3 biến thể Hook/Quote chuẩn Mỹ**; tách rõ *ô bắt buộc tối thiểu* với *ô tùy chọn có sẵn chữ mặc định đẹp*.
+3. **Quét rủi ro Trademark / Copyright (Amazon IP):** Logo hãng, thương hiệu, đội bóng, nhân vật phim/anime/game, người nổi tiếng, slogan bản quyền, bố cục quá sát mẫu gốc. Nếu phát hiện rủi ro → xuất mục **`🔴 Cảnh báo bản quyền / Rủi ro IP`** rõ ràng (không hard-block, luôn để Designer chọn phương án đi tiếp).
 
 ### Bước 3 — Nạp Kho Style Mẫu theo cấp tiến (Progressive Reference Pack)
-1. Kiểm tra thư mục tương ứng trong `d:\pod-ideas\reference-packs\`:
+1. Kiểm tra thư mục tương ứng trong `<repo-root>\reference-packs\`:
    - `bootleg-90s\`
    - `memorial-frame\`
    - `character-skin\`
-2. Đọc `style-dna.md` (nếu có) và tìm ảnh mẫu (`.png`, `.jpg`, `.jpeg`, `.webp`):
+   - `monogram-alphabet\`
+2. Đọc `style-dna.md` (tổng hợp gu mặc định & mục *Winning Insights & Anti-Patterns* rút ra từ các đơn trước) và tìm ảnh mẫu (`.png`, `.jpg`, `.jpeg`, `.webp`):
    - **Nếu có ảnh mẫu:** Chọn 1–2 ảnh hợp gu nhất làm Reference Style Pack nạp cùng ảnh Seller cho bước sinh ảnh.
-   - **Nếu thư mục trống (Zero-setup):** Bỏ qua bước nạp ảnh mẫu và chạy thẳng dựa trên ảnh Seller + công thức trong [prompt-patterns.md](./references/prompt-patterns.md).
+   - **Nếu thư mục trống (Zero-setup):** Bỏ qua bước nạp ảnh mẫu và chạy thẳng dựa trên `style-dna.md`, ảnh Seller và công thức trong [prompt-patterns.md](./references/prompt-patterns.md).
 
-### Bước 4 — Đề xuất 3–5 hướng Concept
-Tóm tắt ngắn gọn bằng tiếng Việt 3–5 hướng biến tấu rõ nét (mỗi hướng 2–3 dòng):
-- **Hướng 1 (Bám sát Note Seller / Tinh chỉnh sạch):** Giữ tinh thần yêu cầu Seller nhưng tối ưu bố cục 4:5, độ tương phản chữ và khoảng trống đặt ảnh khách.
-- **Hướng 2 & 3 (`[Safe Remix]`):** Biến tấu khác biệt `>= 40%` về bố cục/họa tiết/kiểu chữ/bối cảnh, thay thế chi tiết dính bản quyền thành biến thể chung an toàn.
-- **Hướng 4–5 (Tăng hook cá nhân hoá / Chuyển phôi):** Thêm hook bán chạy như thêm `Est. Year`, khung trái tim lồng ghép, đổi sang bố cục nhiều ảnh (2–6 ảnh) hoặc thêm tuỳ chọn màu da nhân vật.
+### Bước 4 — Ma trận phân kỳ 4 Concept thương mại & Nhịp phản biện
+Áp dụng **Chế độ Phản biện Linh hoạt** trong [idea-analysis-framework.md](./references/idea-analysis-framework.md):
+- **Nếu brief rõ ràng** (có ảnh mẫu + yêu cầu cụ thể): tóm tắt ngắn gọn 4 hướng theo **Ma trận phân kỳ** dưới đây vào `brief.md` rồi chạy thẳng Bước 5 sinh 3–5 Concept.
+- **Nếu brief mơ hồ / ảnh gốc lỗi nặng / tiếng Anh ngô nghê / IP quá rủi ro:** trình bày tóm tắt Audit (Winning DNA, lỗi 200px, độ ma sát, Copy Mỹ đề xuất) và đề cương 4 Concept trên chat để Designer chốt hướng trước khi gọi `image-generator`.
+
+4 hướng bắt buộc có mục đích test thị trường khác nhau (mỗi hướng 2–3 dòng):
+- **Concept 01 — `[Polish Winner]`:** Giữ nguyên DNA thắng của mẫu Seller nhưng sửa triệt để lỗi audit (tăng tỷ lệ mặt/chủ thể 35%–55%, làm nét chữ 200px, chuẩn hoá tiếng Anh tự nhiên, sạch mép DTG).
+- **Concept 02 — `[Visual Metaphor Shift — Safe Remix >= 40%]`:** Giữ nguyên số ô Custom và cách vận hành nhẹ của mẫu gốc, nhưng thay đổi rõ rệt ẩn dụ thị giác/bố cục/họa tiết (`>= 40%` khác biệt) để né DMCA và thoát bão hoà trang 1.
+- **Concept 03 — `[Emotional / Copy Hook Shift]`:** Đổi góc chạm cảm xúc & thông điệp tiếng Anh bản xứ để mở rộng tệp khách mua (VD: từ trang nghiêm mặc 1 dịp → ấm áp tự hào mặc quanh năm).
+- **Concept 04 — `[Mechanic / Option Hook]`:** Nâng cấp cơ chế cá nhân hoá hoặc cấu trúc listing để tăng tỷ lệ chốt/giá trị đơn (VD: thêm khung đa ảnh *Life Story*, `Est. Year`, biến thể màu da/icon chọn nhanh, hoặc bộ `COLOR DESIGN OPTION` nhiều màu).
 
 ### Bước 5 — Sinh 3–5 ảnh Concept bằng Nano Banana (`image-generator`)
 1. Tham khảo cấu trúc prompt theo phôi áo tại [prompt-patterns.md](./references/prompt-patterns.md).
@@ -60,7 +71,7 @@ Tóm tắt ngắn gọn bằng tiếng Việt 3–5 hướng biến tấu rõ n�
    - Không chạy thêm vòng AI Vision tự chấm & vẽ lại để giữ tốc độ nhanh; Designer nhìn mắt chọn trực tiếp.
    - *(Ghi chú mở rộng)*: Nếu sau này người dùng cần render hàng loạt 10–20+ ảnh qua `GEMINI_API_KEY`, hướng dẫn có thể tích hợp thêm script Python batch riêng.
 
-### Bước 6 — Bàn giao cho Seller duyệt
-1. Ghi tóm tắt đầy đủ vào `01_seller_input\brief.md` (gồm phân loại phôi, cảnh báo IP nếu có, và danh sách 3–5 concept).
+### Bước 6 — Bàn giao cho Seller duyệt & Vòng lặp đúc kết
+1. Ghi tóm tắt đầy đủ vào `01_seller_input\brief.md` (gồm phân loại phôi, Audit Winning DNA / 200px / Copy Mỹ & độ ma sát, cảnh báo IP nếu có, và danh sách 3–5 concept).
 2. Trả lời người dùng bằng tiếng Việt ngắn gọn kèm link `file://` tới `brief.md` và các file `02_concepts\concept_*.png`.
-3. Nhắc rõ: **"Hãy chọn số Concept Seller ưng ý nhất, sau đó bảo mình chạy `approved-to-psd-assets` để tách nguyên liệu dựng PSD chuẩn `photoshop-agent`."**
+3. Nhắc rõ: **"Hãy chọn số Concept Seller ưng ý nhất, sau đó bảo mình chạy `approved-to-psd-assets` để tách nguyên liệu dựng PSD chuẩn `photoshop-agent`."** *(Sau khi chốt xong mẫu hoặc có phản hồi thắng/thua từ Seller, nhắc cập nhật thêm 2–3 dòng bài học vào `reference-packs/<style>/style-dna.md`.)*

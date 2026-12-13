@@ -1,22 +1,23 @@
-# Kho Ý Tưởng & Style Mẫu POD (`d:\pod-ideas\`)
+# Kho Ý Tưởng & Style Mẫu POD (`<repo-root>`)
 
-Thư mục làm việc dành riêng cho khâu lên ý tưởng, test Concept với Seller và tách nguyên liệu PSD trước khi đưa vào `photoshop-agent`.
+Thư mục làm việc dành riêng cho khâu phân tích ý tưởng thương mại, test Concept với Seller và tách nguyên liệu PSD trước khi đưa vào `photoshop-agent`.
 
 ## Cấu trúc thư mục
 
 ```text
-d:\pod-ideas\
+<repo-root>/ (máy bàn: d:\pod-ideas\ | laptop: c:\Users\laptop\Documents\pod-ideas\)
 ├── plugins\
-│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (kèm skills & scripts tái sử dụng)
-├── reference-packs\                  # Kho "train" Nano Banana (bỏ thêm ảnh mẫu đẹp vào đây)
+│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (kèm skills & 5 scripts tái sử dụng)
+├── reference-packs\                  # Kho "train" Nano Banana & nhật ký Winning DNA (bỏ thêm mẫu đẹp vào đây)
 │   ├── bootleg-90s\                  # Mẫu áo Bootleg 90s bán chạy + style-dna.md
-│   ├── memorial-frame\               # Mẫu áo Khung / Memorial + style-dna.md
-│   └── character-skin\               # Mẫu áo Nhân vật đổi màu da + style-dna.md
+│   ├── memorial-frame\               # Mẫu áo Khung / Memorial Sandwich + style-dna.md
+│   ├── character-skin\               # Mẫu áo Nhân vật đổi màu da + style-dna.md
+│   └── monogram-alphabet\            # Mẫu áo Chữ cái Monogram A–Z + style-dna.md
 └── projects\                         # Mỗi đơn hàng/ý tưởng của Seller là 1 thư mục theo ngày
     └── YYYY-MM-DD_seller_ten-mau\
         ├── 01_seller_input\          # Ảnh mẫu & note gốc từ Seller + brief.md
         ├── 02_concepts\              # GĐ 1: 3-5 ảnh Concept 4:5 gửi Seller duyệt
-        └── 03_psd_assets\            # GĐ 2: Nguyên liệu tách lớp + checklist PSD (chỉ tạo khi chốt)
+        └── 03_psd_assets\            # GĐ 2: Nguyên liệu tách lớp + COLOR_DESIGN_OPTION.png + checklist PSD
 ```
 
 ## Cách dùng nhanh trong Antigravity
@@ -30,4 +31,4 @@ d:\pod-ideas\
 
 ## Mẹo "train" Nano Banana càng ngày càng đúng gu
 
-Thư mục `reference-packs\` **để trống vẫn chạy ngay**. Bất cứ khi nào bạn có 1–3 mẫu thiết kế bán chạy hoặc đúng gu Seller nhất của dòng nào, chép ảnh (`.png` / `.jpg`) vào thư mục tương ứng (ví dụ `bootleg-90s\`) và ghi vài dòng ghi chú vào `style-dna.md`. Lần sau chạy `seller-idea-remix`, Agent sẽ tự lấy thêm ảnh đó làm mẫu neo cho Nano Banana.
+Thư mục `reference-packs\` **để trống ảnh vẫn chạy ngay**. Bất cứ khi nào bạn có 1–3 mẫu thiết kế bán chạy hoặc đúng gu Seller nhất của dòng nào, chép ảnh (`.png` / `.jpg`) vào thư mục tương ứng (ví dụ `bootleg-90s\`, `memorial-frame\`, `monogram-alphabet\`) và cập nhật mục `Winning Insights & Anti-Patterns` trong `style-dna.md`. Lần sau chạy `seller-idea-remix`, Agent sẽ tự học cả gu hình ảnh lẫn bài học bán hàng từ đó.

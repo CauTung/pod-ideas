@@ -2,12 +2,12 @@
 
 Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên Amazon theo 2 giai đoạn (cùng nhánh tắt **Direct Productize**), nối thẳng vào `photoshop-agent` để đơn về HapiTrack chạy tự động đạt **🟢 XANH**.
 
-## 1. Luồng làm việc (v1.1.0)
+## 1. Luồng làm việc (v1.2.0)
 
-1. **GĐ 1 — Lên ý tưởng & duyệt Seller (`seller-idea-remix`)**
-   - Nhận ảnh mẫu + ghi chú (nếu có) từ Seller.
-   - Quét rủi ro bản quyền (Trademark / Copyright), cảnh báo đỏ và đề xuất thêm phương án **Safe Remix** (khác biệt >= 40%).
-   - Dùng Nano Banana (`image-generator`) sinh **3–5 bản Concept tỷ lệ 4:5** lưu vào `02_concepts\` để gửi Seller duyệt.
+1. **GĐ 1 — Phân tích Idea thương mại & duyệt Seller (`seller-idea-remix`)**
+   - Phân tích **Winning DNA**, soi lỗi **thumbnail 200px** (tỷ lệ chủ thể 35%–55%, độ nét chữ), chuẩn hoá **Copy tiếng Anh bản xứ Mỹ** và kiểm toán **Độ ma sát Custom** theo [idea-analysis-framework.md](./skills/seller-idea-remix/references/idea-analysis-framework.md).
+   - Quét rủi ro bản quyền (Trademark / Copyright), cảnh báo đỏ và phân kỳ **3–5 bản Concept tỷ lệ 4:5** theo ma trận thương mại (`Polish Winner`, `Visual Metaphor Shift`, `Emotional/Copy Hook Shift`, `Mechanic/Option Hook`) lưu vào `02_concepts\`.
+   - **Chế độ Phản biện Linh hoạt:** Brief rõ thì chạy 1 lượt ra ảnh; brief mơ hồ hoặc nhiều lỗi nặng thì phản biện chốt hướng + Copy Mỹ trên chat trước khi đốt lượt vẽ.
    - **Nhánh tắt Direct Productize:** Nếu Seller gửi sẵn bộ ảnh Ideal + Note mapping chữ placeholder, lập bảng mapping 3 chiều rồi đi thẳng sang GĐ 2 & GĐ 2+.
    - **Cổng chốt Seller:** Chỉ qua GĐ 2 sau khi Seller xác nhận chọn 1 mẫu (hoặc đã có Ideal chốt sẵn).
 2. **GĐ 2 — Tách nguyên liệu dựng PSD (`approved-to-psd-assets`)**
@@ -21,7 +21,7 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
 ## 2. Kho Style Mẫu (`reference-packs/`)
 
 - Không cần chuẩn bị trước để bắt đầu (**Zero-setup**: thư mục trống vẫn chạy ngay).
-- Khi có mẫu thắng hoặc ảnh ưng ý, bỏ thêm vào `bootleg-90s\`, `memorial-frame\`, hoặc `character-skin\` kèm ghi chú `style-dna.md` — Nano Banana sẽ tự động học theo gu đó ở các lần sinh ảnh sau.
+- Khi có mẫu thắng hoặc ảnh ưng ý, bỏ thêm vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, hoặc `monogram-alphabet\` kèm cập nhật mục `Winning Insights & Anti-Patterns` trong `style-dna.md` để Agent tự học gu và tránh lặp lại lỗi ở các đơn sau.
 
 ## 3. Bộ 5 Script Python tái sử dụng đi kèm
 

@@ -1,6 +1,6 @@
 # Nano Banana Prompt Patterns (Concept Mode — Tỷ lệ 4:5)
 
-Dùng các mẫu cấu trúc bên dưới khi giao brief cho `image-generator` (Nano Banana) ở **Concept Mode** (GĐ 1 — duyệt Seller). Luôn điều chỉnh cụ thể theo ảnh + note Seller và `style-dna.md` (nếu có trong `d:\pod-ideas\reference-packs\`).
+Dùng các mẫu cấu trúc bên dưới khi giao brief cho `image-generator` (Nano Banana) ở **Concept Mode** (GĐ 1 — duyệt Seller). Luôn điều chỉnh cụ thể theo ảnh + note Seller, kết quả Audit từ [idea-analysis-framework.md](./idea-analysis-framework.md) và `style-dna.md` (trong `<repo-root>\reference-packs\`).
 
 ---
 
@@ -14,13 +14,13 @@ Dùng các mẫu cấu trúc bên dưới khi giao brief cho `image-generator` (
 
 ---
 
-## 2. Memorial / Frame Shirt (`frame_memorial_shirt` / `ORIGINAL_CLIP`)
-- **Bố cục chuẩn:** Artwork tưởng nhớ/gia đình tỷ lệ 4:5 trên nền đen hoặc trắng sạch tùy tông thiết kế.
+## 2. Memorial / Frame Shirt (`frame_memorial_shirt` — `ORIGINAL_CLIP` & `Cutout Sandwich`)
+- **Bố cục chuẩn:** Artwork tưởng nhớ/gia đình tỷ lệ 4:5 trên nền đen `#000000` hoặc trắng sạch tùy tông thiết kế.
 - **Cấu trúc vùng:**
-  - **Khung chính:** Khung trái tim, vòng hoa, cánh thiên thần hoặc mây trời mềm mại chứa ảnh mẫu gia đình/người thân ấm áp bên trong lòng khung rõ ràng (viền khung dứt khoát để sau này tách làm Clipping Mask).
-  - **Cụm ngày & tiêu đề tĩnh:** Hai cột cân đối cho `Sunrise` + `00-00-0000` và `Sunset` + `00-00-0000` (hoặc `Born` / `Passed`), đặt tách bạch khỏi viền khung ảnh.
-  - **Quote / Tên:** Tên người thân nổi bật ở trên hoặc dưới khung; câu quote ngắn đặt gọn phía đáy.
-- **Từ khóa chất lượng:** `heartfelt memorial POD t-shirt graphic artwork, 4:5 vertical composition, isolated print design on solid dark/white background, crisp clean frame boundary for photo clipping, balanced legible serif and script typography, warm emotional lighting, DTG print-ready`.
+  - **Khung chính / Vùng Hero Cutout:** Khung trái tim, vòng hoa, hoặc đôi cánh thiên thần ôm lấy ảnh mẫu ở chính giữa (chân dung chiếm **35%–55%** trọng tâm thị giác giữa áo). Nếu là kiểu **Cutout Sandwich**, phần đáy chân dung hòa mềm vào vầng sáng phía sau cụm hoa tiền cảnh; nếu là khung kín (`ORIGINAL_CLIP`), giữ đường biên khung dứt khoát để tách Clipping Mask.
+  - **Cụm ngày & tiêu đề tĩnh:** Hai cột cân đối cho `Sunrise` + `00-00-0000` và `Sunset` + `00-00-0000` (hoặc `Born` / `Passed`), đặt tách bạch hoàn toàn khỏi chóp cánh/viền khung để dễ đọc ở 200px.
+  - **Quote / Tên:** Tiêu đề trên (`In Loving Memory` hoặc câu hook ấm áp chuẩn Mỹ) uốn cong thoáng ở đỉnh; tên người thân nổi bật dưới khung/hoa; câu quote ngắn gọn phía đáy.
+- **Từ khóa chất lượng:** `heartfelt memorial POD t-shirt graphic artwork, 4:5 vertical composition, isolated print design on solid dark/white background, prominent 40% central portrait focal zone, crisp clean typography clear of wingtips and florals, balanced legible serif and calligraphy script, warm emotional lighting, DTG print-ready`.
 
 ---
 
@@ -31,3 +31,12 @@ Dùng các mẫu cấu trúc bên dưới khi giao brief cho `image-generator` (
   - **Vùng tên tách biệt:** Tên nhân vật trái & phải đặt tách rõ dưới chân hoặc trên đầu mỗi người; nếu có năm gắn đuôi (`Since 2020`, `Est. 2024`) đặt thành dòng phụ nhỏ ngay dưới tên chính.
   - **Bảng đáy (nếu có):** Bảng trắng/ribbon gọn gàng, chiều rộng text không quá 73% chiều ngang thiết kế.
 - **Từ khóa chất lượng:** `personalized illustrated character POD shirt graphic, 4:5 vertical print layout, isolated on solid clean background, distinct left and right character placement with clear separation, consistent crisp line-art and shading, clear typography zones below characters, DTG print-ready`.
+
+---
+
+## 4. Monogram / Alphabet Shirt (`monogram_alphabet`)
+- **Bố cục chuẩn:** Chữ cái đầu khổ lớn cá nhân hoá tỷ lệ 4:5 trên nền trắng `#FFFFFF` hoặc nền tối đồng nhất, dễ mở rộng thành bộ `A–Z`.
+- **Cấu trúc vùng:**
+  - **Topper & Chữ cái chính (68%–72% trên):** Chữ cái in hoa dày dặn phủ hoạ tiết liền mạch (tartan/buffalo plaid, hoa lá, glitter hoặc texture theo mùa) kèm viền đôi/mũi khâu rõ ràng; cụm topper (mũ lễ hội, sừng, vòng hoa, nơ...) neo gọn vào đỉnh chữ không chạm mép canvas.
+  - **Safe Zone tên khách (25% dưới):** Dải trống sạch thoáng bên dưới chân chữ cái để ghép tên riêng (`CUSTOM NAME (Below)`) và dòng hook năm tùy chọn (`CHRISTMAS 2026`, `EST. 2026`).
+- **Từ khóa chất lượng:** `bold personalized monogram initial POD t-shirt graphic, 4:5 vertical isolated artwork on solid clean background, thick patterned uppercase letter with crisp outline, cohesive holiday/seasonal topper perched cleanly on letter peak, generous clean bottom zone for custom name script, DTG print-ready`.

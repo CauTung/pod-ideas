@@ -9,3 +9,9 @@
 
 ## Ghi chú riêng của team (tự điền thêm khi cần)
 - Nét vẽ hay bán chạy: *(ví dụ: Semi-realistic cartoon, Retro comic, Watercolor nét mảnh...)*
+
+## Winning Insights & Anti-Patterns (Nhật ký đúc kết)
+- **Khớp pixel & Bounding Box:** Mọi biến thể màu da/tóc (`Light`, `Medium`, `Tan`, `Dark`) bắt buộc giữ nguyên tư thế, góc mặt và khung bao tọa độ để bật/tắt layer trong `photoshop-agent` không bị lệch khỏi tên Trái/Phải.
+- **Tỷ lệ Plaque & Thumbnail 200px:** Bảng đáy giữ chữ rộng `<= 73%` chiều ngang canvas; tên nhân vật và dòng `Since ...` / `Est. ...` dùng nét đủ dày để đọc rõ ở 200px, tránh chữ mảnh màu pastel đặt lên nền sáng.
+- **Độ ma sát & Đa ngách:** Giữ tùy chọn màu da/kiểu tóc gọn gàng, đặt tên option khớp 100% tên layer PSD; khi mẫu thắng ở 1 vai vế (VD: *Couple*), cân nhắc nhân nhanh chéo ngách sang *Besties*, *Mom & Daughter*, *Dog Mom* ở `shirt-variant-scaler`.
+
