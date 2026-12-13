@@ -1,8 +1,8 @@
-# Quy tắc dự án `pod-ideas` (`d:\pod-ideas\`)
+# Quy tắc dự án `pod-ideas` (`<repo-root>`)
 
 ## 1. Tổng quan dự án
 
-- Đây là kho lưu trữ dữ liệu ý tưởng thiết kế áo POD:
+- Đây là kho lưu trữ dữ liệu ý tưởng thiết kế áo POD (máy bàn ở `d:\pod-ideas\`, laptop ở `c:\Users\laptop\Documents\pod-ideas\`):
   - `projects/`: Lưu theo từng đơn/mẫu (`YYYY-MM-DD_seller_<ten-mau>/` gồm `01_seller_input/`, `02_concepts/`, `03_psd_assets/`).
   - `reference-packs/`: Kho ảnh mẫu neo và `style-dna.md` theo từng dòng (`bootleg-90s/`, `memorial-frame/`, `character-skin/`).
   - `plugins/pod-idea-studio/`: Bản sao đồng bộ của plugin `pod-idea-studio` (cố tình đặt ở `plugins/` thay vì `.agents/plugins/` để không bị Antigravity nạp trùng với bản global).
@@ -13,22 +13,22 @@
 ## 2. Quy tắc đồng bộ bản sao plugin `pod-idea-studio` & vị trí đặt script
 
 - **Hai bản phải luôn giống nhau 100%** (trừ `__pycache__/` và `*.pyc`):
-  - Bản đang chạy (live): `C:\Users\Admin\.gemini\config\plugins\pod-idea-studio\` (tức `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\`).
-  - Bản sao lưu trong repo: `d:\pod-ideas\plugins\pod-idea-studio\`.
+  - Bản đang chạy (live): `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\` (trên máy bàn là `C:\Users\Admin\...`, trên laptop là `C:\Users\laptop\...`).
+  - Bản sao lưu trong repo: `<repo-root>\plugins\pod-idea-studio\`.
 - Hễ Agent tạo, sửa hoặc xoá bất kỳ tệp nào trong plugin (rule, skill, script, README...), **bắt buộc đồng bộ ngay** giữa bản live và bản repo trước khi chạy bước Auto-Commit & Auto-Push:
   ```powershell
-  robocopy "C:\Users\Admin\.gemini\config\plugins\pod-idea-studio" "d:\pod-ideas\plugins\pod-idea-studio" /MIR /XD __pycache__ /XF *.pyc
+  robocopy "<repo-root>\plugins\pod-idea-studio" "$env:USERPROFILE\.gemini\config\plugins\pod-idea-studio" /MIR /XD __pycache__ /XF *.pyc
   ```
-  *(Lưu ý: `robocopy` trả về mã thoát `0`–`7` là thành công; `>= 8` mới là lỗi).*
+  *(Nếu sửa trực tiếp ở bản live thì chạy chiều ngược lại; `robocopy` trả về mã thoát `0`–`7` là thành công; `>= 8` mới là lỗi).*
 - **Quy ước đặt script:**
-  - Script **tái sử dụng nhiều lần** (tạo bộ chữ A–Z, tách nền trắng/đen RGBA, ghép contact sheet, xử lý ảnh hàng loạt...) → đặt trong `pod-idea-studio/skills/<ten-skill>/scripts/` (tự động có bản sao trong `d:\pod-ideas\plugins\pod-idea-studio\`).
+  - Script **tái sử dụng nhiều lần** (tạo bộ chữ A–Z, tách nền trắng/đen RGBA, recolor biến thể màu, ghép `COLOR DESIGN OPTION` sheet, xử lý ảnh hàng loạt...) → đặt trong `pod-idea-studio/skills/<ten-skill>/scripts/` (tự động đồng bộ trong `plugins\pod-idea-studio\`).
   - Script **đặc thù chạy 1 lần** cho riêng 1 đơn hàng → đặt thẳng trong `projects/<ten-du-an>/`.
 
 ---
 
 ## 3. Quy tắc Auto-Commit & Auto-Push (sau mỗi lượt chat có thay đổi)
 
-Trước khi kết thúc **bất kỳ lượt chat nào** mà Agent có tạo, sửa hoặc xoá tệp trong `d:\pod-ideas\`:
+Trước khi kết thúc **bất kỳ lượt chat nào** mà Agent có tạo, sửa hoặc xoá tệp trong kho `<repo-root>`:
 
 1. Chạy `git status --porcelain` để kiểm tra danh sách thay đổi.
 2. Nếu có thay đổi:

@@ -17,7 +17,7 @@ Chuyển mẫu Concept đã được Seller duyệt thành **bộ nguyên liệu
 1. Xác nhận chính xác file ảnh Concept đã chốt (thường nằm trong `02_concepts\concept_XX.png`) và thư mục dự án chứa nó.
 2. Xác định rõ loại phôi áo trong `photoshop-agent`:
    - `bootleg_shirt` (`FREEFORM_CUTOUT`)
-   - `frame_memorial_shirt` (`ORIGINAL_CLIP`)
+   - `frame_memorial_shirt` (`ORIGINAL_CLIP` hoặc `Memorial Cutout Sandwich`)
    - `character_skin_variant_toggle`
 3. Tạo thư mục đầu ra `03_psd_assets\` bên trong cùng thư mục dự án (nếu chưa có).
 
@@ -27,11 +27,14 @@ Mọi nguyên liệu sinh ra ở bước này phải tuân thủ luật **Asset 
 - **TUYỆT ĐỐI KHÔNG** có chữ cá nhân hoá của khách (tên riêng, năm, câu quote mẫu) và **TUYỆT ĐỐI KHÔNG** có ảnh mặt người mẫu/thú cưng của khách dính chết vào nền hoặc khung.
 - Giữ nguyên **Safe Zones**: vùng trống rõ ràng giữa áo cho 1–6 ảnh khách và dải thoáng trên/dưới để Designer đặt layer Text / Smart Object `.psb` riêng.
 
-Chia concept đã chốt thành 3–4 file tách biệt:
-1. `01_background_fx.png`: Lớp nền chính và hiệu ứng khí quyển (khói, tia sét, tia sáng, texture retro, mây) với vùng giữa trống thoáng làm Safe Zone đặt ảnh khách.
-2. `02_frame_border.png` *(nếu là áo khung / có viền / có bảng đáy)*: Khung ảnh, vòng hoa, cánh thiên thần hoặc plaque **rỗng lòng hoàn toàn** (lòng khung là màu nền trơn) để Designer cắt/làm Clipping Mask trong 1 phút.
+Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + Front cho phôi Sandwich):
+1. `01_background_fx.png` (hoặc `01_back_wings_glow.png` với phôi Memorial Cutout Sandwich): Lớp nền/cánh phía sau và hiệu ứng khí quyển (khói, tia sét, tia sáng, mây, bồ câu) với vùng giữa trống thoáng làm Safe Zone đặt ảnh khách.
+2. `02_frame_border.png` / `02_front_flowers_glow.png`:
+   - Nếu là áo khung kín (`ORIGINAL_CLIP`): khung ảnh/vòng hoa **rỗng lòng hoàn toàn** để làm Clipping Mask.
+   - Nếu là phôi **Memorial Cutout Sandwich** (ảnh khách đứng giữa cánh, chân áo hòa vào hoa tiền cảnh): sinh riêng cụm **hoa/hào quang tiền cảnh** trên nền `#000000` (hoặc `#FFFFFF`) và tách RGBA bằng `remove_black_bg.py` để kẹp **phía trên** layer `Ảnh Khách` (tuyệt đối không dính cánh hay bồ câu vào lớp tiền cảnh).
 3. `03_accents_character.png`: Cụm họa tiết phụ, icon trang trí góc, hoặc nhân vật minh hoạ sạch tách khỏi chữ và nền.
 4. *(Tuỳ chọn)* Đặt bản `concept_XX.png` đã chốt làm layer tham khảo tạm thời đặt tên `MẪU PREVIEW` (nhớ tắt mắt hoặc xoá trước khi xuất PSD chính thức nếu không dùng).
+5. *(Khi mẫu có nhiều màu nền `bg1..bg9`)*: Chỉ sinh **1 bộ Master Asset tông trung tính (Silver/White)** ở bước này rồi chạy `shirt-variant-scaler/scripts/recolor_variants.py` để đẻ đủ bộ màu khớp từng pixel.
 
 ### Bước 3 — Gọi `image-generator` xuất nguyên liệu rời
 1. Với từng file cần tách (`01_background_fx.png`, `02_frame_border.png`, `03_accents_character.png`), gọi subagent **`image-generator`** kèm đường dẫn ảnh Concept đã chốt làm ảnh tham khảo.
@@ -63,4 +66,11 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
      --output-dir "set_red_plaid_AZ" --pattern "03_pattern_red_buffalo_plaid.png" `
      --topper "toppers_transparent/01_topper_rgba.png" --stitch `
      --preview-out "preview_sheet_red_AZ.png"
+   ```
+3. **[`scripts/remove_black_bg.py`](./scripts/remove_black_bg.py)** — Tách nền đen thuần `#000000` (hào quang, cánh phát sáng, khói, tia sét) thành PNG RGBA sạch không viền đen nhờ Screen-to-Alpha un-premultiplication (hỗ trợ `--black-floor`, `--gamma`, `--edge-fade`, `--resize 2000x2500`, `--verify-dark`):
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/remove_black_bg.py" `
+     --input "00_master_raw/01_master_back_wings_glow.png" `
+     --output "01_master_transparent/master_back_wings_rgba.png" `
+     --resize 2000x2500 --verify-dark "01_master_transparent/verify_back_dark.png"
    ```

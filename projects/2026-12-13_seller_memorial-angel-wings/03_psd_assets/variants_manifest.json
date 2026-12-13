@@ -1,0 +1,85 @@
+{
+  "variants": [
+    {
+      "number": "1",
+      "name": "1_gold",
+      "label": "Gold",
+      "tint": "#F5C249",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/1_gold.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/1_gold.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/1_gold.png"
+    },
+    {
+      "number": "2",
+      "name": "2_silver",
+      "label": "Silver",
+      "tint": "#DCE6F2",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/2_silver.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/2_silver.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/2_silver.png"
+    },
+    {
+      "number": "3",
+      "name": "3_pink",
+      "label": "Pink",
+      "tint": "#FF8AB8",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/3_pink.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/3_pink.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/3_pink.png"
+    },
+    {
+      "number": "4",
+      "name": "4_purple",
+      "label": "Purple",
+      "tint": "#C682FF",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/4_purple.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/4_purple.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/4_purple.png"
+    },
+    {
+      "number": "5",
+      "name": "5_blue",
+      "label": "Blue",
+      "tint": "#58A6FF",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/5_blue.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/5_blue.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/5_blue.png"
+    },
+    {
+      "number": "6",
+      "name": "6_teal",
+      "label": "Teal",
+      "tint": "#45E0D0",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/6_teal.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/6_teal.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/6_teal.png"
+    },
+    {
+      "number": "7",
+      "name": "7_red",
+      "label": "Red",
+      "tint": "#FF4D5E",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/7_red.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/7_red.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/7_red.png"
+    },
+    {
+      "number": "8",
+      "name": "8_orange",
+      "label": "Orange",
+      "tint": "#FF8024",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/8_orange.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/8_orange.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/8_orange.png"
+    },
+    {
+      "number": "9",
+      "name": "9_rainbow",
+      "label": "Rainbow",
+      "tint": "#C9B3FF",
+      "output_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/03_variants_front_rgba/9_rainbow.png",
+      "back_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/02_variants_back_rgba/9_rainbow.png",
+      "combined_path": "C:/Users/laptop/Documents/pod-ideas/projects/2026-12-13_seller_memorial-angel-wings/03_psd_assets/04_variants_combined/9_rainbow.png"
+    }
+  ]
+}

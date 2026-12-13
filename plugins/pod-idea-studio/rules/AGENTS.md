@@ -1,4 +1,4 @@
-> **Phạm vi áp dụng:** Quy tắc này chỉ áp dụng khi làm việc với ý tưởng thiết kế áo POD, sinh ảnh Nano Banana, tách nguyên liệu PSD hoặc chuẩn bị handoff sang `photoshop-agent` (ví dụ trong `d:\pod-ideas\` hoặc khi kích hoạt các skill của `pod-idea-studio`). Không áp dụng khi lập trình các tác vụ không liên quan.
+> **Phạm vi áp dụng:** Quy tắc này chỉ áp dụng khi làm việc với ý tưởng thiết kế áo POD, sinh ảnh Nano Banana, tách nguyên liệu PSD hoặc chuẩn bị handoff sang `photoshop-agent` (ví dụ trong kho dự án `<repo-root>` như `d:\pod-ideas\` hoặc `c:\Users\laptop\Documents\pod-ideas\`, hoặc khi kích hoạt các skill của `pod-idea-studio`). Không áp dụng khi lập trình các tác vụ không liên quan.
 
 ---
 
@@ -35,9 +35,10 @@ Tập trung vào áo thun DTG cá nhân hoá tỷ lệ **4:5** (`width : height 
 
 Mọi mẫu áo dựng PSD sau khi chốt phải tuân thủ đúng quy ước dưới đây để đơn từ HapiTrack chạy tự động đạt **🟢 XANH**:
 
-1. **Biến thể nền / màu (`1.psd..9.psd` / `bg1..bg9`):**
+1. **Biến thể nền / màu (`1.psd..9.psd` / `bg1..bg9`) & Single-Source Option Sheet:**
    - Đặt tên file theo số nguyên `1.psd`, `2.psd`... hoặc `bg1.psd`..`bg9.psd`.
-   - Giữ **cùng một cấu trúc cây layer (`structural_sig`)** giữa các file màu của cùng SKU để `photoshop-agent` tái sử dụng chung 1 công thức.
+   - Giữ **cùng một cấu trúc cây layer (`structural_sig`)** và **khớp từng pixel** giữa các file màu của cùng SKU để `photoshop-agent` tái sử dụng chung 1 công thức (ưu tiên 1 Master Asset trung tính + script recolor `recolor_variants.py` thay vì sinh AI rời từng màu).
+   - Khi xuất bảng **`COLOR DESIGN OPTION`** cho listing Amazon, luôn render tự động từ **1 file JSON placeholder duy nhất** map từ Note Seller (`build_option_sheet.py`), tuyệt đối không gõ tay lặp lại trên 9 ô màu để tránh sót chữ demo.
 2. **Chữ cá nhân hoá & Chữ 3D:**
    - Luôn giữ nguyên layer `Text` hoặc Smart Object `.psb` riêng (`CUSTOM TEXT (Above)`, `NICKNAME (Below)`, `EFFECT`), **tuyệt đối không gộp phẳng** vào artwork.
    - Đặt tên layer rõ vai trò (ví dụ `(Above)`, `(Below)`, `(Middle)`), tránh đặt tên dạng số thuần như `01` cho layer chữ không phải tuổi/số.
@@ -46,8 +47,9 @@ Mọi mẫu áo dựng PSD sau khi chốt phải tuân thủ đúng quy ước d
    - Gom vùng đặt ảnh tách nền khách vào group tên **`Ảnh Khách`** hoặc **`ảnh ở đây`**.
    - **Cấm** đặt tên layer trang trí/họa tiết theo dạng `<tên>-Photoroom` kèm chuỗi số dài (`>= 8` số), UUID (`xxxxxxxx-xxxx-...`), `DEMO`, `MẪU PREVIEW`, hoặc `REMOVEBG_`.
    - Nếu có khung phụ lồng mask (như khung trái tim), dùng 1 leaf group có mask thật; không dùng `Vector Smart Object` rỗng hoặc layer clip `0x0` làm nền giả.
-4. **Phôi Áo Khung / Memorial (`frame_memorial_shirt` / `ORIGINAL_CLIP`):**
-   - Dùng Clipping Mask chuẩn trên layer shape thật (kích thước thật, không ẩn mất base).
+4. **Phôi Áo Khung / Memorial (`frame_memorial_shirt` / `ORIGINAL_CLIP` & `Memorial Cutout Sandwich`):**
+   - Dùng Clipping Mask chuẩn trên layer shape thật (kích thước thật, không ẩn mất base) đối với phôi khung kín (`ORIGINAL_CLIP`).
+   - Với mẫu **Memorial Cutout đứng giữa cánh/hoa** (Sandwich): bắt buộc tách rõ **4 tầng**: (1) `01_back_wings_glow` phía sau, (2) group `Ảnh Khách` ở giữa (cutout có soft-fade ở đáy), (3) `02_front_flowers_glow` (hoa/hào quang tiền cảnh tách nền RGBA đè lên phần đáy ảnh khách), và (4) nhóm Live Text trên cùng.
    - Giữ tiêu đề tĩnh `Sunrise` / `Sunset` (hoặc `Born` / `Passed`) làm layer riêng và đặt layer ngày placeholder (`00-00-0000`) ngay dưới hoặc kề theo cột tương ứng.
    - Nếu có quote tùy chọn đặt tên layer **`Custom quote`**; nếu có năm động thì gom vào group năm 4 chữ số (ví dụ `2026`).
 5. **Phôi Nhân Vật Đổi Màu Da (`character_skin_variant_toggle`):**

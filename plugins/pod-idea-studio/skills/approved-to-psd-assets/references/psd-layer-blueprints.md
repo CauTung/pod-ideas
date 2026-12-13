@@ -72,6 +72,49 @@ Dùng tài liệu này để viết `03_psd_assets\psd-handoff-checklist.md` kh�
 
 ---
 
+## 2B. Phôi Memorial Cutout kiểu Sandwich (`frame_memorial_cutout_sandwich`)
+
+Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) mà **ảnh khách được tách nền đứng giữa bố cục** và **phần chân áo khách hòa vào cụm hoa/ánh sáng tiền cảnh** (kẹp ảnh khách giữa lớp Back và lớp Front).
+
+### Cây layer PSD chuẩn (`1.psd` .. `9.psd` giữ nguyên `structural_sig`)
+```text
+<SKU_NAME>/
+├── 1.psd .. 9.psd (hoặc bg1.psd .. bg9.psd — cấu trúc layer giống nhau 100%)
+│
+├── [Group] CUSTOM TEXT                  # Hoặc các layer Text đặt trên cùng
+│   ├── CUSTOM TEXT (Above)              # VD: "Custom Text" / "In Loving Memory"
+│   ├── Sunrise                          # Tiêu đề tĩnh (GIỮ NGUYÊN, tách khỏi ngày)
+│   ├── 00-00-0000                       # Layer ngày kề dưới Sunrise
+│   ├── Sunset                           # Tiêu đề tĩnh (GIỮ NGUYÊN)
+│   ├── 00-00-0000                       # Layer ngày kề dưới Sunset
+│   ├── Name Here                        # Tên người thân cá nhân hoá
+│   └── Custom quote                     # Câu quote đáy (đúng tên "Custom quote")
+│
+├── [Layer] 02_front_flowers_glow        # Hoa tiền cảnh + tia sáng RGBA (2000×2500)
+│                                        # Nằm TRÊN Ảnh Khách để che tự nhiên đáy ảnh
+├── [Group] Ảnh Khách (hoặc: ảnh ở đây)  # Chứa cutout nhân vật tách nền, có sẵn soft-fade đáy
+└── [Layer] 01_back_wings_glow           # Cánh + bồ câu + mây + vầng hào quang sau RGBA (2000×2500)
+```
+
+### Checklist xanh (`🟢 XANH`)
+- [ ] Cả `01_back_wings_glow` và `02_front_flowers_glow` đều là PNG RGBA tách sạch nền đen (in DTG áo đen/màu tối không bị khung hộp) và xuất từ cùng 1 Master qua `recolor_variants.py` để khớp từng pixel giữa `1.psd..9.psd`.
+- [ ] Group `Ảnh Khách` nằm đúng **giữa** `01_back_wings_glow` và `02_front_flowers_glow`, có mask/feather mềm vùng đáy để chân áo hòa vào ánh sáng phía sau cụm hoa.
+- [ ] `Sunrise` / `Sunset` (hoặc `Born` / `Passed`) tách riêng khỏi `00-00-0000`; `Custom quote` giữ nguyên live Text.
+- [ ] Đã ẩn/xoá `MẪU PREVIEW` trước khi lưu file chính thức lên Google Drive `G:`.
+
+### Amazon Custom Fields gợi ý cho Seller
+| Tên ô Custom Field (Amazon) | Loại | Mục đích & Lưu ý |
+|---|---|---|
+| `Select Color Design Option` | Option | `1 - Gold`, `2 - Silver`, ..., `9 - Rainbow` (tách riêng khỏi màu vải áo `Shirt Color`) |
+| `Enter Custom Text (Above)` | Text Input | Dòng tiêu đề trên (VD: `In Loving Memory`) |
+| `Sunrise Date` | Text Input | Ngày sinh (khớp cột `Sunrise`) |
+| `Sunset Date` | Text Input | Ngày mất (khớp cột `Sunset`) |
+| `Enter Name` | Text Input | Tên người được tưởng nhớ (`Name Here`) |
+| `Enter Custom Quote` | Text Input | Câu quote phía đáy (`CUSTOM QUOTES`) |
+| `Upload Photo` | Image Upload | Ảnh chân dung khách (tách nền tự động trước khi kẹp giữa cánh & hoa) |
+
+---
+
 ## 3. Phôi Nhân Vật Đổi Màu Da (`character_skin_variant_toggle`)
 
 ### Cây layer PSD chuẩn

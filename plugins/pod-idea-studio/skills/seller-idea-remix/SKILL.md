@@ -10,16 +10,23 @@ description: >-
 
 Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept áo POD tỷ lệ 4:5** sắc nét để gửi Seller duyệt trước khi đụng vào Photoshop hay tách nguyên liệu PSD.
 
-> **Cổng chốt Seller (Approval Gate):** Skill này CHỈ làm Giai đoạn 1. Tuyệt đối chưa tách asset PSD trừ khi người dùng yêu cầu hoặc sau khi Seller đã chọn 1 bản Concept và chuyển sang `approved-to-psd-assets`.
+> **Cổng chốt Seller (Approval Gate):** Mặc định skill này chỉ làm Giai đoạn 1. Tuy nhiên, nếu Seller gửi sẵn **ảnh Ideal đã chốt + Note mapping chữ** (xem mục *Nhánh tắt — Direct Productize* bên dưới), được phép đi thẳng sang tách Master Asset (`approved-to-psd-assets`) và nhân bản màu + xuất bảng `COLOR DESIGN OPTION` (`shirt-variant-scaler`).
 
 ## Các bước thực hiện
 
-### Bước 1 — Tiếp nhận & Tạo thư mục dự án
+### Bước 1 — Tiếp nhận, Tạo thư mục dự án & Kiểm tra nhánh Direct Productize
 1. Đọc kỹ ảnh tham khảo của Seller (file đính kèm hoặc đọc qua `read_file` nếu có đường dẫn) và toàn bộ ghi chú yêu cầu từ Seller (nếu có).
-2. Xác định thư mục dự án tại `d:\pod-ideas\projects\<YYYY-MM-DD>_<seller-slug>_<topic-slug>\`:
+2. Xác định thư mục dự án tại `<repo-root>\projects\<YYYY-MM-DD>_<seller-slug>_<topic-slug>\`:
    - Tạo `01_seller_input\` (lưu bản sao ảnh gốc nếu cần và `brief.md` tóm tắt yêu cầu Seller).
-   - Tạo `02_concepts\` (nơi lưu `concept_01.png` .. `concept_05.png`).
-3. Nếu người dùng chưa nêu rõ tên Seller hay số lượng phương án, mặc định `<seller-slug>` là `seller` và sinh **4 phương án** (nằm trong khoảng 3–5).
+   - Nếu chạy GĐ 1 brainstorm 3–5 mẫu: tạo thêm `02_concepts\` (lưu `concept_01.png` .. `concept_05.png`).
+3. **Nhánh tắt — Direct Productize (Seller đã chốt Ideal + Note Mapping):**
+   - Khi Seller gửi sẵn bộ ảnh Ideal nhiều màu (ví dụ lưới 9 màu) kèm ghi chú mapping chữ (`custom text: ...`, `sunrise/sunset: date`, `name here: ...`, `custom quotes: ...`), **không cần** sinh 4 concept mới làm loãng ý.
+   - Vẫn chạy đủ **Bước 2 (Quét rủi ro IP)**, sau đó lập ngay **Bảng Mapping Note Seller 3 chiều** trong `brief.md`:
+     - Cột 1: **Chữ mẫu trên Ideal / Mockup** (vd: `In Loving Memory`, `APR 12, 1965`, `Maria Johnson`, `Forever in our hearts`)
+     - Cột 2: **Chữ Placeholder trên `COLOR DESIGN OPTION`** (vd: `Custom Text`, `SUNRISE / DATE`, `SUNSET / DATE`, `Name Here`, `CUSTOM QUOTES` — tự sửa lỗi chính tả note thô như `custom textL`)
+     - Cột 3: **Amazon Custom Field** khớp `photoshop-agent`
+   - Sau đó chuyển thẳng sang `approved-to-psd-assets` (sinh 1 Master Asset trung tính tách Back/Front nếu cần) và `shirt-variant-scaler` (đẻ 9 màu pixel-locked + xuất `COLOR DESIGN OPTION`).
+4. Nếu người dùng chưa nêu rõ tên Seller hay số lượng phương án ở luồng brainstorm thường, mặc định `<seller-slug>` là `seller` và sinh **4 phương án** (nằm trong khoảng 3–5).
 
 ### Bước 2 — Phân tích mẫu & Quét rủi ro bản quyền (Amazon IP)
 1. Phân loại phôi áo tương ứng trong `photoshop-agent`:
