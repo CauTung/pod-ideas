@@ -20,6 +20,7 @@
   robocopy "<repo-root>\plugins\pod-idea-studio" "$env:USERPROFILE\.gemini\config\plugins\pod-idea-studio" /MIR /XD __pycache__ /XF *.pyc
   ```
   *(Nếu sửa trực tiếp ở bản live thì chạy chiều ngược lại; `robocopy` trả về mã thoát `0`–`7` là thành công; `>= 8` mới là lỗi).*
+- **Khi đổi máy làm việc khác (ví dụ từ laptop sang máy bàn hoặc ngược lại):** Bấm đúp file [sync_plugin.bat](sync_plugin.bat) ở gốc repo (hoặc chạy `git pull --rebase origin main` rồi `robocopy` như trên) rồi mở phiên chat Antigravity mới để nhận đủ bản plugin mới nhất.
 - **Quy ước đặt script:**
   - Script **tái sử dụng nhiều lần** (tạo bộ chữ A–Z, tách nền trắng/đen RGBA, recolor biến thể màu, ghép `COLOR DESIGN OPTION` sheet, xử lý ảnh hàng loạt...) → đặt trong `pod-idea-studio/skills/<ten-skill>/scripts/` (tự động đồng bộ trong `plugins\pod-idea-studio\`).
   - Script **đặc thù chạy 1 lần** cho riêng 1 đơn hàng → đặt thẳng trong `projects/<ten-du-an>/`.

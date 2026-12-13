@@ -33,12 +33,12 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
 6. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
 7. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
 
-## 4. Cài sang máy khác
+## 4. Cài & đồng bộ nhanh khi đổi máy
 
 1. Bản sao đầy đủ của plugin này được đồng bộ sẵn trong repo `pod-ideas` tại `plugins\pod-idea-studio\` (khi clone/pull `pod-ideas` về là có luôn plugin + toàn bộ `scripts/`).
-2. Đồng bộ thư mục `<repo-root>\plugins\pod-idea-studio\` vào `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\`.
+2. **Cách nhanh 1-Click:** Bấm đúp file `sync_plugin.bat` ở thư mục gốc repo `pod-ideas` (tự `git pull --rebase origin main` và mirror thư mục plugin sang `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\`), hoặc chạy tay bằng `robocopy`.
 3. Đảm bảo kho dữ liệu có `reference-packs\` và `projects\`.
-4. Mở Antigravity, kiểm tra plugin **POD Idea Studio** đang bật trong Customizations.
+4. Mở phiên chat Antigravity mới và kiểm tra plugin **POD Idea Studio** đang bật trong Customizations.
 
 ## 5. Ghi chú về Nano Banana & mở rộng Batch
 

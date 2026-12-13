@@ -6,8 +6,9 @@ Thư mục làm việc dành riêng cho khâu phân tích ý tưởng thương m
 
 ```text
 <repo-root>/ (máy bàn: d:\pod-ideas\ | laptop: c:\Users\laptop\Documents\pod-ideas\)
+├── sync_plugin.bat                   # [1-Click] Kéo git pull & đồng bộ plugin live sang máy hiện tại
 ├── plugins\
-│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (kèm skills & 5 scripts tái sử dụng)
+│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (kèm skills & 7 scripts tái sử dụng)
 ├── reference-packs\                  # Kho "train" Nano Banana & nhật ký Winning DNA (bỏ thêm mẫu đẹp vào đây)
 │   ├── bootleg-90s\                  # Mẫu áo Bootleg 90s bán chạy + style-dna.md
 │   ├── memorial-frame\               # Mẫu áo Khung / Memorial Sandwich + style-dna.md
@@ -19,6 +20,10 @@ Thư mục làm việc dành riêng cho khâu phân tích ý tưởng thương m
         ├── 02_concepts\              # GĐ 1: 3-5 ảnh Concept 4:5 gửi Seller duyệt
         └── 03_psd_assets\            # GĐ 2: Nguyên liệu tách lớp + COLOR_DESIGN_OPTION.png + checklist PSD
 ```
+
+## Đồng bộ nhanh khi đổi máy (Laptop ↔ Máy bàn)
+
+Mỗi khi vừa push thay đổi plugin từ máy kia sang máy mới, **bấm đúp [`sync_plugin.bat`](sync_plugin.bat)** ở thư mục gốc repo (tự động `git pull --rebase origin main` và mirror `plugins\pod-idea-studio\` sang `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\`), sau đó mở phiên chat Antigravity mới.
 
 ## Cách dùng nhanh trong Antigravity
 
