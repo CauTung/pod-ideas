@@ -44,11 +44,11 @@ Dùng tài liệu này để viết `03_psd_assets\psd-handoff-checklist.md` kh�
 ### Cây layer PSD chuẩn
 ```text
 ├── [Text] Sunrise               # Tiêu đề tĩnh (GIỮ NGUYÊN, không đổi thành input)
-├── [Text] 00-00-0000            # Layer ngày đặt ngay dưới/kề cột Sunrise
+├── [Text] Sunrise Date          # Layer ngày đặt ngay dưới/kề cột Sunrise (nội dung mặc định: 00-00-0000)
 ├── [Text] Sunset                # Tiêu đề tĩnh (GIỮ NGUYÊN)
-├── [Text] 00-00-0000            # Layer ngày đặt ngay dưới/kề cột Sunset
-├── [Text] Custom Name           # Tên người được tưởng nhớ
-├── [Text] Custom quote          # Câu quote tùy chọn (đúng tên "Custom quote")
+├── [Text] Sunset Date           # Layer ngày đặt ngay dưới/kề cột Sunset (nội dung mặc định: 00-00-0000)
+├── [Text] Custom Name           # Tên người được tưởng nhớ (KHÔNG để text mặc định là câu tĩnh bị khóa)
+├── [Text] Custom quote          # Câu quote tùy chọn (đúng tên "Custom quote", đặt text mặc định "CUSTOM QUOTES")
 ├── [Group] 2026                 # Nếu có năm chọn theo đơn: gom group năm 4 chữ số
 ├── [Group] Khung Ảnh 1..N
 │   ├── [Layer/SO] Ảnh mẫu (Clipped, bật mắt)
@@ -84,11 +84,11 @@ Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) m
 ├── [Group] CUSTOM TEXT                  # Hoặc các layer Text đặt trên cùng
 │   ├── CUSTOM TEXT (Above)              # VD: "Custom Text" / "In Loving Memory"
 │   ├── Sunrise                          # Tiêu đề tĩnh (GIỮ NGUYÊN, tách khỏi ngày)
-│   ├── 00-00-0000                       # Layer ngày kề dưới Sunrise
+│   ├── Sunrise Date                     # Layer ngày sinh kề dưới Sunrise (text mặc định: 00-00-0000)
 │   ├── Sunset                           # Tiêu đề tĩnh (GIỮ NGUYÊN)
-│   ├── 00-00-0000                       # Layer ngày kề dưới Sunset
+│   ├── Sunset Date                      # Layer ngày mất kề dưới Sunset (text mặc định: 00-00-0000)
 │   ├── Name Here                        # Tên người thân cá nhân hoá
-│   └── Custom quote                     # Câu quote đáy (đúng tên "Custom quote")
+│   └── Custom quote                     # Câu quote đáy (đúng tên "Custom quote", tránh ghi text tĩnh "Forever in our hearts")
 │
 ├── [Layer] 02_front_flowers_glow        # Hoa tiền cảnh + tia sáng RGBA (2000×2500)
 │                                        # Nằm TRÊN Ảnh Khách để che tự nhiên đáy ảnh
@@ -120,18 +120,20 @@ Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) m
 ### Cây layer PSD chuẩn
 ```text
 ├── [Group] Woman (hoặc Female / Right)
-│   ├── Skin Light               # Các tông da cùng tư thế, cùng bounding box
-│   ├── Skin Medium
-│   └── Skin Dark
+│   ├── Light                    # Các tông da thuần (Light, Medium, Tan, Dark — KHÔNG thêm chữ "Skin ")
+│   ├── Medium
+│   └── Dark
 ├── [Group] Man (hoặc Male / Left)
-│   ├── Skin Light
-│   ├── Skin Medium
-│   └── Skin Dark
+│   ├── Light
+│   ├── Medium
+│   └── Dark
 ├── [Text] Left Name             # Tên nhân vật bên trái (tách riêng)
 ├── [Text] Right Name            # Tên nhân vật bên phải (tách riêng)
 ├── [Text] Since Year            # Dòng phụ riêng cho "Since ..." / "Est. ..."
 └── [Group] Bottom Plaque        # Bảng đáy (chữ rộng <= 73% canvas)
 ```
+
+*(Với phôi Monogram A–Z `monogram_alphabet`: đặt 26 layer `A`..`Z` trong group **`Alphabet`** cùng layer `CUSTOM NAME (Below)`, dùng Amazon field **`Select Letter`**.)*
 
 ### Checklist xanh (`🟢 XANH`)
 - [ ] Tên group/layer nhân vật có từ khóa rõ (`woman`/`female`/`right`, `man`/`male`/`left`) và tên tông da trùng với option trên Amazon.

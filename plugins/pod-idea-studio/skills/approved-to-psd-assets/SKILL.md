@@ -48,6 +48,7 @@ Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + F
    - **Checklist tự kiểm trước khi lưu lên Google Drive `G:`** (quy ước đặt tên `1.psd..9.psd`, kiểm `structural_sig`, tắt/ẩn layer `DEMO` / `MẪU PREVIEW`).
    - **Bảng Amazon Custom Fields gợi ý cho Seller** (copy gửi thẳng cho Seller cài lên Amazon để HapiTrack bóc tách sạch 100%).
 2. **Sinh bộ Auto-PSD 1-click (`psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat`)** bằng [`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py) theo đúng phôi áo (`frame_memorial_cutout_sandwich`, `monogram_alphabet`, `bootleg_shirt`, `character_skin_variant_toggle`), mặc định canvas **`4500×5400 px @ 300 DPI`**, xuất mặc định vào `04_psd_output\` (bị ignore khỏi Git).
+3. **Kiểm tra chéo với repo đồng cấp `../photoshop-agent`** (nếu có trên máy) bằng [`scripts/validate_with_photoshop_agent.py`](./scripts/validate_with_photoshop_agent.py) (`--spec` trước khi mở Photoshop và `--psd-dir` sau khi dựng xong `.psd`) để chắc chắn đạt `GREEN` và đồng nhất `structural_sig`.
 
 ### Bước 5 — Bàn giao
 Trả lời người dùng kèm link `file://` tới các file ảnh trong `03_psd_assets\`, `psd-handoff-checklist.md`, và `run_build_psd.bat` / `build_psd.jsx` (nhắc có thể chạy `run_build_psd.bat "G:\SKU_NAME"` trên máy có Photoshop để dựng tự động `1.psd..9.psd`). Nhắc: nếu mẫu này bắt đầu ra đơn ngon, có thể gọi tiếp `shirt-variant-scaler` để đẻ nhanh bộ màu `bg1..bg9` hoặc đổi màu da/ngách.
@@ -81,4 +82,9 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
    python "<plugin>/skills/approved-to-psd-assets/scripts/generate_psd_builder.py" `
      --archetype frame_memorial_cutout_sandwich --assets-dir "03_psd_assets" `
      --manifest "03_psd_assets/variants_manifest.json" --option-config "03_psd_assets/option_sheet_config.json"
+   ```
+5. **[`scripts/validate_with_photoshop_agent.py`](./scripts/validate_with_photoshop_agent.py)** — Cầu nối kiểm tra chéo với repo đồng cấp `../photoshop-agent` (`CompatibilityTriageEngine` + `analyze_psd_readiness` + `compute_structural_signature`), hỗ trợ `--spec` (dry-run chưa cần Photoshop) và `--psd-dir` (soi nhị phân `*.psd` thật):
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py" `
+     --spec "03_psd_assets/psd_spec.json"
    ```

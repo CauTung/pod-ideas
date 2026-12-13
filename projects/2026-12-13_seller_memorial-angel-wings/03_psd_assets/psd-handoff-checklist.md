@@ -26,9 +26,9 @@
 ├── [Group] CUSTOM TEXT                  # Nhóm Live Text đặt trên cùng (TUYỆT ĐỐI KHÔNG gộp phẳng)
 │   ├── CUSTOM TEXT (Above)              # VD mặc định: "In Loving Memory" (trên đỉnh cánh)
 │   ├── Sunrise                          # Tiêu đề tĩnh bên trái (GIỮ NGUYÊN)
-│   ├── 00-00-0000                       # Layer ngày sinh kề dưới Sunrise
+│   ├── Sunrise Date                     # Layer ngày sinh kề dưới Sunrise (text mặc định: 00-00-0000)
 │   ├── Sunset                           # Tiêu đề tĩnh bên phải (GIỮ NGUYÊN)
-│   ├── 00-00-0000                       # Layer ngày mất kề dưới Sunset
+│   ├── Sunset Date                      # Layer ngày mất kề dưới Sunset (text mặc định: 00-00-0000)
 │   ├── Name Here                        # Tên người được tưởng nhớ (dưới cụm hoa)
 │   └── Custom quote                     # Câu quote phía đáy (đặt đúng tên "Custom quote")
 │

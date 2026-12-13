@@ -103,7 +103,7 @@
           }
         },
         {
-          "layer_name": "00-00-0000",
+          "layer_name": "Sunrise Date",
           "contents": "00-00-0000",
           "fonts": [
             "Georgia-Bold",
@@ -161,7 +161,7 @@
           }
         },
         {
-          "layer_name": "00-00-0000",
+          "layer_name": "Sunset Date",
           "contents": "00-00-0000",
           "fonts": [
             "Georgia-Bold",

@@ -26,7 +26,7 @@
 └── 2.psd   (Bộ Kẻ Xanh — Green Buffalo Plaid)
 
 Cấu trúc bên trong mỗi file (1.psd / 2.psd):
-├── [Group] Initial Letter          # (Khuyên dùng) Kéo toàn bộ 26 file A.png..Z.png
+├── [Group] Alphabet                  # (Khuyên dùng) Kéo toàn bộ 26 file A.png..Z.png
 │   ├── A                           # từ set_red_plaid_AZ\ (ở 1.psd) hoặc set_green_plaid_AZ\ (ở 2.psd)
 │   ├── B                           # Tất cả đã chuẩn 2000×2500 nền trong suốt, cùng toạ độ 100%
 │   └── ... Z
@@ -65,7 +65,7 @@ Copy gửi thẳng bảng này cho Seller cài đặt trên Amazon để HapiTra
 | Tên ô Custom Field (Amazon) | Loại | Tuỳ chọn / Mục đích |
 |---|---|---|
 | `Select Plaid Color` | Option | `Red Plaid`, `Green Plaid` *(tách riêng hoàn toàn khỏi màu vải áo `Shirt Color`)* |
-| `Enter Initial Letter (A-Z)` | Text Input | Khách nhập 1 chữ cái đầu (`A`–`Z`) |
+| `Select Letter` | Text/Option | Khách nhập hoặc chọn 1 chữ cái đầu (`A`–`Z`) |
 | `Enter Custom Name (Below)` | Text Input | Khách nhập tên cá nhân hoá phía dưới (vd: `Andrew`, `Sarah`) |
 
 > **Lưu ý cài đặt Amazon:** Không gộp màu vải áo (`Shirt Color`) vào chung field `Select Plaid Color`; không đặt tên ô nhập chữ là `Note for Seller`, `Font`, hay `Orientation`.

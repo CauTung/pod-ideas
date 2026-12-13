@@ -9,7 +9,7 @@
   "layers": [
     {
       "kind": "png_set",
-      "group_name": "Initial Letter",
+      "group_name": "Alphabet",
       "set_key": "letters"
     },
     {

@@ -43,7 +43,8 @@ Mọi mẫu áo dựng PSD sau khi chốt phải tuân thủ đúng quy ước d
    - Khi xuất bảng **`COLOR DESIGN OPTION`** cho listing Amazon, luôn render tự động từ **1 file JSON placeholder duy nhất** map từ Note Seller (`build_option_sheet.py`), tuyệt đối không gõ tay lặp lại trên 9 ô màu để tránh sót chữ demo.
 2. **Chữ cá nhân hoá & Chữ 3D:**
    - Luôn giữ nguyên layer `Text` hoặc Smart Object `.psb` riêng (`CUSTOM TEXT (Above)`, `NICKNAME (Below)`, `EFFECT`), **tuyệt đối không gộp phẳng** vào artwork.
-   - Đặt tên layer rõ vai trò (ví dụ `(Above)`, `(Below)`, `(Middle)`), tránh đặt tên dạng số thuần như `01` cho layer chữ không phải tuổi/số.
+   - Đặt tên layer rõ vai trò (ví dụ `(Above)`, `(Below)`, `(Middle)`), tránh đặt tên dạng số thuần như `01` cho layer chữ không phải tuổi/số, và **không đặt trùng tên** giữa 2 layer ngày (đặt `Sunrise Date` & `Sunset Date` để tránh kích hoạt `TR-02`).
+   - **Tránh bẫy khóa chữ tĩnh (`isProtectedStaticDesignText`):** Trong `photoshop-agent`, nếu nội dung mẫu của một layer chữ mở đầu bằng cụm thiết kế tĩnh (như `Forever in our hearts`, `In Loving Memory of`, `Never forgotten`, `Drive safe`, `Best Dad/Mom`) thì hệ thống sẽ khóa cứng không cho sửa! Vì vậy luôn đặt nội dung mẫu trung tính (`Custom Text`, `Name Here`, `CUSTOM QUOTES`) trên các layer cho phép khách nhập.
    - Bảo vệ các tiêu đề tĩnh (`Sunrise`, `Sunset`, `Born`, `Passed`...) ở layer riêng, không gộp chung với text khách nhập.
 3. **Phôi Bootleg (`bootleg_shirt` / `FREEFORM_CUTOUT`):**
    - Gom vùng đặt ảnh tách nền khách vào group tên **`Ảnh Khách`** hoặc **`ảnh ở đây`**.
@@ -54,10 +55,12 @@ Mọi mẫu áo dựng PSD sau khi chốt phải tuân thủ đúng quy ước d
    - Với mẫu **Memorial Cutout đứng giữa cánh/hoa** (Sandwich): bắt buộc tách rõ **4 tầng**: (1) `01_back_wings_glow` phía sau, (2) group `Ảnh Khách` ở giữa (cutout có soft-fade ở đáy), (3) `02_front_flowers_glow` (hoa/hào quang tiền cảnh tách nền RGBA đè lên phần đáy ảnh khách), và (4) nhóm Live Text trên cùng.
    - Giữ tiêu đề tĩnh `Sunrise` / `Sunset` (hoặc `Born` / `Passed`) làm layer riêng và đặt layer ngày placeholder (`00-00-0000`) ngay dưới hoặc kề theo cột tương ứng.
    - Nếu có quote tùy chọn đặt tên layer **`Custom quote`**; nếu có năm động thì gom vào group năm 4 chữ số (ví dụ `2026`).
-5. **Phôi Nhân Vật Đổi Màu Da (`character_skin_variant_toggle`):**
-   - Đặt tên group/layer biến thể màu da rõ giới tính/vị trí + tông da (`woman`/`female`/`right`, `man`/`male`/`left`), giữ **cùng tư thế, tỷ lệ và bounding box** giữa các tông da.
+5. **Phôi Nhân Vật Đổi Màu Da (`character_skin_variant_toggle`) & Monogram A–Z (`monogram_alphabet`):**
+   - Đặt tên group rõ giới tính/vị trí (`Woman`/`Female`/`Right`, `Man`/`Male`/`Left`), còn **tên layer màu da bên trong chỉ dùng token thuần** (`Light`, `Medium`, `Tan`, `Dark`, `Fair` — **KHÔNG** thêm tiền tố `Skin ` để khớp `_isKnownSkinToneToken`), giữ **cùng tư thế, tỷ lệ và bounding box**.
+   - Với phôi Monogram A–Z: gom 26 chữ cái vào group tên chuẩn **`Alphabet`** (hoặc `A-Z`, `Letters`, `Initials`) và dùng Amazon Custom Field tên **`Select Letter`**.
    - Tách cặp tên Trái / Phải rõ ràng; nếu có dòng phụ `Since ...` hoặc `Est. ...` hãy chừa layer dòng phụ riêng.
    - Chữ nằm trên bảng trắng/plaque đáy cutout giữ độ rộng tối đa **<= 73% chiều ngang canvas** để không tràn bo góc.
-6. **Gợi ý Amazon Custom Fields sạch cho Seller:**
-   - Dùng tên ngắn gọn, rõ vai trò: `Enter Custom Text (Above)`, `Enter Nickname (Below)`, `Enter Custom Quote`, `Select Background Color`, `Upload Photo 1`..`N`.
+6. **Gợi ý Amazon Custom Fields sạch & Kiểm tra chéo `../photoshop-agent`:**
+   - Dùng tên ngắn gọn, rõ vai trò: `Enter Custom Text (Above)`, `Enter Nickname (Below)`, `Enter Custom Quote`, `Select Background Color`, `Select Letter`, `Upload Photo 1`..`N`.
    - Không trộn màu vải áo (`Shirt Color`) vào field chọn màu nền thiết kế (`Background Color`); không đặt tên ô nhập chữ là `Note for Seller`, `Font`, hay `Orientation`.
+   - Khi có repo đồng cấp `../photoshop-agent`, luôn chạy `validate_with_photoshop_agent.py` kiểm chứng `--spec` (hoặc `--psd-dir`) đạt `GREEN` và đồng nhất `structural_sig`.

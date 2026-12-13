@@ -1,8 +1,8 @@
 {
   "name": "pod-idea-studio",
   "displayName": "POD Idea Studio",
-  "description": "Amazon POD commercial shirt ideation (Winning DNA, 200px thumbnail & US copy/friction audit), IP-safe remixing, direct-productize workflows, Nano Banana concept & modular PSD asset generation, pixel-locked multi-colorway scaling, option sheets, 1-click Auto-PSD ExtendScript (.jsx) builder, and photoshop-agent handoff.",
-  "version": "1.3.0",
+  "description": "Amazon POD commercial shirt ideation (Winning DNA, 200px thumbnail & US copy/friction audit), IP-safe remixing, direct-productize workflows, Nano Banana concept & modular PSD asset generation, pixel-locked multi-colorway scaling, option sheets, 1-click Auto-PSD ExtendScript (.jsx) builder, and live cross-repo validation against sibling photoshop-agent.",
+  "version": "1.4.0",
   "suggestedPrompts": [
     "Remix ảnh idea áo POD từ Seller này thành 3-5 concept an toàn bản quyền bằng Nano Banana",
     "Seller đã chốt concept / gửi sẵn Ideal + Note mapping — tách Master Asset, đẻ 9 màu, xuất COLOR DESIGN OPTION & dựng sẵn Auto-PSD .jsx",

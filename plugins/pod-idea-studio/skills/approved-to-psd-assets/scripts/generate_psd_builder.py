@@ -934,11 +934,38 @@ def compute_structural_sig(spec: Dict[str, object], variant: Dict[str, object]) 
     return sig
 
 
+STATIC_DESIGN_TEXT_PATTERNS = (
+    re.compile(r"^all\s+i\s+want\s+this\s+christmas\s+is\b", re.IGNORECASE),
+    re.compile(r"^i\s+love\s+my\s+(?:girlfriend|boyfriend|wife|husband|mom|dad|dog|cat)\b", re.IGNORECASE),
+    re.compile(r"^best\s+(?:dad|mom|papa|mama|dada|grandpa|grandma|bonus\s+dad)\b", re.IGNORECASE),
+    re.compile(r"^in\s+(?:loving\s+)?memory\s+of\b", re.IGNORECASE),
+    re.compile(r"^drive\s+safe\b", re.IGNORECASE),
+    re.compile(r"^(?:never\s+forgotten|forever\s+in\s+our\s+hearts|always\s+(?:and\s+)?forever)\b", re.IGNORECASE),
+    re.compile(r"^(?:beauty\s*&\s*the\s*brunch|mommy(?:['\u2019]s|\s+is)\s+crazy)\b", re.IGNORECASE),
+    re.compile(r"^(?:the\s+)?favorite\s+child\b", re.IGNORECASE),
+)
+STATIC_ANCHOR_LAYER_NAMES = frozenset({"sunrise", "sunset", "born", "passed"})
+
+
 def validate_spec(spec: Dict[str, object], assets_dir: str) -> Tuple[int, List[str]]:
-    """Validate psd_spec.json assets and structural_sig consistency across variants."""
+    """Validate psd_spec.json assets, structural_sig consistency, and static-text traps."""
     variants = spec.get("variants", [])
     if not variants:
         raise ValueError("psd_spec.json has no variants.")
+
+    for layer in spec.get("layers", []):
+        if layer.get("kind") == "text_group":
+            for item in layer.get("items", []):
+                lname = str(item.get("layer_name") or "").strip().lower()
+                if lname in STATIC_ANCHOR_LAYER_NAMES:
+                    continue
+                contents = str(item.get("contents") or "").strip()
+                if any(pat.search(contents) for pat in STATIC_DESIGN_TEXT_PATTERNS):
+                    print(
+                        f"[WARN] Editable layer '{item.get('layer_name')}' has text '{contents}' "
+                        "which photoshop-agent treats as frozen static text (isProtectedStaticDesignText). "
+                        "Use neutral placeholder text like 'Custom Text' / 'CUSTOM QUOTES' instead."
+                    )
 
     missing: List[str] = []
     ref_sig: Optional[List[str]] = None
@@ -1066,7 +1093,7 @@ def build_memorial_sandwich_spec(args: argparse.Namespace, canvas_w: int, canvas
                         },
                     },
                     {
-                        "layer_name": "00-00-0000",
+                        "layer_name": f"{left_label} Date",
                         "contents": "00-00-0000",
                         "fonts": DEFAULT_SERIF_FONTS,
                         "size_px": round(96 * scale_h),
@@ -1094,7 +1121,7 @@ def build_memorial_sandwich_spec(args: argparse.Namespace, canvas_w: int, canvas
                         },
                     },
                     {
-                        "layer_name": "00-00-0000",
+                        "layer_name": f"{right_label} Date",
                         "contents": "00-00-0000",
                         "fonts": DEFAULT_SERIF_FONTS,
                         "size_px": round(96 * scale_h),
@@ -1180,7 +1207,7 @@ def build_monogram_alphabet_spec(args: argparse.Namespace, canvas_w: int, canvas
         "layers": [
             {
                 "kind": "png_set",
-                "group_name": "Initial Letter",
+                "group_name": "Alphabet",
                 "set_key": "letters",
             },
             {
@@ -1295,7 +1322,7 @@ def build_character_skin_spec(args: argparse.Namespace, canvas_w: int, canvas_h:
     for fname in pngs:
         low = fname.lower()
         skin_label = os.path.splitext(fname)[0].split("_")[-1].title()
-        entry = {"layer_name": f"Skin {skin_label}", "path": f"{skin_dir}/{fname}"}
+        entry = {"layer_name": skin_label, "path": f"{skin_dir}/{fname}"}
         if low.startswith(("woman", "female", "right")):
             entry["visible"] = (len(woman_items) == 0)
             woman_items.append(entry)

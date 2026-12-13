@@ -47,7 +47,8 @@ Trước khi kết thúc **bất kỳ lượt chat nào** mà Agent có tạo, s
 
 ---
 
-## 4. Quy ước cấu trúc thư mục
+## 4. Quy ước cấu trúc thư mục & Repo đồng cấp `../photoshop-agent`
 
 - Giữ đúng cấu trúc `projects/YYYY-MM-DD_seller_<ten-mau>/{01_seller_input,02_concepts,03_psd_assets}` và `reference-packs/<style>/`.
 - Thư mục đầu ra Photoshop `04_psd_output/` và các file nhị phân nặng `*.psd`, `*.psb` cùng file tạm (`*.tmp`, `~$*`, `Thumbs.db`, `.DS_Store`) đã được cấu hình trong `.gitignore` để không đẩy lên GitHub.
+- **Đối chiếu repo đồng cấp `../photoshop-agent`:** Khi kho `photoshop-agent` nằm cùng cấp với `<repo-root>` (tức `..\photoshop-agent\`), luôn xem đó là **nguồn sự thật (chỉ đọc)** về quy ước layer/JSX/triage. Dùng `plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py` để kiểm tra chéo trước/sau khi dựng PSD; **không sửa code bên `../photoshop-agent`** từ các phiên làm việc của `pod-ideas`.

@@ -2,7 +2,7 @@
 
 Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên Amazon theo 2 giai đoạn (cùng nhánh tắt **Direct Productize**), nối thẳng vào `photoshop-agent` để đơn về HapiTrack chạy tự động đạt **🟢 XANH**.
 
-## 1. Luồng làm việc (v1.3.0)
+## 1. Luồng làm việc (v1.4.0)
 
 1. **GĐ 1 — Phân tích Idea thương mại & duyệt Seller (`seller-idea-remix`)**
    - Phân tích **Winning DNA**, soi lỗi **thumbnail 200px** (tỷ lệ chủ thể 35%–55%, độ nét chữ), chuẩn hoá **Copy tiếng Anh bản xứ Mỹ** và kiểm toán **Độ ma sát Custom** theo [idea-analysis-framework.md](./skills/seller-idea-remix/references/idea-analysis-framework.md).
@@ -13,7 +13,7 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
 2. **GĐ 2 — Tách nguyên liệu dựng PSD (`approved-to-psd-assets`)**
    - Tách mẫu đã chốt thành nguyên liệu rời sạch nền (`01_background_fx.png`, `02_frame_border.png`, hoặc 2 lớp Sandwich `01_back_*` + `02_front_*`) ở **Asset Mode**.
    - Cung cấp sẵn script tách nền trắng (`remove_white_bg.py`), tách nền đen phát sáng (`remove_black_bg.py`) và tạo bộ chữ A–Z (`generate_monogram_az.py`).
-   - Xuất `psd-handoff-checklist.md` gồm cấu trúc layer/group khớp `photoshop-agent`, danh sách **Custom Fields** sạch, và **bộ Auto-PSD 1-click (`psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat`)** qua `generate_psd_builder.py` để sang máy có Photoshop dựng thẳng `1.psd..9.psd` (`4500×5400 @ 300 DPI`).
+   - Xuất `psd-handoff-checklist.md`, **bộ Auto-PSD 1-click (`psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat`)** qua `generate_psd_builder.py`, và kiểm tra chéo trực tiếp với repo đồng cấp `../photoshop-agent` qua `validate_with_photoshop_agent.py` để đạt **🟢 XANH** trước khi đưa vào chạy đơn.
 3. **GĐ 2+ — Nhân bản mẫu thắng & Option Sheet (`shirt-variant-scaler`)**
    - Đẻ nhanh **9 màu (`bg1..bg9`) khớp từng pixel** từ 1 Master Asset trung tính qua `recolor_variants.py` (giữ nguyên `structural_sig`), hoặc biến thể màu da/tóc, hoặc remix chéo ngách.
    - Tự động ghép bảng **`COLOR DESIGN OPTION`** đánh số `①–⑨` từ 1 file JSON placeholder duy nhất qua `build_option_sheet.py`.
@@ -23,14 +23,15 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
 - Không cần chuẩn bị trước để bắt đầu (**Zero-setup**: thư mục trống vẫn chạy ngay).
 - Khi có mẫu thắng hoặc ảnh ưng ý, bỏ thêm vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, hoặc `monogram-alphabet\` kèm cập nhật mục `Winning Insights & Anti-Patterns` trong `style-dna.md` để Agent tự học gu và tránh lặp lại lỗi ở các đơn sau.
 
-## 3. Bộ 6 Script Python tái sử dụng đi kèm
+## 3. Bộ 7 Script Python tái sử dụng đi kèm
 
 1. `skills/approved-to-psd-assets/scripts/remove_white_bg.py` — Tách nền trắng Asset Mode thành PNG RGBA sạch viền cho DTG.
 2. `skills/approved-to-psd-assets/scripts/remove_black_bg.py` — Tách nền đen `#000000` (ánh sáng/glow/cánh/khói) thành PNG RGBA sạch cho DTG.
 3. `skills/approved-to-psd-assets/scripts/generate_monogram_az.py` — Tạo bộ chữ cái Monogram A–Z RGBA + topper + contact sheet.
 4. `skills/approved-to-psd-assets/scripts/generate_psd_builder.py` — Sinh `psd_spec.json` + `build_psd.jsx` (ES3) + `run_build_psd.bat` tự động dựng `1.psd..9.psd` chuẩn `photoshop-agent`.
-5. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
-6. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
+5. `skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py` — Kiểm tra chéo `--spec` hoặc `--psd-dir` trực tiếp qua engine `CompatibilityTriageEngine` của repo đồng cấp `../photoshop-agent`.
+6. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
+7. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
 
 ## 4. Cài sang máy khác
 
