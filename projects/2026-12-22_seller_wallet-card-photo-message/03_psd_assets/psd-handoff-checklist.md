@@ -133,20 +133,21 @@ Giữ nguyên file tối giản gốc `WalletCard_3.35x2.1in_2Sides_NoBG.psd`, b
 
 ---
 
-## 6. Bộ 2 file PSD Polaroid Cổ Điển Bo Tròn (chuẩn Printway, Không Nền)
+## 6. Bộ 2 file PSD Polaroid Cổ Điển Bo Tròn + Điểm Nhấn Đồng (chuẩn Printway, Không Nền)
 
-Dựng trực tiếp qua Adobe Photoshop COM (theo hướng tối giản được chọn & bài học gu riêng trong `reference-packs/wallet-card/style-dna.md` — **bo tròn cả viền giấy ngoài lẫn góc ô ảnh bên trong** trên mọi layout, tông màu ấm vintage: giấy kem cổ `#EFE5D1`, viền giấy `#C7B89A`, rãnh ảnh `#D4C6AA`, chữ trên giấy nâu espresso `#2B2118`, chữ sáng trắng ngà `#F4ECE0`, công tắc mực tối `#231B14`):
+Dựng trực tiếp qua Adobe Photoshop COM (theo hướng tối giản được chọn & bài học gu riêng trong `reference-packs/wallet-card/style-dna.md` — **bo tròn cả viền giấy ngoài lẫn góc ô ảnh bên trong**, tông màu ấm vintage: giấy kem cổ `#EFE5D1`, viền giấy `#C0AF8E`, tai kẹp góc đồng `#D68F5E`, dấu góc chữ L & trái tim mặt sau `#D68F5E` / nâu đồng đậm `#8F5127` cho phôi Bạc–Vàng, chữ trên giấy `#2B2118`, chữ sáng `#F4ECE0`, công tắc mực tối `#231B14`):
 
 | File PSD (`04_psd_output\`) | Quy cách | Nội dung |
 |---|---|---|
-| `WalletCard_Polaroid_Minimal_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền (`64.21% alpha==0`)** | 4 layout Polaroid bo tròn (`1_Photo` r24/r14 P01 chữ trên cằm giấy kem, `2_Photos` r18/r11 P03 nghiêng ±1.5°, `4_Photos` r14/r9 4 mini dọc hàng ngang, `6_Photos` r13/r8 lưới 2×3) + 12 lời nhắn + công tắc B&W + công tắc đổi mực Espresso/Trắng ngà |
-| `WalletCard_Polaroid_SideSplit_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền** | Bố cục P02 Editorial (Polaroid bo tròn r20/r12 nghiêng `-2°` bên trái + chữ thoáng bên phải; mặt sau căn trái sạch hoàn toàn) |
+| `WalletCard_Polaroid_Minimal_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền (`63.98% alpha==0`)** | 4 layout Polaroid tách từng sub-group `Card_N` theo đúng Z-order (`PAPER_N` + `PHOTO_N_MASK` + `PHOTO_N_IMAGE` + `CORNER_TABS_N`): `1_Photo` r24/r14, `2_Photos` chồng nhẹ ±2.8°/+2.4°, `4_Photos` chồng lớp so le, `6_Photos` chồng lớp 2 hàng lộn xộn tự nhiên + `BACK_ACCENTS` (4 dấu L + trái tim) + 12 lời nhắn + công tắc B&W & đổi mực |
+| `WalletCard_Polaroid_SideSplit_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền** | Bố cục P02 Editorial (Polaroid bo tròn r20/r12 kèm tai kẹp góc đồng nghiêng `-2°` bên trái + chữ thoáng & gạch đồng bên phải; mặt sau căn trái kèm 4 dấu L đồng) |
 
 - **Script dựng lại 1-click:** [`prepare_polaroid_assets.py`](./prepare_polaroid_assets.py) → [`build_polaroid_wallet_psd.jsx`](./build_polaroid_wallet_psd.jsx) / [`run_build_polaroid_psd.bat`](./run_build_polaroid_psd.bat)
 - **Bảng so sánh preview render thật từ Photoshop (`previews/polaroid/`):**
   - [`SELLER_POLAROID_3_METALS.png`](./previews/polaroid/SELLER_POLAROID_3_METALS.png) — `P01 Đen` · `P02 Bạc` · `P03 Vàng Champagne`
-  - [`SELLER_POLAROID_MULTI_SLOTS.png`](./previews/polaroid/SELLER_POLAROID_MULTI_SLOTS.png) — `4 Photos Đen` · `6 Photos Bạc B&W (MOM)` · `Default Export No-BG`
+  - [`SELLER_POLAROID_MULTI_SLOTS.png`](./previews/polaroid/SELLER_POLAROID_MULTI_SLOTS.png) — `4 Photos Đen (chồng lớp)` · `6 Photos Bạc (chồng lớp · MOM)` · `Default Export No-BG`
 - **Lưu ý làm đơn nhanh:**
   1. Ở file `Minimal`, khi chọn **`1_Photo`**: bật `FRONT_TEXT_ON_PAPER (Cho 1_Photo)` và tắt `FRONT_TEXT_ON_METAL`. Khi chọn **`2_Photos` / `4_Photos` / `6_Photos`**: làm ngược lại (tắt `FRONT_TEXT_ON_PAPER`, bật `FRONT_TEXT_ON_METAL` + bật `BLACK_TEXT_FRONT` nếu phôi Bạc/Vàng).
-  2. Mặt sau: bật đúng 1 trong 12 mẫu trong `Messages (Chon 1 trong 12)` và bật `BLACK_TEXT_BACK` nếu phôi Bạc/Vàng.
-  3. **BẮT BUỘC TẮT** `PREVIEW_METAL_BG` và `TEMPLATE_GUIDES` trước khi xuất PNG-24 trong suốt gửi xưởng Printway.
+  2. Mỗi thẻ ảnh nằm gọn trong `Card_N` — có thể bật/tắt `CORNER_TABS_N` độc lập nếu muốn bỏ tai kẹp góc.
+  3. Mặt sau: bật đúng 1 trong 12 mẫu trong `Messages (Chon 1 trong 12)`. Với **phôi Bạc / Vàng Champagne**, bật cả `BLACK_TEXT_BACK` **và** `DARK_BRONZE_ACCENTS (ON cho Bac/Vang)`.
+  4. **BẮT BUỘC TẮT** `PREVIEW_METAL_BG` và `TEMPLATE_GUIDES` trước khi xuất PNG-24 trong suốt gửi xưởng Printway.

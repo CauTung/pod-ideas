@@ -305,18 +305,22 @@
         return bwLayer;
     }
 
-    function addBlackInkSwitchClipped(doc, targetGroup, layerName, y0, y1) {
+    function addSolidColorSwitchClipped(doc, targetGroup, layerName, r, g, b, y0, y1) {
         var lyr = doc.artLayers.add();
         lyr.name = layerName;
         doc.activeLayer = lyr;
         doc.selection.select([[0, y0], [CANVAS_W, y0], [CANVAS_W, y1], [0, y1]]);
-        doc.selection.fill(makeSolidColor(35, 27, 20), ColorBlendMode.NORMAL, 100, false);
+        doc.selection.fill(makeSolidColor(r, g, b), ColorBlendMode.NORMAL, 100, false);
         doc.selection.deselect();
         lyr.move(targetGroup, ElementPlacement.PLACEBEFORE);
         doc.activeLayer = lyr;
         lyr.grouped = true;
         lyr.visible = false;
         return lyr;
+    }
+
+    function addBlackInkSwitchClipped(doc, targetGroup, layerName, y0, y1) {
+        return addSolidColorSwitchClipped(doc, targetGroup, layerName, 35, 27, 20, y0, y1);
     }
 
     function savePngWithTransparency(doc, outFile) {
@@ -385,24 +389,31 @@
         return guidesGroup;
     }
 
-    function buildPolaroidLayoutGroup(doc, parentGroup, polaroidFolder, layoutName, paperFile, slots, photoFiles, isVisible) {
+    function buildPolaroidLayoutGroup(doc, parentGroup, polaroidFolder, layoutName, slots, isVisible) {
         var g = parentGroup.layerSets.add();
         g.name = layoutName;
-        // Place paper card at bottom of group first
-        placePngExact(doc, g, new File(polaroidFolder.fsName + "/" + paperFile), "PAPER_POLAROID", true);
-        // Add each photo slot mask + clipped photo above the paper base
+        // Iterate bottom-to-top Z-order; moveToGroup(..., true) puts each new card ON TOP
         var i;
         for (i = 0; i < slots.length; i += 1) {
             var sl = slots[i];
+            var cardGrp = g.layerSets.add();
+            cardGrp.name = "Card_" + sl.n;
+            moveToGroup(cardGrp, g, true);
+
+            var paperName = "paper_" + layoutName + "_" + sl.n + ".png";
             var maskName = "mask_" + layoutName + "_" + sl.n + ".png";
-            placePngExact(doc, g, new File(polaroidFolder.fsName + "/" + maskName), "PHOTO_" + sl.n + "_MASK", true);
+            var tabsName = "tabs_" + layoutName + "_" + sl.n + ".png";
+
+            placePngExact(doc, cardGrp, new File(polaroidFolder.fsName + "/" + paperName), "PAPER_" + sl.n, true);
+            placePngExact(doc, cardGrp, new File(polaroidFolder.fsName + "/" + maskName), "PHOTO_" + sl.n + "_MASK", true);
             placePhotoCoverInBox(
-                doc, g,
-                photoFiles[i],
+                doc, cardGrp,
+                sl.photo,
                 "PHOTO_" + sl.n + "_IMAGE",
                 sl.x0, sl.y0, sl.x1, sl.y1,
                 sl.angle, true, sl.dx || 0
             );
+            placePngExact(doc, cardGrp, new File(polaroidFolder.fsName + "/" + tabsName), "CORNER_TABS_" + sl.n, true);
         }
         g.visible = isVisible;
         return g;
@@ -487,7 +498,8 @@
             for (si = 1; si <= 6; si += 1) {
                 spFiles.push(new File(assetsFolder.fsName + "/sample_photo_" + si + ".png"));
             }
-            var heartFile = new File(polaroidFolder.fsName + "/heart_thin_white.png");
+            var heartFile = new File(polaroidFolder.fsName + "/heart_thin_copper.png");
+            var bracketsFile = new File(polaroidFolder.fsName + "/back_corner_brackets_copper.png");
 
             // ==================================================================
             // PSD 1: WalletCard_Polaroid_Minimal_2Sides_NoBG.psd (1/2/4/6 Photos)
@@ -503,13 +515,23 @@
 
             var pm1 = addPreviewMetalGroup(doc1, assetsFolder);
 
-            // BACK (Borderless centered minimal dedication)
+            // BACK (Copper L-brackets + matching heart + centered minimal dedication)
             var back1 = doc1.layerSets.add();
             back1.name = "BACK";
             back1.move(pm1.group, ElementPlacement.PLACEBEFORE);
 
+            var backAccents1 = back1.layerSets.add();
+            backAccents1.name = "BACK_ACCENTS (Copper)";
+            placePngExact(doc1, backAccents1, bracketsFile, "Back_Corner_Brackets", true);
+            placeIconCentered(doc1, backAccents1, heartFile, "Heart_Icon", 511, 1094, 28);
+            var backBronzeSwitch1 = addSolidColorSwitchClipped(
+                doc1, backAccents1, "DARK_BRONZE_ACCENTS (ON cho Bac/Vang)",
+                143, 81, 39, 644, CANVAS_H
+            );
+
             var backText1 = back1.layerSets.add();
             backText1.name = "BACK_TEXT";
+            backText1.move(backBronzeSwitch1, ElementPlacement.PLACEBEFORE);
 
             createPointText(
                 doc1, backText1, "Giver Names (Back)",
@@ -518,7 +540,6 @@
                 511, 1168,
                 Justification.CENTER, 244, 236, 224, true
             );
-            placeIconCentered(doc1, backText1, heartFile, "Heart_Icon", 511, 1094, 28);
 
             var msgGroup1 = backText1.layerSets.add();
             msgGroup1.name = "Messages (Chon 1 trong 12)";
@@ -547,7 +568,7 @@
                 644, CANVAS_H
             );
 
-            // FRONT (4 Polaroid layout groups)
+            // FRONT (4 Polaroid layout groups with true Z-ordered Card_N & copper corner tabs)
             var front1 = doc1.layerSets.add();
             front1.name = "FRONT";
             front1.move(back1, ElementPlacement.PLACEBEFORE);
@@ -555,46 +576,48 @@
             var photos1 = front1.layerSets.add();
             photos1.name = "PHOTOS (Chon 1 trong 4)";
 
+            // 6_Photos: organic overlapping 2-row scattered collage (Z-order: 2, 1, 3, 4, 6, 5)
             var g6 = buildPolaroidLayoutGroup(
-                doc1, photos1, polaroidFolder, "6_Photos", "paper_6_Photos.png",
+                doc1, photos1, polaroidFolder, "6_Photos",
                 [
-                    { n: 1, x0: 72,  y0: 56,  x1: 337, y1: 211, angle: 0.0 },
-                    { n: 2, x0: 378, y0: 56,  x1: 643, y1: 211, angle: 0.0 },
-                    { n: 3, x0: 684, y0: 56,  x1: 949, y1: 211, angle: 0.0 },
-                    { n: 4, x0: 72,  y0: 274, x1: 337, y1: 429, angle: 0.0 },
-                    { n: 5, x0: 378, y0: 274, x1: 643, y1: 429, angle: 0.0 },
-                    { n: 6, x0: 684, y0: 274, x1: 949, y1: 429, angle: 0.0 }
+                    { n: 2, photo: spFiles[1], x0: 366, y0: 33,  x1: 657, y1: 221, angle:  2.4 },
+                    { n: 1, photo: spFiles[0], x0: 62,  y0: 42,  x1: 357, y1: 236, angle: -3.8 },
+                    { n: 3, photo: spFiles[2], x0: 662, y0: 45,  x1: 956, y1: 237, angle: -3.2 },
+                    { n: 4, photo: spFiles[3], x0: 74,  y0: 247, x1: 368, y1: 439, angle:  3.4 },
+                    { n: 6, photo: spFiles[5], x0: 658, y0: 248, x1: 952, y1: 442, angle:  3.6 },
+                    { n: 5, photo: spFiles[4], x0: 367, y0: 238, x1: 659, y1: 428, angle: -2.6 }
                 ],
-                spFiles, false
+                false
             );
+            // 4_Photos: organic overlapping row like reference V2-04 (Z-order: 2, 1, 4, 3)
             var g4 = buildPolaroidLayoutGroup(
-                doc1, photos1, polaroidFolder, "4_Photos", "paper_4_Photos.png",
+                doc1, photos1, polaroidFolder, "4_Photos",
                 [
-                    { n: 1, x0: 55,  y0: 107, x1: 264, y1: 368, angle: -1.8, dx: 24 },
-                    { n: 2, x0: 291, y0: 102, x1: 498, y1: 361, angle: 1.2 },
-                    { n: 3, x0: 524, y0: 108, x1: 731, y1: 367, angle: -1.2 },
-                    { n: 4, x0: 758, y0: 101, x1: 967, y1: 362, angle: 1.8 }
+                    { n: 2, photo: spFiles[1], x0: 281, y0: 115, x1: 509, y1: 377, angle:  2.6 },
+                    { n: 1, photo: spFiles[0], x0: 50,  y0: 81,  x1: 283, y1: 347, angle: -3.8, dx: 20 },
+                    { n: 4, photo: spFiles[3], x0: 739, y0: 109, x1: 972, y1: 375, angle:  3.8 },
+                    { n: 3, photo: spFiles[2], x0: 512, y0: 77,  x1: 738, y1: 339, angle: -2.4 }
                 ],
-                [spFiles[0], spFiles[1], spFiles[2], spFiles[3]], false
+                false
             );
             g4.move(g6, ElementPlacement.PLACEBEFORE);
 
             var g2 = buildPolaroidLayoutGroup(
-                doc1, photos1, polaroidFolder, "2_Photos", "paper_2_Photos.png",
+                doc1, photos1, polaroidFolder, "2_Photos",
                 [
-                    { n: 1, x0: 97,  y0: 72, x1: 469, y1: 392, angle: -1.5 },
-                    { n: 2, x0: 552, y0: 72, x1: 925, y1: 392, angle: 1.5 }
+                    { n: 1, photo: spFiles[0], x0: 101, y0: 64, x1: 500, y1: 391, angle: -2.8 },
+                    { n: 2, photo: spFiles[1], x0: 522, y0: 75, x1: 919, y1: 400, angle:  2.4 }
                 ],
-                [spFiles[0], spFiles[1]], false
+                false
             );
             g2.move(g4, ElementPlacement.PLACEBEFORE);
 
             var g1 = buildPolaroidLayoutGroup(
-                doc1, photos1, polaroidFolder, "1_Photo", "paper_1_Photo.png",
+                doc1, photos1, polaroidFolder, "1_Photo",
                 [
-                    { n: 1, x0: 120, y0: 69, x1: 901, y1: 472, angle: 0.0 }
+                    { n: 1, photo: heroFile, x0: 120, y0: 69, x1: 901, y1: 472, angle: 0.0 }
                 ],
-                [heroFile], true
+                true
             );
             g1.move(g2, ElementPlacement.PLACEBEFORE);
 
@@ -648,41 +671,40 @@
             removeDefaultLayer1(doc1);
 
             // --- Export PSD 1 Previews ---
-            // p01: Black Metal · P01 1 Photo Centered · White back text
+            // p01: Black Metal · P01 1 Photo Centered · Copper tabs + brackets
             pm1.group.visible = true; pm1.black.visible = true; pm1.silver.visible = false; pm1.gold.visible = false;
             guides1.visible = false;
             g1.visible = true; g2.visible = false; g4.visible = false; g6.visible = false;
             frontTextPaper1.visible = true; frontTextMetal1.visible = false;
-            frontInkSwitch1.visible = false; backInkSwitch1.visible = false;
+            frontInkSwitch1.visible = false; backInkSwitch1.visible = false; backBronzeSwitch1.visible = false;
             bw1.visible = false;
             savePngWithTransparency(doc1, new File(previewsFolder.fsName + "/p01_black_1photo_centered.png"));
             logLines.push("PREVIEW OK: p01_black_1photo_centered.png");
 
-            // p03: Champagne Gold · P03 2 Mini Polaroids · Black ink
+            // p03: Champagne Gold · P03 2 Mini Polaroids · Espresso ink + Dark Bronze accents
             pm1.black.visible = false; pm1.silver.visible = false; pm1.gold.visible = true;
             g1.visible = false; g2.visible = true; g4.visible = false; g6.visible = false;
             frontTextPaper1.visible = false; frontTextMetal1.visible = true;
-            frontInkSwitch1.visible = true; backInkSwitch1.visible = true;
+            frontInkSwitch1.visible = true; backInkSwitch1.visible = true; backBronzeSwitch1.visible = true;
             bw1.visible = false;
             savePngWithTransparency(doc1, new File(previewsFolder.fsName + "/p03_gold_2photos_duo.png"));
             logLines.push("PREVIEW OK: p03_gold_2photos_duo.png");
 
-            // p04: Black Metal · 4 Portrait Mini Polaroids · White ink
+            // p04: Black Metal · 4 Overlapping Polaroids · Copper tabs + brackets
             pm1.black.visible = true; pm1.silver.visible = false; pm1.gold.visible = false;
             g1.visible = false; g2.visible = false; g4.visible = true; g6.visible = false;
             frontTextPaper1.visible = false; frontTextMetal1.visible = true;
-            frontInkSwitch1.visible = false; backInkSwitch1.visible = false;
+            frontInkSwitch1.visible = false; backInkSwitch1.visible = false; backBronzeSwitch1.visible = false;
             bw1.visible = false;
             savePngWithTransparency(doc1, new File(previewsFolder.fsName + "/p04_black_4photos_strip.png"));
             logLines.push("PREVIEW OK: p04_black_4photos_strip.png");
 
-            // p05: Silver Metal · 6 Mini Polaroids · B&W ON · Black ink · 02_MOM
+            // p05: Silver Metal · 6 Overlapping Polaroids · Color · Espresso ink + Dark Bronze accents · 02_MOM
             pm1.black.visible = false; pm1.silver.visible = true; pm1.gold.visible = false;
             g1.visible = false; g2.visible = false; g4.visible = false; g6.visible = true;
             frontTextPaper1.visible = false; frontTextMetal1.visible = true;
-            frontInkSwitch1.visible = true; backInkSwitch1.visible = true;
-            bw1.visible = true;
-            // Temporarily update front metal title & back message to MOM
+            frontInkSwitch1.visible = true; backInkSwitch1.visible = true; backBronzeSwitch1.visible = true;
+            bw1.visible = false;
             var frontMetalTitle = frontTextMetal1.artLayers.getByName("Title (Front Metal)");
             frontMetalTitle.textItem.contents = "MOM";
             backTitle1.textItem.contents = "MOM,";
@@ -697,7 +719,7 @@
             guides1.visible = false;
             g1.visible = true; g2.visible = false; g4.visible = false; g6.visible = false;
             frontTextPaper1.visible = true; frontTextMetal1.visible = false;
-            frontInkSwitch1.visible = false; backInkSwitch1.visible = false;
+            frontInkSwitch1.visible = false; backInkSwitch1.visible = false; backBronzeSwitch1.visible = false;
             bw1.visible = false;
             frontMetalTitle.textItem.contents = "DAD";
             backTitle1.textItem.contents = "DAD,";
@@ -728,13 +750,23 @@
 
             var pm2 = addPreviewMetalGroup(doc2, assetsFolder);
 
-            // BACK (Borderless left-aligned editorial dedication)
+            // BACK (Copper L-brackets + matching heart + left-aligned editorial dedication)
             var back2 = doc2.layerSets.add();
             back2.name = "BACK";
             back2.move(pm2.group, ElementPlacement.PLACEBEFORE);
 
+            var backAccents2 = back2.layerSets.add();
+            backAccents2.name = "BACK_ACCENTS (Copper)";
+            placePngExact(doc2, backAccents2, bracketsFile, "Back_Corner_Brackets", true);
+            placeIconCentered(doc2, backAccents2, heartFile, "Heart_Icon", 132, 1094, 28);
+            var backBronzeSwitch2 = addSolidColorSwitchClipped(
+                doc2, backAccents2, "DARK_BRONZE_ACCENTS (ON cho Bac/Vang)",
+                143, 81, 39, 644, CANVAS_H
+            );
+
             var backText2 = back2.layerSets.add();
             backText2.name = "BACK_TEXT";
+            backText2.move(backBronzeSwitch2, ElementPlacement.PLACEBEFORE);
 
             createPointText(
                 doc2, backText2, "Giver Names (Back)",
@@ -743,7 +775,6 @@
                 118, 1168,
                 Justification.LEFT, 244, 236, 224, true
             );
-            placeIconCentered(doc2, backText2, heartFile, "Heart_Icon", 132, 1094, 28);
 
             var msgGroup2 = backText2.layerSets.add();
             msgGroup2.name = "Messages (Chon 1 trong 12)";
@@ -770,7 +801,7 @@
                 644, CANVAS_H
             );
 
-            // FRONT (Left tilted Polaroid + Right open metal editorial typography)
+            // FRONT (Left tilted Polaroid with copper corner tabs + Right open metal typography)
             var front2 = doc2.layerSets.add();
             front2.name = "FRONT";
             front2.move(back2, ElementPlacement.PLACEBEFORE);
@@ -778,11 +809,11 @@
             var photos2 = front2.layerSets.add();
             photos2.name = "PHOTOS";
             buildPolaroidLayoutGroup(
-                doc2, photos2, polaroidFolder, "SideSplit_1_Photo", "paper_SideSplit_1_Photo.png",
+                doc2, photos2, polaroidFolder, "SideSplit_1_Photo",
                 [
-                    { n: 1, x0: 86, y0: 80, x1: 520, y1: 483, angle: -2.0 }
+                    { n: 1, photo: heroFile, x0: 86, y0: 80, x1: 520, y1: 483, angle: -2.0 }
                 ],
-                [heroFile], true
+                true
             );
             var bw2 = addBlackAndWhiteAdjustmentClipped(doc2, photos2, "Black & White (ON = Anh Den Trang)");
 
@@ -804,7 +835,7 @@
                 602, 358,
                 Justification.LEFT, 244, 236, 224, true
             );
-            createSolidRectLayer(doc2, frontText2, "Minimal_Dash", 602, 302, 650, 304, 244, 236, 224, true);
+            createSolidRectLayer(doc2, frontText2, "Minimal_Dash", 602, 302, 650, 304, 214, 143, 94, true);
             createPointText(
                 doc2, frontText2, "Title (Front)",
                 "DAD",
@@ -820,10 +851,11 @@
             addGuidesGroup(doc2, assetsFolder, front2);
             removeDefaultLayer1(doc2);
 
-            // p02: Silver Metal · P02 Editorial Side-Split · Black ink
+            // p02: Silver Metal · P02 Editorial Side-Split · Espresso ink + Dark Bronze accents
             pm2.group.visible = true; pm2.black.visible = false; pm2.silver.visible = true; pm2.gold.visible = false;
             frontInkSwitch2.visible = true;
             backInkSwitch2.visible = true;
+            backBronzeSwitch2.visible = true;
             savePngWithTransparency(doc2, new File(previewsFolder.fsName + "/p02_silver_1photo_sidesplit.png"));
             logLines.push("PREVIEW OK: p02_silver_1photo_sidesplit.png");
 
@@ -832,6 +864,7 @@
             pm2.black.visible = true; pm2.silver.visible = false; pm2.gold.visible = false;
             frontInkSwitch2.visible = false;
             backInkSwitch2.visible = false;
+            backBronzeSwitch2.visible = false;
 
             var psd2File = new File(outFolder.fsName + "/WalletCard_Polaroid_SideSplit_2Sides_NoBG.psd");
             savePsd(doc2, psd2File);
