@@ -20,9 +20,9 @@ CANVAS_W = 1022
 CANVAS_H = 1288
 SS = 4  # 4x supersampling for crisp anti-aliased rotated edges
 
-PAPER_FILL = (246, 243, 236, 255)      # #F6F3EC warm antique ivory paper
-PAPER_EDGE = (212, 207, 195, 255)      # #D4CFC3 subtle crisp paper edge (pops on silver/gold too)
-INNER_EDGE = (224, 219, 208, 255)      # #E0DBD0 subtle photo window bevel
+PAPER_FILL = (239, 229, 209, 255)      # #EFE5D1 warm vintage photo paper cream
+PAPER_EDGE = (199, 184, 154, 255)      # #C7B89A crisp warm-taupe paper edge (pops on black/silver/gold)
+INNER_EDGE = (212, 198, 170, 255)      # #D4C6AA subtle inner rounded photo recess
 MASK_FILL = (210, 214, 220, 255)       # Neutral opaque clipping mask base
 
 
@@ -35,6 +35,8 @@ def _draw_polaroid_card_and_mask(
     pad_top: int,
     pad_bottom: int,
     angle_deg: float,
+    outer_radius: float,
+    inner_radius: float,
 ) -> Tuple[Image.Image, Image.Image, Tuple[int, int, int, int]]:
     """Render a single Polaroid paper card and its exact photo window clipping mask
     onto full 1022x1288 RGBA canvases. Returns (paper_rgba, mask_rgba, mask_bbox).
@@ -51,7 +53,8 @@ def _draw_polaroid_card_and_mask(
     dp = ImageDraw.Draw(local_paper)
     dm = ImageDraw.Draw(local_mask)
 
-    radius = int(3.5 * SS)
+    radius = int(round(outer_radius * SS))
+    in_radius = int(round(inner_radius * SS))
     edge_w = max(1, int(round(1.5 * SS)))
     dp.rounded_rectangle(
         (ox, oy, ox + lw - 1, oy + lh - 1),
@@ -66,13 +69,14 @@ def _draw_polaroid_card_and_mask(
     wx1 = ox + (card_w - pad_side) * SS - 1
     wy1 = oy + (card_h - pad_bottom) * SS - 1
 
-    dp.rectangle(
+    dp.rounded_rectangle(
         (wx0 - SS, wy0 - SS, wx1 + SS, wy1 + SS),
+        radius=in_radius + SS,
         outline=INNER_EDGE,
         width=max(1, SS),
     )
 
-    dm.rectangle((wx0, wy0, wx1, wy1), fill=MASK_FILL)
+    dm.rounded_rectangle((wx0, wy0, wx1, wy1), radius=in_radius, fill=MASK_FILL)
 
     if abs(angle_deg) > 1e-4:
         # PIL rotates counter-clockwise for positive angles; negate so +deg = clockwise
@@ -124,11 +128,12 @@ def _build_minimal_heart(size: int = 128) -> Image.Image:
     cy = (min_y + max_y) / 2.0
 
     mapped = [((x - cx) * scale + s / 2.0, (y - cy) * scale + s / 2.0) for x, y in pts]
+    heart_color = (244, 236, 224, 255)  # #F4ECE0 warm ivory
     stroke_w = max(2, int(round(size * 0.065 * SS)))
-    draw.line(mapped, fill=(255, 255, 255, 255), width=stroke_w, joint="curve")
+    draw.line(mapped, fill=heart_color, width=stroke_w, joint="curve")
     r = stroke_w / 2.0
     for x, y in mapped[::4]:
-        draw.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255))
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=heart_color)
 
     return im.resize((size, size), Image.LANCZOS)
 
@@ -142,13 +147,14 @@ def main() -> None:
     heart_im.save(out_dir / "heart_thin_white.png", "PNG", optimize=True)
 
     layouts: Dict[str, List[Dict[str, Any]]] = {
-        # P01: Classic centered horizontal Polaroid (text sits cleanly on the ivory bottom chin)
+        # P01: Classic centered horizontal Polaroid (text sits cleanly on the vintage cream bottom chin)
         "1_Photo": [
             {
                 "n": 1, "cx": 511, "cy": 321,
                 "w": 824, "h": 546,
                 "pad_side": 24, "pad_top": 24, "pad_bottom": 124,
                 "angle": 0.0,
+                "outer_r": 24.0, "inner_r": 14.0,
             }
         ],
         # P03: Two airy mini Polaroids side by side (text sits on open brushed metal below)
@@ -158,12 +164,14 @@ def main() -> None:
                 "w": 392, "h": 390,
                 "pad_side": 16, "pad_top": 16, "pad_bottom": 68,
                 "angle": -1.5,
+                "outer_r": 18.0, "inner_r": 11.0,
             },
             {
                 "n": 2, "cx": 738, "cy": 258,
                 "w": 392, "h": 390,
                 "pad_side": 16, "pad_top": 16, "pad_bottom": 68,
                 "angle": 1.5,
+                "outer_r": 18.0, "inner_r": 11.0,
             },
         ],
         # 4 portrait mini Polaroids in one airy row (big clear faces, zero corner tabs)
@@ -173,34 +181,38 @@ def main() -> None:
                 "w": 216, "h": 318,
                 "pad_side": 10, "pad_top": 10, "pad_bottom": 58,
                 "angle": -1.8,
+                "outer_r": 14.0, "inner_r": 9.0,
             },
             {
                 "n": 2, "cx": 394, "cy": 256,
                 "w": 216, "h": 318,
                 "pad_side": 10, "pad_top": 10, "pad_bottom": 58,
                 "angle": 1.2,
+                "outer_r": 14.0, "inner_r": 9.0,
             },
             {
                 "n": 3, "cx": 628, "cy": 262,
                 "w": 216, "h": 318,
                 "pad_side": 10, "pad_top": 10, "pad_bottom": 58,
                 "angle": -1.2,
+                "outer_r": 14.0, "inner_r": 9.0,
             },
             {
                 "n": 4, "cx": 862, "cy": 256,
                 "w": 216, "h": 318,
                 "pad_side": 10, "pad_top": 10, "pad_bottom": 58,
                 "angle": 1.8,
+                "outer_r": 14.0, "inner_r": 9.0,
             },
         ],
         # 6 neat mini Polaroids (2 rows x 3 cols)
         "6_Photos": [
-            {"n": 1, "cx": 205, "cy": 146, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0},
-            {"n": 2, "cx": 511, "cy": 146, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0},
-            {"n": 3, "cx": 817, "cy": 146, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0},
-            {"n": 4, "cx": 205, "cy": 364, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0},
-            {"n": 5, "cx": 511, "cy": 364, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0},
-            {"n": 6, "cx": 817, "cy": 364, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0},
+            {"n": 1, "cx": 205, "cy": 146, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0, "outer_r": 13.0, "inner_r": 8.0},
+            {"n": 2, "cx": 511, "cy": 146, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0, "outer_r": 13.0, "inner_r": 8.0},
+            {"n": 3, "cx": 817, "cy": 146, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0, "outer_r": 13.0, "inner_r": 8.0},
+            {"n": 4, "cx": 205, "cy": 364, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0, "outer_r": 13.0, "inner_r": 8.0},
+            {"n": 5, "cx": 511, "cy": 364, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0, "outer_r": 13.0, "inner_r": 8.0},
+            {"n": 6, "cx": 817, "cy": 364, "w": 280, "h": 196, "pad_side": 10, "pad_top": 10, "pad_bottom": 36, "angle": 0.0, "outer_r": 13.0, "inner_r": 8.0},
         ],
         # P02: Editorial Side-Split Polaroid (left tilted Polaroid + generous right metal text)
         "SideSplit_1_Photo": [
@@ -209,6 +221,7 @@ def main() -> None:
                 "w": 456, "h": 506,
                 "pad_side": 20, "pad_top": 20, "pad_bottom": 102,
                 "angle": -2.0,
+                "outer_r": 20.0, "inner_r": 12.0,
             }
         ],
     }
@@ -224,6 +237,8 @@ def main() -> None:
                 card_w=c["w"], card_h=c["h"],
                 pad_side=c["pad_side"], pad_top=c["pad_top"], pad_bottom=c["pad_bottom"],
                 angle_deg=c["angle"],
+                outer_radius=c["outer_r"],
+                inner_radius=c["inner_r"],
             )
             combined_paper.alpha_composite(paper_im)
             mask_fname = f"mask_{layout_name}_{c['n']}.png"

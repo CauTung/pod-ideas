@@ -310,7 +310,7 @@
         lyr.name = layerName;
         doc.activeLayer = lyr;
         doc.selection.select([[0, y0], [CANVAS_W, y0], [CANVAS_W, y1], [0, y1]]);
-        doc.selection.fill(makeSolidColor(24, 24, 26), ColorBlendMode.NORMAL, 100, false);
+        doc.selection.fill(makeSolidColor(35, 27, 20), ColorBlendMode.NORMAL, 100, false);
         doc.selection.deselect();
         lyr.move(targetGroup, ElementPlacement.PLACEBEFORE);
         doc.activeLayer = lyr;
@@ -516,7 +516,7 @@
                 "Emma \u00B7 Noah \u00B7 Lily",
                 cleanSansFont, 29, 50,
                 511, 1168,
-                Justification.CENTER, 255, 255, 255, true
+                Justification.CENTER, 244, 236, 224, true
             );
             placeIconCentered(doc1, backText1, heartFile, "Heart_Icon", 511, 1094, 28);
 
@@ -532,7 +532,7 @@
                     m1.text, serifItalicFont,
                     35, 152,
                     511, 858,
-                    Justification.CENTER, 255, 255, 255, m1.vis
+                    Justification.CENTER, 244, 236, 224, m1.vis
                 );
             }
             var backTitle1 = createPointText(
@@ -540,7 +540,7 @@
                 "DAD,",
                 serifFont, 44, 160,
                 511, 792,
-                Justification.CENTER, 255, 255, 255, true
+                Justification.CENTER, 244, 236, 224, true
             );
             var backInkSwitch1 = addBlackInkSwitchClipped(
                 doc1, backText1, "BLACK_TEXT_BACK (ON=Chu Den, OFF=Chu Trang)",
@@ -609,14 +609,14 @@
                 "Love, Emma \u00B7 Noah \u00B7 Lily",
                 serifItalicFont, 32, 10,
                 926, 558,
-                Justification.RIGHT, 255, 255, 255, true
+                Justification.RIGHT, 244, 236, 224, true
             );
             createPointText(
                 doc1, frontTextMetal1, "Title (Front Metal)",
                 "DAD",
                 serifFont, 64, 140,
                 96, 566,
-                Justification.LEFT, 255, 255, 255, true
+                Justification.LEFT, 244, 236, 224, true
             );
             frontTextMetal1.visible = false;
             var frontInkSwitch1 = addBlackInkSwitchClipped(
@@ -624,7 +624,7 @@
                 460, 644
             );
 
-            // Front text printed directly on ivory Polaroid chin (for 1_Photo; ON by default)
+            // Front text printed directly on vintage cream Polaroid chin (for 1_Photo; ON by default)
             var frontTextPaper1 = front1.layerSets.add();
             frontTextPaper1.name = "FRONT_TEXT_ON_PAPER (Cho 1_Photo)";
             frontTextPaper1.move(frontInkSwitch1, ElementPlacement.PLACEBEFORE);
@@ -633,14 +633,14 @@
                 "Love, Emma \u00B7 Noah \u00B7 Lily",
                 serifItalicFont, 32, 10,
                 894, 548,
-                Justification.RIGHT, 28, 27, 25, true
+                Justification.RIGHT, 43, 33, 24, true
             );
             createPointText(
                 doc1, frontTextPaper1, "Title (Front Paper)",
                 "DAD",
                 serifFont, 62, 140,
                 128, 556,
-                Justification.LEFT, 28, 27, 25, true
+                Justification.LEFT, 43, 33, 24, true
             );
             frontTextPaper1.visible = true;
 
@@ -741,7 +741,7 @@
                 "Emma \u00B7 Noah \u00B7 Lily",
                 cleanSansFont, 29, 50,
                 118, 1168,
-                Justification.LEFT, 255, 255, 255, true
+                Justification.LEFT, 244, 236, 224, true
             );
             placeIconCentered(doc2, backText2, heartFile, "Heart_Icon", 132, 1094, 28);
 
@@ -755,7 +755,7 @@
                     m2.text, serifItalicFont,
                     35, 152,
                     118, 858,
-                    Justification.LEFT, 255, 255, 255, m2.vis
+                    Justification.LEFT, 244, 236, 224, m2.vis
                 );
             }
             createPointText(
@@ -763,7 +763,7 @@
                 "DAD,",
                 serifFont, 48, 140,
                 118, 792,
-                Justification.LEFT, 255, 255, 255, true
+                Justification.LEFT, 244, 236, 224, true
             );
             var backInkSwitch2 = addBlackInkSwitchClipped(
                 doc2, backText2, "BLACK_TEXT_BACK (ON=Chu Den, OFF=Chu Trang)",
@@ -795,22 +795,22 @@
                 "Emma \u00B7 Noah \u00B7 Lily",
                 serifItalicFont, 32, 10,
                 602, 404,
-                Justification.LEFT, 255, 255, 255, true
+                Justification.LEFT, 244, 236, 224, true
             );
             createPointText(
                 doc2, frontText2, "Love (Fixed)",
                 "Love,",
                 serifItalicFont, 32, 10,
                 602, 358,
-                Justification.LEFT, 255, 255, 255, true
+                Justification.LEFT, 244, 236, 224, true
             );
-            createSolidRectLayer(doc2, frontText2, "Minimal_Dash", 602, 302, 650, 304, 255, 255, 255, true);
+            createSolidRectLayer(doc2, frontText2, "Minimal_Dash", 602, 302, 650, 304, 244, 236, 224, true);
             createPointText(
                 doc2, frontText2, "Title (Front)",
                 "DAD",
                 serifFont, 76, 180,
                 602, 272,
-                Justification.LEFT, 255, 255, 255, true
+                Justification.LEFT, 244, 236, 224, true
             );
             var frontInkSwitch2 = addBlackInkSwitchClipped(
                 doc2, frontText2, "BLACK_TEXT_FRONT (ON=Chu Den, OFF=Chu Trang)",

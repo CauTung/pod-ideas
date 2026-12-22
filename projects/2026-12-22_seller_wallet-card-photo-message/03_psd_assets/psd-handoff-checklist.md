@@ -133,14 +133,14 @@ Giữ nguyên file tối giản gốc `WalletCard_3.35x2.1in_2Sides_NoBG.psd`, b
 
 ---
 
-## 6. Bộ 2 file PSD Polaroid Cổ Điển Tối Giản (chuẩn Printway, Không Nền)
+## 6. Bộ 2 file PSD Polaroid Cổ Điển Bo Tròn (chuẩn Printway, Không Nền)
 
-Dựng trực tiếp qua Adobe Photoshop COM (theo hướng tối giản được chọn & bài học gu riêng trong `reference-packs/wallet-card/style-dna.md` — không viền rối mắt, khoảng thở kim loại rộng):
+Dựng trực tiếp qua Adobe Photoshop COM (theo hướng tối giản được chọn & bài học gu riêng trong `reference-packs/wallet-card/style-dna.md` — **bo tròn cả viền giấy ngoài lẫn góc ô ảnh bên trong** trên mọi layout, tông màu ấm vintage: giấy kem cổ `#EFE5D1`, viền giấy `#C7B89A`, rãnh ảnh `#D4C6AA`, chữ trên giấy nâu espresso `#2B2118`, chữ sáng trắng ngà `#F4ECE0`, công tắc mực tối `#231B14`):
 
 | File PSD (`04_psd_output\`) | Quy cách | Nội dung |
 |---|---|---|
-| `WalletCard_Polaroid_Minimal_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền (`64.17% alpha==0`)** | 4 layout Polaroid (`1_Photo` P01 chữ nằm trên cằm giấy kem, `2_Photos` P03 nghiêng ±1.5°, `4_Photos` 4 mini dọc hàng ngang, `6_Photos` lưới 2×3) + 12 lời nhắn + công tắc B&W + công tắc đổi mực Đen/Trắng |
-| `WalletCard_Polaroid_SideSplit_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền** | Bố cục P02 Editorial (Polaroid nghiêng `-2°` bên trái + chữ thoáng bên phải; mặt sau căn trái sạch hoàn toàn) |
+| `WalletCard_Polaroid_Minimal_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền (`64.21% alpha==0`)** | 4 layout Polaroid bo tròn (`1_Photo` r24/r14 P01 chữ trên cằm giấy kem, `2_Photos` r18/r11 P03 nghiêng ±1.5°, `4_Photos` r14/r9 4 mini dọc hàng ngang, `6_Photos` r13/r8 lưới 2×3) + 12 lời nhắn + công tắc B&W + công tắc đổi mực Espresso/Trắng ngà |
+| `WalletCard_Polaroid_SideSplit_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền** | Bố cục P02 Editorial (Polaroid bo tròn r20/r12 nghiêng `-2°` bên trái + chữ thoáng bên phải; mặt sau căn trái sạch hoàn toàn) |
 
 - **Script dựng lại 1-click:** [`prepare_polaroid_assets.py`](./prepare_polaroid_assets.py) → [`build_polaroid_wallet_psd.jsx`](./build_polaroid_wallet_psd.jsx) / [`run_build_polaroid_psd.bat`](./run_build_polaroid_psd.bat)
 - **Bảng so sánh preview render thật từ Photoshop (`previews/polaroid/`):**
