@@ -6,31 +6,36 @@ Dùng tài liệu này trong `seller-idea-remix` để: (1) mổ xẻ **vì sao 
 
 ---
 
-## 1. Mổ xẻ `Winning DNA`, `Insight / Tension` & Thumbnail 200px
+## 1. Mổ xẻ `Winning DNA`, Thị trường thật (`Market-Grounded Calibration`), `Insight / Tension` & Thumbnail 200px
 
-### 1.1 Đào Insight & Căng thẳng (`Insight & Tension Mining`)
-Không dừng ở câu mô tả phẳng ("bố thích mang ảnh con"). Bắt buộc viết **1 câu Insight đúng cấu trúc**:
+### 1.1 Đối chiếu gu thị trường thật (`Market-Grounded Calibration`)
+Trước khi khóa hướng thiết kế cho một dòng sản phẩm mới, một yêu cầu phong cách còn rộng (*"vintage"*, *"minimal"*, *"sang"*, *"dễ thương"*), hoặc sau khi lượt thiết kế trước bị bác bỏ:
+- Chạy `search_web` nhanh trên **Etsy, Amazon và Pinterest** theo đúng từ khóa sản phẩm + phong cách mục tiêu để đo **ngưỡng thẩm mỹ thực tế khách đang trả tiền** (ngách đó đang thắng ở độ thoáng tối giản, cân bằng vừa phải, hay dày lớp giàu chi tiết).
+- Dùng kết quả thị trường thật để hiệu chỉnh mức mật độ thiết kế, tránh tự suy diễn theo gu học thuật/bảo tàng xa rời hành vi mua hàng.
+
+### 1.2 Đào Insight & Căng thẳng (`Insight & Tension Mining`)
+Không dừng ở câu mô tả phẳng ("người mua thích tặng quà có ảnh"). Bắt buộc viết **1 câu Insight đúng cấu trúc**:
 > **`[Người mua / Người dùng]` muốn `[X]`, nhưng `[Y cản trở / sáo mòn của ngành hàng]`, bởi vì `[Z — sự thật ngầm hiểu]`.**
 
 Kiểm tra nhanh 3 loại Tension để móc đúng cảm xúc rút ví:
-- **Human Tension:** điều người ta muốn giữ nhưng ngại nói ra / ngại sến (VD: đàn ông thích giữ ảnh con trong ví nhưng ngại mang món đồ hoa lá sến súa).
-- **Category Tension:** thứ cả thị trường POD đang hứa vs thực tế rẻ tiền (VD: thẻ quà kim loại quảng cáo "kỷ vật vĩnh cửu" nhưng nhìn như bằng khen in laser rẻ tiền).
-- **Cultural Tension:** thứ xã hội thích vs cách họ sống thật (VD: ai cũng lưu 10.000 ảnh trên điện thoại nhưng vẫn rung động trước 1 tấm ảnh vật lý cũ để trong ví).
+- **Human Tension:** điều người nhận muốn giữ nhưng ngại sến / ngại phô trương quá mức.
+- **Category Tension:** khoảng cách giữa lời hứa của ngành hàng POD ("kỷ vật bền đẹp / quà cá nhân hoá tinh tế") và trải nghiệm sản phẩm đại trà thiếu thẩm mỹ ngoài thị trường.
+- **Cultural Tension:** sự tương phản giữa thói quen số hoá hiện đại và cảm xúc gắn bó với một vật kỷ niệm hữu hình mang bên mình hoặc mặc hàng ngày.
 
-### 1.2 Thang cảm xúc 3 tầng (`3-Tier Emotion Hierarchy`)
+### 1.3 Thang cảm xúc 3 tầng (`3-Tier Emotion Hierarchy`)
 Không chấp nhận cảm xúc chung chung kiểu AI:
 - **Tier 1 (Chung chung — khóa trần điểm sáng tạo `<= 6/10`):** *"vui, buồn, ấm áp, yêu thương, ý nghĩa"*.
 - **Tier 2 (Cụ thể — 6–8/10):** *hoài niệm, tự hào, trêu chọc thân mật, yên tâm, kiên cường*.
-- **Tier 3 (Phức hợp có sức nặng — 8–10/10):** *tự hào trầm lắng của người bố*, *ấm áp pha chút xót xa kiểu kỷ vật gia truyền*, *ngầu lầy kín đáo kiểu joke nội bộ*.
+- **Tier 3 (Phức hợp có sức nặng — 8–10/10):** *tự hào trầm lắng*, *ấm áp pha chút hoài niệm gia truyền*, *hài hước kín đáo kiểu joke nội bộ*.
 
 **Luật giữ hồn:** Mọi Concept phải bám đúng tầng cảm xúc mục tiêu (chỉ cố ý dịch trục cảm xúc khi test nhánh **Concept 03**).
 
-### 1.3 Bài test Thumbnail 3 giây trên điện thoại Amazon (~200px)
-1. **Thứ tự hút mắt `1 → 2 → 3`:** Khách lướt mobile có đọc ra ngay *Chủ thể chính → Dòng Hook lớn → Chi tiết phụ* trong 3 giây đầu không?
-2. **Tỷ lệ Chủ thể khách / Họa tiết trang trí (`Subject-to-Decor Ratio`):**
-   - Với phôi có ảnh/chân dung/tên khách, vùng cá nhân hóa phải giữ **35%–55%** trọng tâm thị giác.
-   - **Cảnh báo ngay** nếu hoa lá, cánh, khung viền hoặc tia sét nuốt chửng mặt khách.
-3. **Độ tương phản & Đa dụng bề mặt:** Chữ phụ (`Sunrise / Sunset`, `Since 2020`, `Custom Quote`, `Love, ...`) phải đủ độ dày nét và tương phản trên đúng bề mặt in (áo Đen/Navy/Dark Heather, áo sáng, hay phôi kim loại Đen/Bạc/Vàng đồng).
+### 1.4 Mật độ theo kích thước vật lý (`Scale-Proportionate Density`), `Focal Budget` & Bài test Thumbnail `200px`
+1. **Mật độ theo kích thước thật (`Scale-Proportionate Density`):** Không áp 1 mức mật độ cứng (luôn tối giản hoặc luôn cầu kỳ) cho mọi sản phẩm. Độ dày nét, lượng chi tiết và độ phức tạp trang trí phải **tỷ lệ thuận với kích thước vật lý thật** của sản phẩm:
+   - *Vật thể nhỏ / khoảng nhìn hẹp* (thẻ ví, móc khóa, ornament, mặt dây...): ngân sách chi tiết trang trí cần tiết chế để không bết nét hay nuốt chủ thể khi cầm tay hoặc nhìn thumbnail.
+   - *Vật thể khổ lớn* (áo thun mặt trước `4:5`, tranh/plaque khổ lớn, chăn...): có thể gánh nhiều lớp hiệu ứng/đồ họa hơn miễn nhìn nhanh vẫn rõ điểm nhấn.
+2. **Ngân sách trọng tâm (`Focal Budget`):** Thứ tự hút mắt phải đi mạch lạc `1 → 2 → 3` (*Chủ thể chính → Dòng Hook lớn → Chi tiết phụ*) trong 2–3 giây đầu ở kích thước **~200px**. Yếu tố trang trí/khung/nền chỉ để nâng đỡ chủ thể (vùng chủ thể khách trên phôi ảnh/chân dung giữ trọng tâm khoảng **35%–55%**), không tranh vai và không chồng chéo nhiều hệ trang trí xung đột.
+3. **Độ tương phản & Đa dụng bề mặt:** Chữ chính và chữ phụ phải đủ độ dày nét và tương phản trên đúng chất liệu in/khắc thật (vải tối/sáng, kim loại tối/sáng, gỗ, sứ, acrylic).
 
 ---
 
@@ -52,63 +57,65 @@ Không chấp nhận cảm xúc chung chung kiểu AI:
 
 ## 3. Lõi Đẻ Idea Đa Phương Pháp (`Systematic Ideation & Anti-Cliché Engine`)
 
-**Cấm** nghĩ đại 4 concept ngay từ lượt đầu — não AI mặc định sẽ nhả ra **giá trị trung bình nhàm chán nhất** (ví dụ nghe *"vintage"* là auto nảy ra *4 góc hoa văn Victorian + cuộn phim filmstrip + tem răng cưa*). Bắt buộc chạy nội bộ 3 bước này trước khi chốt finalist:
+**Cấm** nghĩ đại 4 concept ngay từ lượt đầu — não AI mặc định sẽ nhả ra **giá trị trung bình sáo mòn nhất** của từ khóa đó. Bắt buộc chạy nội bộ 3 bước này (kết hợp kết quả `Market-Grounded Calibration` ở mục 1.1) trước khi chốt finalist:
 
 ### Bước A — Sinh 8–10 hướng thô bằng 3 nhóm công cụ khác nhau
 Phải trộn ít nhất **1 công cụ từ mỗi nhóm**:
-1. **Cấu trúc (`Structural` — phá bố cục hộp cũ):**
-   - **SIT Subtraction / Task Unification:** Bỏ hẳn khung viền truyền thống, hoặc để *chính ảnh khách / chất liệu phôi* làm khung.
-   - **TRIZ Asymmetry / Extraction:** Phá đối xứng trên-dưới, rút 1 chi tiết đặc trưng phóng lớn làm tâm điểm.
-   - **SCAMPER (Adapt / Modify / Reverse):** Phóng to 1 chi tiết nhỏ, đảo vai chữ ↔ ảnh, mượn bố cục từ ngành khác.
+1. **Cấu trúc (`Structural` — đổi cách tổ chức không gian):**
+   - **SIT Subtraction / Task Unification:** Lược bỏ các thành phần trang trí thừa để chính ảnh/chất liệu phôi tạo bố cục.
+   - **TRIZ Asymmetry / Extraction:** Phá đối xứng cứng nhắc, rút 1 chi tiết đắt giá làm tâm điểm.
+   - **SCAMPER (Adapt / Modify / Reverse):** Thay đổi tỷ lệ chữ ↔ ảnh, mượn cấu trúc trình bày từ ngành thiết kế khác.
 2. **Va chạm 2 thế giới (`Bisociation / Artifact Collision`):**
-   - Ghép sản phẩm POD với **1 vật thể thật có hồn** thuộc đúng tệp khách (ví dụ: *thẻ ví kim loại cho bố* × *vé tàu cổ điển thập niên 50 / thẻ xưởng cơ khí đồng thau / tấm ảnh Polaroid kẹp băng dính chéo / mề đay ảnh gia truyền / dấu hộ chiếu / bản vẽ blueprint*).
+   - Mượn tinh thần từ **1 vật thể hoặc ấn phẩm thật có hồn** thuộc đúng tệp khách (ví dụ: ảnh chụp lấy liền Polaroid, bìa sách/đĩa nhạc, nhãn dệt cổ điển, vé lưu niệm, thư máy đánh chữ, áp phích concert, bản vẽ kỹ thuật...).
 3. **Đảo ngược (`Inversion`):**
-   - Liệt kê thứ **mọi shop POD đang làm giống nhau**, rồi cố tình làm ngược lại (ví dụ: cả thị trường đóng khung hộp chữ nhật thẳng → mình xé viền / tan vignette / nghiêng collage / chuyển hẳn sang đồ khắc tối giản kiểu EDC nam tính).
+   - Liệt kê thứ **mọi shop POD trong ngách đang làm giống hệt nhau**, rồi thử đi ngược lại có chủ đích (về độ thoáng/đậm, tỷ lệ ảnh/chữ, hoặc góc kể chuyện).
 
 ### Bước B — Luật `Remove the Obvious` (Vứt 3 ý đầu tiên)
-- Đánh nhãn **3 ý đầu tiên (#1–#3)** là **`Conventional Warmup`** (vì theo hiệu ứng thứ tự nối tiếp, các ý đầu thường là cliché AI quen tay nhất).
+- Đánh nhãn **3 ý đầu tiên (#1–#3)** là **`Conventional Warmup`** (các lối mòn quen tay đầu tiên ai cũng nghĩ tới).
 - **Ưu tiên nhặt finalist từ ý #4–#10**. Chỉ giữ lại hướng gần gốc nếu nó thực sự là *Polish Winner* (Concept 01) và vẫn vượt qua được `Visual Reject Checklist`.
 
 ### Bước C — Bộ lọc tàn nhẫn (`Critic, Not Fan` + `Kill Your Darlings`)
-Chấm nội bộ từng ứng viên trước khi chọn 4 finalist:
-1. **`Saturation Cap` (Trần bão hòa):** Tự hỏi *"Đưa brief này cho 10 seller / 10 AI khác, có 9 bên ra đúng kiểu này không?"* Nếu **Có** (như 4 góc hoa văn, filmstrip đục lỗ thẳng, viền răng cưa cơ học) → **khóa originality `<= 6/10` và loại thẳng**.
-2. **`Simplicity as Violence`:** Không giải thích được concept trong **1 câu gọn** kèm **1 `Signature Moment`** (nhìn 2 giây là nhớ) → đó là bản nhồi nhét, không phải idea → cắt bớt hoặc loại.
+Chấm nội bộ từng ứng viên trước khi chọn finalist:
+1. **`Saturation Cap` (Trần bão hòa):** Tự hỏi *"Đưa brief này cho 10 seller / 10 AI khác, có 9 bên ra đúng kiểu này không?"* Nếu **Có** → **khóa originality `<= 6/10` và loại thẳng**.
+2. **`Scale & Simplicity Check` (`Simplicity as Violence`):** Hướng này có khớp **kích thước vật lý thật** của sản phẩm không, và có giải thích gọn được trong **1 câu + 1 `Signature Moment`** không? Nếu nhồi quá nhiều tầng chi tiết so với cỡ thật → cắt bớt hoặc loại.
 3. **`Kill Your Darlings`:** Với mỗi concept định chọn, viết sẵn **1 lý do sắc nhất để chê/giết nó**. Nếu lý do chê thắng thuyết phục hơn giá trị của concept → loại và lấy ứng viên kế tiếp trong pool #4–#10.
 
 ---
 
-## 4. Ma trận phân kỳ 4 Concept thương mại (`Commercial Divergence Matrix`)
+## 4. Ma trận phân kỳ Concept thương mại (`Commercial Divergence Matrix`)
 
-4 finalist cuối cùng bắt buộc mang **4 giả thuyết bán hàng khác nhau** (không sinh 4 mẫu na ná chỉ đổi màu hay đổi hoa văn góc):
+Các finalist cuối cùng bắt buộc mang **các giả thuyết bán hàng khác nhau** (không sinh nhiều mẫu na ná chỉ đổi màu hay đổi họa tiết phụ):
 
 | Concept | Nhãn vai trò | Giả thuyết test thị trường & Luật bắt buộc |
 |---|---|---|
-| **Concept 01** | **`[Polish Winner]`** | Giữ đúng Winning DNA của mẫu gốc Seller, nhưng **sửa sạch lỗi audit** (tỷ lệ chủ thể 35%–55%, chữ nét ở 200px, Copy Mỹ tự nhiên, sạch mép in) và **bắt buộc qua `Visual Reject Checklist`**. |
-| **Concept 02** | **`[Structural Break — Safe Remix >= 40%]`** | Dùng **SIT / TRIZ / Inversion** phá hẳn cấu trúc bố cục/khung của mẫu gốc (khác `>= 40%` để né DMCA & thoát bão hoà trang 1) — **KHÔNG** chỉ thay họa tiết viền quanh khung cũ. |
-| **Concept 03** | **`[Artifact Collision / Emotional Shift]`** | **Bisociation** với 1 vật thể thật có hồn + nâng cảm xúc lên **Tier 2–3** + đổi Copy Hook bản xứ để mở rộng tệp khách hoặc tăng khả năng dùng quanh năm. |
+| **Concept 01** | **`[Polish Winner]`** | Giữ đúng Winning DNA của mẫu gốc Seller, nhưng **sửa sạch lỗi audit** (mật độ khớp kích thước thật, chữ nét ở 200px, Copy Mỹ tự nhiên, sạch mép in) và **bắt buộc qua `Visual Reject Checklist`**. |
+| **Concept 02** | **`[Structural Break — Safe Remix >= 40%]`** | Dùng **SIT / TRIZ / Inversion** đổi rõ cấu trúc bố cục/không gian so với mẫu gốc (khác `>= 40%` để né DMCA & thoát bão hoà trang 1). |
+| **Concept 03** | **`[Artifact Collision / Emotional Shift]`** | **Bisociation** với 1 vật thể/ấn phẩm thật có hồn + nâng cảm xúc lên **Tier 2–3** + đổi Copy Hook bản xứ để mở rộng tệp khách hoặc tăng khả năng dùng quanh năm. |
 | **Concept 04** | **`[Mechanic / Option Hook]`** | Nâng cấp cơ chế cá nhân hoá / cấu trúc listing để tăng tỷ lệ chốt hoặc giá trị đơn (VD: biến thể `1 / 2 / 4 / 6` ảnh, mặt trước/sau liên kết câu chuyện, đổi màu da/icon, hoặc bảng `COLOR DESIGN OPTION`). |
 
 ---
 
-## 5. Chế độ Phản biện Linh hoạt & Cổng Duyệt Mẫu Visual Trước (`Visual-First Gate`)
+## 5. Chế độ Phản biện Linh hoạt (`Calibrated Check-in Gate`) & `Visual-First Gate`
 
 1. **Cổng `Visual-First Gate` (luật bất di bất dịch):**
-   - Bất kể dự án đang ở giai đoạn nào (kể cả **đã dựng xong PSD ở GĐ 2**), hễ Seller hoặc người dùng nói *"xấu quá"*, *"đổi phong cách"*, *"sáng tạo khung khác"*, *"cho xem thêm design"* → **dừng ngay mọi việc sửa code Python / JSX / PSD**, quay lại GĐ 1 làm **chỉ bản mẫu Concept visual** để chốt mắt trước.
-2. **Chế độ Nhanh 1 Lượt (Brief rõ ràng):**
+   - Bất kể dự án đang ở giai đoạn nào (kể cả **đã dựng xong PSD ở GĐ 2**), hễ Seller hoặc người dùng nói *"xấu / rối / đổi phong cách / sáng tạo hướng khác"* → **dừng ngay mọi việc sửa code Python / JSX / PSD**, quay lại GĐ 1 làm bản mẫu visual duyệt mắt trước.
+2. **Chế độ Nhanh 1 Lượt (Brief rõ ràng, đã thống nhất gu & mật độ):**
    - *Khi nào dùng:* Ảnh tham khảo rõ + note đủ ý (hoặc nhánh *Direct Productize* đã chốt Ideal + Note).
-   - *Cách chạy:* Ghi tóm tắt Insight, ý đã loại (cliché), `Style DNA` 4 dòng vào `brief.md` → chạy `image-generator` theo **lô nhỏ 1–2 ảnh/đợt** → tự soi `Visual Reject Checklist` bằng `read_file` trước khi giao.
-3. **Chế độ Phản biện Trước Khi Vẽ (Brief mơ hồ / ảnh lỗi nặng / vừa bị chê xấu):**
-   - *Khi nào dùng:* Seller gửi mô tả mơ hồ (*"làm vintage hơn"*), ảnh gốc lỗi nặng/IP cao, hoặc **vừa bác bỏ lượt thiết kế trước**.
-   - *Cách chạy:* Trình bày ngắn gọn trên chat trước khi đốt quota vẽ: (a) Insight + lý do mẫu cũ bị xấu, (b) 2–3 gợi ý Copy Mỹ (nếu cần), (c) **4 hướng Concept 1 câu + 1 `Signature Moment` + danh sách cliché đã loại** → hỏi chốt hướng nhanh 1 nhịp rồi mới gọi `image-generator` (tránh đốt 429/503 vào hướng sai).
+   - *Cách chạy:* Ghi tóm tắt Market Benchmark (nếu cần), Insight, ý đã loại, `Style DNA` 4 dòng vào `brief.md` → chạy `image-generator` theo **lô nhỏ 1–2 ảnh/đợt** → tự soi `Visual Reject Checklist` (8 cầu chì) bằng `read_file` trước khi giao.
+3. **Chế độ Phản biện Trước Khi Vẽ (`Calibrated Check-in Gate` — BẮT BUỘC khi mơ hồ hoặc vừa bị chê):**
+   - *Khi nào dùng:* Yêu cầu phong cách còn rộng (*"vintage hơn"*, *"sang hơn"*), ảnh gốc lỗi nặng/IP cao, hoặc **vừa bác bỏ lượt thiết kế trước**.
+   - *Cách chạy:* **Dừng gọi `image-generator` ngay.** Chạy `search_web` soi gu thật trên Etsy / Amazon / Pinterest → trình bày ngắn gọn trên chat: (a) lý do lượt cũ lệch gu/lệch mật độ, (b) **3–5 hướng mô tả ngắn 1 câu trải đều theo thang mật độ (nhẹ/thoáng → vừa → đậm chi tiết)** kèm `ask_question` để người dùng tick chọn trước 1 nhịp rồi mới sinh ảnh (tránh bẻ lái quá tay và tránh cháy quota `429`).
+4. **Kỷ luật `No Resurfacing Rejects`:** Mẫu nào đã bị người dùng bác bỏ thì không bao giờ đưa lại vào bảng showcase mới.
 
 ---
 
-## 6. Vòng lặp Đúc kết Trí nhớ Mẫu Thắng (`Winning DNA Feedback Loop`)
+## 6. Vòng lặp Đúc kết Trí nhớ Mẫu Thắng — Tách 2 Tầng (`Anti-Overfit Memory`)
 
-Mỗi khi chốt 1 đơn lớn hoặc Seller báo mẫu thắng/bị chê, cập nhật **3–5 gạch đầu dòng cô đọng** vào mục `## Winning Insights & Anti-Patterns` trong `reference-packs/<style>/style-dna.md` tương ứng:
-- **Công thức ăn tiền:** Cấu trúc bố cục, ẩn dụ vật thể, bảng màu hoặc cơ chế biến thể nào giúp chốt nhanh / ra nhiều đơn.
-- **Lỗi cần tránh (`Anti-pattern`):** Những cliché bị Seller chê, lỗi chữ nhỏ 200px, viền giả, lệch tâm trạng tệp khách, hoặc điểm ma sát khách hay hỏi lại.
-- **Copy / Hook bản xứ hiệu quả:** Những câu tiếng Anh hoặc cặp Custom Field đã chứng minh dễ hiểu với khách Amazon Mỹ.
+- **Không** sửa luật chung của plugin theo lỗi riêng của 1 đơn hàng cụ thể.
+- Mỗi khi chốt 1 đơn lớn hoặc nhận feedback khen/chê đặc thù của **1 dòng sản phẩm**, cập nhật **3–5 gạch đầu dòng cô đọng** vào mục `## Winning Insights & Anti-Patterns` trong `reference-packs/<ten-dong>/style-dna.md` tương ứng (ví dụ `bootleg-90s/`, `memorial-frame/`, `wallet-card/`...):
+  - **Công thức ăn tiền:** Cấu trúc bố cục, mức mật độ phù hợp kích thước vật lý, ẩn dụ vật thể hoặc cơ chế biến thể nào giúp chốt nhanh / ra nhiều đơn.
+  - **Lỗi cần tránh (`Anti-pattern`):** Những hướng bị Seller chê ở riêng dòng sản phẩm đó, lỗi chữ nhỏ 200px, hoặc điểm ma sát khách hay hỏi lại.
+  - **Copy / Hook bản xứ hiệu quả:** Những câu tiếng Anh hoặc cặp Custom Field đã chứng minh dễ hiểu với khách Amazon Mỹ.
 
 ---
 

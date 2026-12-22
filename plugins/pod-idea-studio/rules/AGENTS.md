@@ -14,21 +14,22 @@
 3. **Luôn kèm phương án Safe Remix (`>= 40%` khác biệt):**
    - Ngay cả khi giữ 1–2 phương án bám sát ghi chú Seller, luôn bổ sung ít nhất 2 phương án **Safe Remix** thay đổi rõ bố cục, họa tiết nền, kiểu chữ hoặc thay nhân vật/biểu tượng dính bản quyền thành biến thể chung an toàn (safe-generic).
 4. **Tư duy Idea Creative Director & Cổng Duyệt Visual (`idea-first-analysis`):**
-   - Trong GĐ 1 (`seller-idea-remix`), không chỉ phân loại phôi hay đổi hoa lá cơ học: luôn đào **Insight / Tension** (cảm xúc **Tier 2–3**), chạy **8–10 hướng thô** bằng **SIT / TRIZ / Bisociation / Inversion**, áp dụng **`Remove the Obvious`** (vứt 3 ý đầu cliché AI) + **`Kill Your Darlings`**, kiểm tra **thumbnail 200px** (vùng chủ thể/tên khách **35%–55%**), **Copy tiếng Anh chuẩn Mỹ** và **Độ ma sát Custom**.
-   - **Visual-First Gate:** Kể cả khi dự án đã có file PSD ở GĐ 2, nếu Seller phản hồi *"xấu / đổi phong cách / sáng tạo khung khác"* → **dừng ngay việc viết Python/JSX/PSD**, quay lại GĐ 1 làm bản mẫu visual cho duyệt trước.
-   - **No Code-Faked Art:** **CẤM** dùng Python Pillow / Photoshop JSX vẽ hình học cơ bản, hoa văn góc hay font hệ thống để giả lập artwork/khung nghệ thuật; code chỉ dùng để lắp ráp PSD, mask, recolor và ghép bảng so sánh từ asset đã duyệt.
+   - Trong GĐ 1 (`seller-idea-remix`), không chỉ phân loại phôi hay đổi chi tiết cơ học: luôn đào **Insight / Tension** (cảm xúc **Tier 2–3**), đối chiếu gu thương mại thật trên sàn (**Market-Grounded Calibration** qua `search_web` Etsy / Amazon / Pinterest khi gặp ngách/carrier mới hoặc yêu cầu phong cách mở), chạy **8–10 hướng thô** bằng **SIT / TRIZ / Bisociation / Inversion**, áp dụng **`Remove the Obvious`** + **`Kill Your Darlings`**, kiểm tra **mật độ theo kích thước vật lý & thumbnail 200px** (`Scale-Proportionate Density` & `Focal Budget`), **Copy tiếng Anh chuẩn Mỹ** và **Độ ma sát Custom**.
+   - **Visual-First Gate & Calibrated Check-in:** Kể cả khi dự án đã có file PSD ở GĐ 2, nếu Seller/Designer phản hồi *"xấu / rối / đổi phong cách / thử hướng khác"* → **dừng ngay việc viết Python/JSX/PSD lẫn việc gọi `image-generator` ngay lập tức**; dừng 1 nhịp trình bày **3–5 hướng mô tả ngắn trải theo thang mật độ (nhẹ/thoáng → vừa → đậm chi tiết)** để chốt gu trước khi sinh ảnh. Không đưa lại các mẫu đã bị bác bỏ vào bảng trình bày mới.
+   - **No Code-Faked Art:** **CẤM** dùng Python Pillow / Photoshop JSX vẽ hình học cơ bản hay ghép họa tiết/font hệ thống để giả lập artwork nghệ thuật; code chỉ dùng để lắp ráp PSD, mask, recolor và ghép bảng so sánh từ asset đã duyệt.
+   - **Tách 2 tầng tri thức (`Anti-Overfit`):** Quy tắc trong plugin luôn giữ ở mức **nguyên tắc bao quát** áp dụng được cho mọi dòng POD (từ tối giản đến cầu kỳ); gu đặc thù và bài học riêng của từng ngách sản phẩm lưu vào `reference-packs/<style>/style-dna.md`.
 
 ---
 
 ## 2. Chuẩn ảnh Nano Banana cho POD DTG & Quà cá nhân hoá (`banana-shirt-print-rules`)
 
-Mặc định áo thun DTG tỷ lệ **4:5** (`width : height = 4 : 5`), hoặc dùng đúng tỷ lệ vật lý đối với sản phẩm phi áo (thẻ ví kim loại `3.35×2.1 in`, ornament/plaque `1:1` hoặc `4:5`). Tách rạch ròi 2 chế độ sinh ảnh:
+Mặc định áo thun DTG tỷ lệ **4:5** (`width : height = 4 : 5`), hoặc dùng đúng tỷ lệ vật lý đối với sản phẩm phi áo (thẻ ví kim loại `3.35×2.1 in`, ornament/plaque `1:1` hoặc `4:5`, cốc ngang/mockup `1:1`). Tách rạch ròi 2 chế độ sinh ảnh:
 
 1. **Concept Mode (GĐ 1 — gửi Seller duyệt):**
-   - Trước khi vẽ, bắt buộc khóa **4 dòng `Style DNA`** (`Core look`, `Material language`, `Structural rule` — chất liệu/phong cách phải quyết định bố cục, **không** dán viền quanh hộp cũ, `Color direction`).
+   - Trước khi vẽ, bắt buộc khóa **4 dòng `Style DNA`** (`Core look`, `Material language`, `Structural rule` — vật liệu/phong cách phải thống nhất với cấu trúc và tôn chủ thể, `Color direction`).
    - **De-Slop & Văn xuôi tự nhiên:** Cấm tag-soup và từ rác AI (`4K`, `8K`, `ultra-detailed`, `masterpiece`, `stunning`, `flawless`, `perfect`, `photorealistic render`). Đặt chữ in mẫu trong dấu ngoặc kép kèm HEX, trọng lượng và vị trí tương quan; điền sẵn ảnh mẫu rõ mặt/chủ thể để Seller chốt nhanh.
    - **Quota Pacing:** Chạy tối đa **1–2 concept mỗi đợt** (`image-generator`), tránh bắn song song 5+ ảnh gây `HTTP 429 / 503`.
-   - **Tự soi BẮT BUỘC (`Visual Reject Checklist`):** Mở từng ảnh kết quả bằng `read_file` để kiểm 7 cầu chì (giả style bằng viền, mùi bằng khen/Canva, nhốt hộp vô hồn, texture giả, font nghiệp dư/sai chính tả, rác bịa đặt, lệch mood). Dính dù chỉ 1 lỗi phải tự loại và sửa prompt vẽ lại (tối đa 2 lượt retry/concept), không giao ảnh xấu cho người dùng.
+   - **Tự soi BẮT BUỘC (`Visual Reject Checklist` — 8 cầu chì):** Mở từng ảnh kết quả bằng `read_file` để kiểm đủ 8 cầu chì bao quát (trang trí rời rạc/đối kháng cấu trúc, mùi template đại trà, đóng khung cứng làm đơ chủ thể, texture giả, font nghiệp dư/sai chính tả, chi tiết bịa đặt ngoài brief, lệch mood/tệp khách, quá tải hoặc lệch mật độ so với kích thước thật & thumbnail 200px). Dính dù chỉ 1 lỗi phải tự loại và sửa đúng điểm lỗi để vẽ lại (tối đa 2 lượt retry/concept), không giao ảnh xấu cho người dùng.
 2. **Asset Mode (GĐ 2 — nguyên liệu kéo vào PSD):**
    - Nền trơn đơn sắc tương phản cao (**đen thuần `#000000`** cho hiệu ứng sáng/lửa/sét hoặc **trắng thuần `#FFFFFF`** cho chi tiết tối/pastel) để tách nền sạch bằng Blend Mode hoặc mask.
    - **CẤM** tự bịa chữ khách (như tên riêng, năm sinh) hay ghép dính mặt người mẫu thật vào trong nền/khung.

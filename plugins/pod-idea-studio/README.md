@@ -2,14 +2,14 @@
 
 Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên Amazon theo 2 giai đoạn (cùng nhánh tắt **Direct Productize**), nối thẳng vào `photoshop-agent` để đơn về HapiTrack chạy tự động đạt **🟢 XANH**.
 
-## 1. Luồng làm việc (v1.7.1)
+## 1. Luồng làm việc (v1.8.0)
 
-1. **GĐ 1 — Creative Director Ideation, `De-Slop` & Duyệt Visual (`seller-idea-remix`)**
-   - Đào **Insight / Tension** (thang cảm xúc **Tier 2–3**), chạy **8–10 hướng thô** bằng **SIT / TRIZ / Bisociation / Inversion**, áp dụng **`Remove the Obvious`** (vứt 3 ý đầu cliché AI) + **`Kill Your Darlings`** + **`Simplicity as Violence`** theo [idea-analysis-framework.md](./skills/seller-idea-remix/references/idea-analysis-framework.md).
-   - Trích gu bằng số đo (`Vision & Taste Decomposer`), khóa **4 dòng `Style DNA`** (chất liệu quyết định bố cục, **cấm dùng code Python/JSX vẽ giả artwork/khung nghệ thuật**), viết prompt Nano Banana **De-Slop** và tự mở ảnh soi bằng **7 cầu chì `Visual Reject Checklist`** theo [visual-taste-and-deslop.md](./skills/seller-idea-remix/references/visual-taste-and-deslop.md) (quota pacing 1–2 ảnh/đợt).
-   - Soi lỗi **thumbnail 200px** (tỷ lệ chủ thể 35%–55%, độ nét chữ), chuẩn hoá **Copy tiếng Anh bản xứ Mỹ**, kiểm toán **Độ ma sát Custom**, quét rủi ro bản quyền (Trademark / Copyright), và phân kỳ **3–5 bản Concept** (hỗ trợ cả áo thun `4:5` lẫn quà phi áo như thẻ ví `3.35×2.1 in`, plaque, ornament) lưu vào `02_concepts\`.
-   - **Visual-First Gate:** Kể cả khi dự án đã có PSD ở GĐ 2, nếu Seller chê xấu / yêu cầu sáng tạo khung khác → quay lại GĐ 1 làm bản mẫu visual duyệt mắt trước khi đụng vào code dựng PSD.
-   - **Chế độ Phản biện Linh hoạt:** Brief rõ thì chạy theo lô nhỏ ra ảnh đã tự soi; brief mơ hồ / vừa bị chê xấu thì phản biện chốt Insight + 4 hướng 1 câu trên chat trước khi đốt lượt vẽ.
+1. **GĐ 1 — Creative Director Ideation, `Market-Grounded Calibration`, `De-Slop` & Duyệt Visual (`seller-idea-remix`)**
+   - Đối chiếu gu thương mại thật trên **Etsy / Amazon / Pinterest** (`Market-Grounded Calibration`) khi gặp sản phẩm/phong cách mới; đào **Insight / Tension** (thang cảm xúc **Tier 2–3**), chạy **8–10 hướng thô** bằng **SIT / TRIZ / Bisociation / Inversion**, áp dụng **`Remove the Obvious`** + **`Kill Your Darlings`** + **`Simplicity as Violence`** theo [idea-analysis-framework.md](./skills/seller-idea-remix/references/idea-analysis-framework.md).
+   - Trích gu bằng số đo (`Vision & Taste Decomposer`), khóa **4 dòng `Style DNA`** (**cấm dùng code Python/JSX vẽ giả artwork nghệ thuật**), chọn thang mật độ phù hợp kích thước vật lý thật (`Scale-Proportionate Density`), viết prompt Nano Banana **De-Slop** và tự mở ảnh soi bằng **8 cầu chì `Visual Reject Checklist`** theo [visual-taste-and-deslop.md](./skills/seller-idea-remix/references/visual-taste-and-deslop.md) (quota pacing 1–2 ảnh/đợt).
+   - Soi lỗi **mật độ & thumbnail 200px** (`Focal Budget`), chuẩn hoá **Copy tiếng Anh bản xứ Mỹ**, kiểm toán **Độ ma sát Custom**, quét rủi ro bản quyền (Trademark / Copyright), và phân kỳ **3–5 bản Concept** (hỗ trợ cả áo thun `4:5` lẫn quà phi áo như thẻ ví `3.35×2.1 in`, plaque, ornament, cốc) lưu vào `02_concepts\`.
+   - **Visual-First Gate & Calibrated Check-in:** Kể cả khi dự án đã có PSD ở GĐ 2, nếu Seller chê xấu / rối / muốn đổi phong cách → dừng ngay code PSD lẫn việc sinh ảnh vội; đưa 3–5 hướng mô tả ngắn trải theo thang mật độ (**nhẹ/thoáng → vừa → đậm**) chốt 1 nhịp trước khi vẽ, và không đưa lại mẫu đã bác bỏ vào showcase mới.
+   - **Tách 2 tầng tri thức (`Anti-Overfit`):** Plugin chỉ giữ nguyên tắc bao quát cho mọi dòng POD; gu & bài học riêng của từng dòng sản phẩm lưu trong `reference-packs/<ten-dong>/style-dna.md`.
    - **Nhánh tắt Direct Productize:** Nếu Seller gửi sẵn bộ ảnh Ideal + Note mapping chữ placeholder, lập bảng mapping 3 chiều rồi đi thẳng sang GĐ 2 & GĐ 2+.
    - **Cổng chốt Seller:** Chỉ qua GĐ 2 sau khi Seller xác nhận chọn 1 mẫu (hoặc đã có Ideal chốt sẵn).
 2. **GĐ 2 — Tách nguyên liệu dựng PSD (`approved-to-psd-assets`)**
@@ -23,12 +23,12 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
 ## 2. Kho Style Mẫu (`reference-packs/`)
 
 - Không cần chuẩn bị trước để bắt đầu (**Zero-setup**: thư mục trống vẫn chạy ngay).
-- Khi có mẫu thắng hoặc ảnh ưng ý, bỏ thêm vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, hoặc `monogram-alphabet\` kèm cập nhật mục `Winning Insights & Anti-Patterns` trong `style-dna.md` để Agent tự học gu và tránh lặp lại lỗi ở các đơn sau.
+- Khi có mẫu thắng hoặc bài học gu riêng theo từng ngách, lưu vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, `monogram-alphabet\`, `wallet-card\` (hoặc tạo thư mục ngách mới) kèm cập nhật `Winning Insights & Anti-Patterns` trong `style-dna.md` — tách biệt khỏi luật chung của plugin để plugin không bị ôm cứng theo một đơn hàng cụ thể.
 
 ## 3. Bộ 11 Script Python tái sử dụng đi kèm
 
 1. `skills/seller-idea-remix/scripts/prepare_concepts_4x5.py` — Chuyển ảnh `3:4` `.jpg` sang `4:5` `.png` bằng `reflect` padding không sọc viền + ghép bảng so sánh có nhãn tiêu đề cho Seller duyệt.
-2. `skills/seller-idea-remix/scripts/pod_style_roulette.py` — Quay seed ngẫu nhiên mật mã chống mode collapse cho POD (`shirt`, `wallet-card`, `plaque`, `ornament`, `mug`) + kiểm toán tương phản WCAG (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất sẵn `style_dna_seed` 4 dòng và danh sách `anti_cliche_bans`.
+2. `skills/seller-idea-remix/scripts/pod_style_roulette.py` — Quay seed ngẫu nhiên mật mã chống mode collapse cho POD (`shirt`, `wallet-card`, `plaque`, `ornament`, `mug`) hỗ trợ thang mật độ `--density` (`auto | light | balanced | rich`) + kiểm toán tương phản WCAG (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất sẵn `style_dna_seed` 4 dòng và danh sách `anti_cliche_bans`.
 3. `skills/approved-to-psd-assets/scripts/remove_white_bg.py` — Tách nền trắng Asset Mode thành PNG RGBA sạch viền cho DTG.
 4. `skills/approved-to-psd-assets/scripts/remove_black_bg.py` — Tách nền đen `#000000` (ánh sáng/glow/cánh/khói) thành PNG RGBA sạch cho DTG.
 5. `skills/approved-to-psd-assets/scripts/generate_monogram_az.py` — Tạo bộ chữ cái Monogram A–Z RGBA + topper + contact sheet.

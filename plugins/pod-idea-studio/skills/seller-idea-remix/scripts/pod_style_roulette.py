@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Cryptographic POD Style Roulette with WCAG Contrast Gate.
+"""Cryptographic POD Style Roulette with Density Scale & WCAG Contrast Gate.
 
 Adapted for Amazon POD ideation (shirts & non-shirt gift carriers) from:
   smixs/visual-skills (image/scripts/style-roulette.py)
   Author: Serge Shima | License: CC-BY-4.0 (attribution required)
 
 Why this script exists:
-  LLMs suffer severe mode collapse during creative ideation (e.g., "vintage"
-  always collapses to Victorian 4-corner clip-art + straight filmstrip + stamp
-  border). This CLI uses OS cryptographic randomness (`secrets.SystemRandom`)
-  to draw NON-DUPLICATE combinations across 5 axes:
-    1. Craft & Physical Material (real print/engraving physics, zero clip-art)
-    2. Structural Layout Grammar (breaks rigid rectangular boxes)
-    3. Real-World Artifact Collision (Bisociation seed)
+  LLMs suffer mode collapse during creative ideation, falling back on repetitive
+  templates or mismatched ornament density. This CLI uses OS cryptographic
+  randomness (`secrets.SystemRandom`) to draw NON-DUPLICATE combinations across
+  5 axes calibrated by physical scale and visual density (`light | balanced | rich`):
+    1. Craft & Physical Material (real print/engraving physics)
+    2. Structural Layout Grammar (balanced across light/balanced/rich density)
+    3. Real-World Artifact / Aesthetic Reference (Bisociation seed)
     4. WCAG-Verified POD Surface Palette (ink >= 7.0:1, muted/accent >= 4.5:1)
-    5. Mode-Specific Anti-Cliché Ban List
+    5. Mode-Specific Anti-Cliché & Scale-Proportionate Guardrails
 
 Zero external dependencies (Python 3 stdlib only).
 """
@@ -292,44 +292,84 @@ POD_PALETTES: list[dict[str, str]] = [
 ]
 
 # ---------------------------------------------------------------------------
-# Axis 5: Mode-specific anti-cliché bans
+# Density-calibrated airy pools (used when --density light or auto on compact items)
+# ---------------------------------------------------------------------------
+
+LIGHT_CRAFT_MEDIA: list[str] = [
+    "Clean instant-print photo paper aesthetic with soft natural drop depth on an uncluttered raw surface",
+    "Quiet matte cotton/metal minimalism anchored by classic vintage typewriter or fine transitional serif type",
+    "Restrained single-hairline editorial engraving with generous empty negative space",
+    "Delicate fine-line monoline botanical or symbolic sprig used as a single quiet accent",
+    "Soft archival silver-gelatin or warm natural film portrait paired with unembellished raw surface texture",
+    "Crisp Swiss-inspired quiet keepsake typography with whisper-thin micro-divider ticks",
+]
+
+LIGHT_LAYOUT_GRAMMARS: list[str] = [
+    "Clean centered instant-print / Polaroid frame surrounded by wide serene negative space (zero outer border)",
+    "Asymmetric side-by-side layout — single focal photo on one side, generous open surface with calm typography opposite",
+    "Zero-border vignette dissolve — portrait edges feather organically straight into the raw surface grain",
+    "Borderless twin-photo clean spacing — two uncluttered prints with generous air and simple grounded text below",
+    "Minimal open field with four delicate hair-thin corner mount ticks only (all four sides left open)",
+    "Single whisper-thin perimeter hairline inset with generous breathing margin and one quiet focal divider",
+]
+
+LIGHT_ARTIFACTS: list[str] = [
+    "Classic Polaroid instant snapshot kept inside a wallet or journal",
+    "Minimalist linen-bound photo album mount page",
+    "Short personal note typed on a vintage mechanical typewriter",
+    "Quiet modern gallery print label with generous white/metal air",
+    "Simple pressed botanical stem tucked beside a candid photograph",
+    "Clean archival monograph title page",
+]
+
+DENSITY_GUIDANCE: dict[str, str] = {
+    "light": "Prioritize wide breathing space (~45%-60% clean surface) and at most 1 subtle structural/decorative accent so the subject shines effortlessly at 200px.",
+    "balanced": "Pair clear focal breathing room with one cohesive craft motif scaled cleanly to the physical product size.",
+    "rich": "Allow fuller layered graphic craft and tactile material detail while strictly preserving subject dominance and 200px legibility.",
+}
+
+COMPACT_CARRIERS = {"wallet-card", "ornament"}
+
+# ---------------------------------------------------------------------------
+# Axis 5: Mode-specific anti-cliché guardrails (product-agnostic)
 # ---------------------------------------------------------------------------
 
 ANTI_CLICHE_BANS: dict[str, list[str]] = {
     "vintage": [
-        "No Victorian four-corner clip-art filigree glued onto an unchanged rectangle",
-        "No rigid straight mechanically-punched filmstrip boxes or fake postage-stamp teeth",
-        "No award-certificate / wedding-invite border symmetry",
-        "No flat sepia overlay filter pasted uniformly over stock photos",
+        "Never stack multiple competing decorative border systems on the same face",
+        "Keep ornament density strictly proportional to physical product size and 200px legibility",
+        "Avoid flat uniform yellowing/sepia filters that muddy natural skin tones",
+        "Avoid invented dates, serial codes, or brand marks not requested in the brief",
     ],
     "heirloom": [
-        "No fake shiny 3D gold bevel WordArt gradients",
-        "No cluttered heart/laurel/swirl clip-art crowding the central photo",
-        "No weak thin script fonts unreadable at 200px thumbnail size",
-        "No generic Canva event-flyer borders around a plain box",
+        "No fake shiny 3D metallic WordArt bevel gradients",
+        "Never let framing ornaments crowd or shrink the focal subject/portrait",
+        "Avoid ultra-thin low-contrast script fonts that vanish at 200px thumbnail size",
+        "Avoid generic template symmetry that feels like an automated certificate",
     ],
     "bootleg": [
         "No muddy floating smoke/haze leaking out to canvas borders (ruins DTG edges)",
         "No illegible overloaded chrome text with conflicting neon outlines",
-        "No tiny buried portraits squeezed under oversized lightning clipart",
+        "No tiny buried portraits squeezed under oversized background effects",
         "No glossy plastic AI skin beautification",
     ],
     "memorial": [
         "No grim horror-poster darkness or overly sterile cold blues",
-        "No giant angel wings swallowing the portrait below 35% focal area",
-        "No cramped dates touching wingtips or floral stems",
-        "No cliché stacked borders or cheesy clipart halos",
+        "No oversized framing elements swallowing the portrait below 35% focal area",
+        "No cramped dates touching adjacent artwork elements",
+        "No cliché stacked borders or cheesy glowing clip-art halos",
     ],
     "contemporary": [
-        "No dated retro sepia yellowing or fake distressed grunge dust",
-        "No soft blurred SaaS dashboard drop-shadows floating over flat boxes",
-        "No rainbow neon gradients or AI booster clutter",
-        "No generic corporate flyer grid without a single strong focal hook",
+        "No artificial distressed dust pasted over clean modern photography",
+        "No heavy blurred UI drop-shadows floating over flat boxes",
+        "No conflicting rainbow gradients or decorative clutter",
+        "No generic flyer layout lacking a single clear 2-second focal hook",
     ],
 }
 
 ALL_MODES = ["vintage", "heirloom", "bootleg", "memorial", "contemporary"]
 ALL_SURFACES = ["dark-tee", "light-tee", "black-metal", "silver-metal", "gold-metal"]
+ALL_DENSITIES = ["auto", "light", "balanced", "rich"]
 
 
 # ---------------------------------------------------------------------------
@@ -398,11 +438,39 @@ def _target_surfaces(carrier: str, surface: str) -> list[str]:
     return ["dark-tee", "light-tee"]
 
 
-def _build_craft_pool(mode: str, carrier: str) -> list[str]:
+def _resolve_density_seq(carrier: str, density: str) -> list[str]:
+    if density != "auto":
+        return [density]
+    if carrier in COMPACT_CARRIERS:
+        return ["light", "light", "balanced"]
+    return ["light", "balanced", "rich"]
+
+
+def _build_craft_pool(mode: str, carrier: str, density: str) -> list[str]:
+    if density == "light":
+        return list(LIGHT_CRAFT_MEDIA)
     pool = list(CRAFT_MEDIA[mode])
     if carrier == "wallet-card":
         pool.extend(WALLET_CARD_METAL_MEDIA)
+    if density == "balanced":
+        pool.extend(LIGHT_CRAFT_MEDIA)
     return pool
+
+
+def _build_layout_pool(density: str) -> list[str]:
+    if density == "light":
+        return list(LIGHT_LAYOUT_GRAMMARS)
+    if density == "balanced":
+        return list(LIGHT_LAYOUT_GRAMMARS) + list(LAYOUT_GRAMMARS)
+    return list(LAYOUT_GRAMMARS)
+
+
+def _build_artifact_pool(mode: str, density: str) -> list[str]:
+    if density == "light":
+        return list(LIGHT_ARTIFACTS)
+    if density == "balanced":
+        return list(LIGHT_ARTIFACTS) + list(ARTIFACT_COLLISIONS[mode])
+    return list(ARTIFACT_COLLISIONS[mode])
 
 
 def roll_batch(
@@ -410,6 +478,7 @@ def roll_batch(
     mode: str,
     surface: str,
     count: int,
+    density: str = "auto",
     custom_pool: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     spec = CARRIER_SPECS[carrier]
@@ -421,6 +490,7 @@ def roll_batch(
                 "roll_index": idx,
                 "mode": "from-file",
                 "carrier": carrier,
+                "density": density,
                 "aspect_ratio": spec["aspect_ratio"],
                 "entropy_key": make_entropy_key(64),
                 "axes": {
@@ -431,7 +501,7 @@ def roll_batch(
                 "style_dna_seed": {
                     "core_look": f"Fuse ({picks[0]}) + ({picks[1]}) on a {carrier} ({spec['aspect_ratio']}).",
                     "material_language": f"Anchored in physical craft cues from: {picks[0]} and {picks[2]}.",
-                    "structural_rule": "Style material dictates spatial layout; never paste decorative borders around an unchanged box.",
+                    "structural_rule": "Match visual density strictly to physical product scale; decoration serves the focal subject.",
                     "color_direction": "Derive 4-6 measured hex tokens with >= 7:1 primary text contrast.",
                 },
                 "anti_cliche_bans": ANTI_CLICHE_BANS["contemporary"],
@@ -445,6 +515,7 @@ def roll_batch(
 
     surface_order = _target_surfaces(carrier, surface)
     mode_seq = ALL_MODES if mode == "mixed" else [mode]
+    density_seq = _resolve_density_seq(carrier, density)
 
     # Shuffle mode order for mixed runs so sibling concepts diverge naturally
     if mode == "mixed":
@@ -457,10 +528,11 @@ def roll_batch(
     for idx in range(count):
         m = shuffled_modes[idx % len(shuffled_modes)]
         surf_key = surface_order[idx % len(surface_order)]
+        d = density_seq[idx % len(density_seq)]
 
-        media = _pick_non_duplicate(_build_craft_pool(m, carrier), used_media)
-        layout = _pick_non_duplicate(LAYOUT_GRAMMARS, used_layouts)
-        artifact = _pick_non_duplicate(ARTIFACT_COLLISIONS[m], used_artifacts)
+        media = _pick_non_duplicate(_build_craft_pool(m, carrier, d), used_media)
+        layout = _pick_non_duplicate(_build_layout_pool(d), used_layouts)
+        artifact = _pick_non_duplicate(_build_artifact_pool(m, d), used_artifacts)
 
         pal_candidates = [p for p in POD_PALETTES if p["surface_key"] == surf_key]
         avail_pals = [p for p in pal_candidates if p["name"] not in used_palettes]
@@ -477,6 +549,8 @@ def roll_batch(
             "roll_index": idx + 1,
             "mode": m,
             "carrier": carrier,
+            "density": d,
+            "density_guidance": DENSITY_GUIDANCE[d],
             "aspect_ratio": spec["aspect_ratio"],
             "physical_notes": spec["physical_notes"],
             "surface_key": surf_key,
@@ -497,9 +571,9 @@ def roll_batch(
                 "accent_contrast": c_acc,
             },
             "style_dna_seed": {
-                "core_look": f"A tactile {carrier} ({spec['aspect_ratio']}) reimagined as a '{artifact}' — never a flat template.",
-                "material_language": f"{media}. Grounded physical surface with subtle real-world micro-imperfections.",
-                "structural_rule": f"Use '{layout}' so the physical craft dictates the layout — zero pasted corner borders around a plain box.",
+                "core_look": f"A tactile {carrier} ({spec['aspect_ratio']}) inspired by '{artifact}' at {d} visual density.",
+                "material_language": f"{media}. Grounded physical surface with honest finish.",
+                "structural_rule": f"Use '{layout}'. {DENSITY_GUIDANCE[d]}",
                 "color_direction": (
                     f"Ground {pal['ground']}, primary ink {pal['ink']} ({c_ink}:1), "
                     f"secondary {pal['muted']} ({c_mut}:1), focal accent {pal['accent']} ({c_acc}:1), aux {pal['aux']}."
@@ -515,7 +589,7 @@ def format_human(rolls: list[dict[str, Any]]) -> str:
     for r in rolls:
         lines.append(
             f"=== POD STYLE ROULETTE #{r['roll_index']} "
-            f"[carrier={r['carrier']} | mode={r['mode']} | surface={r.get('surface_key', 'custom')}] ==="
+            f"[carrier={r['carrier']} | mode={r['mode']} | density={r.get('density', 'auto')} | surface={r.get('surface_key', 'custom')}] ==="
         )
         lines.append(f"Aspect: {r['aspect_ratio']} | Entropy: {r['entropy_key'][:24]}...")
         for k, v in r["axes"].items():
@@ -526,7 +600,7 @@ def format_human(rolls: list[dict[str, Any]]) -> str:
         lines.append(f"    2. Material language: {dna['material_language']}")
         lines.append(f"    3. Structural rule:   {dna['structural_rule']}")
         lines.append(f"    4. Color direction:   {dna['color_direction']}")
-        lines.append("  Anti-Cliché Bans (Avoid):")
+        lines.append("  Anti-Cliché Guardrails (Avoid):")
         for b in r["anti_cliche_bans"]:
             lines.append(f"    x {b}")
         lines.append("")
@@ -536,7 +610,7 @@ def format_human(rolls: list[dict[str, Any]]) -> str:
 def main() -> int:
     verify_palettes()
     parser = argparse.ArgumentParser(
-        description="Cryptographic POD Style Roulette with WCAG contrast gate (zero external dependencies)."
+        description="Cryptographic POD Style Roulette with density scale & WCAG contrast gate (zero external dependencies)."
     )
     parser.add_argument(
         "--carrier",
@@ -549,6 +623,12 @@ def main() -> int:
         choices=["mixed"] + ALL_MODES,
         default="mixed",
         help="Creative direction pool (default: mixed across all 5 modes).",
+    )
+    parser.add_argument(
+        "--density",
+        choices=ALL_DENSITIES,
+        default="auto",
+        help="Visual density scale: auto (adapts by carrier size), light, balanced, or rich (default: auto).",
     )
     parser.add_argument(
         "--surface",
@@ -595,6 +675,7 @@ def main() -> int:
         mode=args.mode,
         surface=args.surface,
         count=args.count,
+        density=args.density,
         custom_pool=custom_pool,
     )
     if args.json:
