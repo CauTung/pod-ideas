@@ -96,3 +96,37 @@ WalletCard_3.35x2.1in_2Sides_NoBG.psd (1022x1288 @ 300 DPI, Transparent)
 | `Enter Giver's Name(s)` | Text | Có | 1–6 tên, dùng chung Front & Back |
 | `Select Back Message` | Dropdown | Không | Mặc định theo Title; 11 mẫu (tách Auntie/Uncle) hoặc `Write My Own` |
 | `Custom Back Message` | Text | Không | Khuyến nghị **tối đa 220 ký tự** |
+
+---
+
+## 5. Bộ 3 file PSD Vintage sáng tạo mới (theo phản hồi Seller)
+
+Giữ nguyên file tối giản gốc `WalletCard_3.35x2.1in_2Sides_NoBG.psd`, bổ sung **3 file PSD phong cách Vintage riêng biệt** trong `04_psd_output\` *(đều `1022 × 1288 px @ 300 DPI`, nền trong suốt ~70% `alpha == 0`, khớp 100% template Printway)*:
+
+| Phiên bản | File PSD (`04_psd_output\`) | Phong cách khung & điểm nhấn | Font chủ đạo |
+|---|---|---|---|
+| **V1 · Heirloom Filigree** | `WalletCard_Vintage_V1_Heirloom_NoBG.psd` | Khung đôi góc lõm kiểu Cabinet-Card Victorian + họa tiết góc filigree chạm khắc + thanh cuộn phân cách & trái tim vòng nguyệt quế | `Palatino Linotype` / `Georgia` |
+| **V2 · Retro 35mm Filmstrip** | `WalletCard_Vintage_V2_Filmstrip_NoBG.psd` | Cuộn phim Analog 35mm có lỗ răng cưa + số frame `▲ 01A`..`06A` (`MEMORY 400` / `35MM FILM`, an toàn IP) + mặt sau kiểu cuống vé rạp cổ điển | `Courier New Bold` / `Georgia Italic` |
+| **V3 · Vintage Postage Stamp** | `WalletCard_Vintage_V3_Postage_NoBG.psd` | Tem thư răng cưa uốn lượn (scalloped) + viền bưu thiếp vát góc chấm bi + góc filigree nhỏ mặt sau & trái tim vòng nguyệt quế | `Bookman Old Style` / `Georgia` |
+
+- **Script dựng lại 1-click cho cả 3 bản Vintage:** [`prepare_vintage_frames.py`](./prepare_vintage_frames.py) → [`build_vintage_wallet_psd.jsx`](./build_vintage_wallet_psd.jsx) / [`run_build_vintage_psd.bat`](./run_build_vintage_psd.bat)
+
+### Cấu trúc khác biệt & cách dùng nhanh trên 3 bản Vintage
+
+1. **Chọn số ảnh (`1_Photo` / `2_Photos` / `4_Photos` / `6_Photos`):**
+   - Bật đúng 1 group trong `PHOTOS (Chon 1 trong 4)` **VÀ** bật đúng layer khung tương ứng (`Frame_1_Photo`..`Frame_6_Photos`) trong `FRONT_ART_AND_TEXT > FRAME_OVERLAYS`.
+   - Thay ảnh khách vào từng layer `PHOTO_N_IMAGE` đang clip sẵn vào `PHOTO_N_MASK` (mask đã cắt đúng dáng góc lõm / bo 35mm / lọt lòng tem thư).
+2. **Đổi màu ảnh (Độc lập với nền kim loại — đã `clip=1` vào `PHOTOS`):**
+   - **Ảnh màu gốc:** tắt cả `Black & White` và `Vintage Warm Sepia`.
+   - **Ảnh đen trắng:** bật mắt `Black & White (ON = Anh Den Trang)`.
+   - **Ảnh nâu cổ điển (Sepia):** bật mắt `Vintage Warm Sepia (Tuy chon - ON = Mau Co Dien)`.
+3. **1 công tắc đổi màu cả KHUNG + CHỮ:**
+   - **Phôi Đen (`Black`):** **TẮT** `BLACK_INK_FRONT` & `BLACK_INK_BACK` → **Khung & Chữ Trắng**.
+   - **Phôi Bạc / Vàng (`Silver / Gold`):** **BẬT** `BLACK_INK_FRONT` & `BLACK_INK_BACK` → **Khung & Chữ Đen `#141414`**.
+4. **Xuất file in Printway:** Tắt `PREVIEW_METAL_BG (HIDE BEFORE EXPORT)` và `TEMPLATE_GUIDES (HIDE BEFORE EXPORT)`, xuất **PNG-24 trong suốt**.
+
+### Bảng so sánh gửi Seller duyệt (`previews/vintage/`)
+
+- [`SELLER_VINTAGE_3_OPTIONS.png`](./previews/vintage/SELLER_VINTAGE_3_OPTIONS.png) — So sánh 3 phong cách trên phôi Đen (Mực Trắng)
+- [`SELLER_VINTAGE_METALS_AND_SLOTS.png`](./previews/vintage/SELLER_VINTAGE_METALS_AND_SLOTS.png) — Biến thể phôi Vàng/Bạc (Mực Đen) · Sepia · B&W · 4/6 ảnh
+- Ảnh kiểm chứng xuất trong suốt: `v1_heirloom_transparent.png` (`70.1%`), `v2_filmstrip_transparent.png` (`69.9%`), `v3_postage_transparent.png` (`69.9%`).
