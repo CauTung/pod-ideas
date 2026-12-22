@@ -82,6 +82,9 @@ Tất cả 4 file đều trình bày ở khung **4:5 studio product sheet** (th�
 | [`concept_02.png`](../02_concepts/concept_02.png) | **`[Visual Metaphor Shift — Safe Remix >= 40%]`** | Nâng cấp sang chất liệu **đen nhám + đường viền hairline vàng champagne** cả 2 mặt, dải đáy mặt trước là kim loại đen (không phải trắng), cảm giác quà tặng cao cấp hơn để tăng giá bán / thoát bão hòa. |
 | [`concept_03.png`](../02_concepts/concept_03.png) | **`[Emotional / Copy Hook Shift]`** | Đổi sang bố cục **chia dọc Side-Split (60% ảnh / 40% nền kem ngà)** có thêm dòng hook `"Always with you"`, tối ưu không gian dọc cho **danh xưng dài & 4–6 tên con**; mặt sau căn trái kiểu editorial hiện đại. |
 | [`concept_04.png`](../02_concepts/concept_04.png) | **`[Mechanic / Option Hook]`** | Demo trực tiếp tuỳ chọn **lưới 4 ảnh (2×2)** sắc nét với rãnh trắng 2px tách mặt rõ ràng + mặt sau **gunmetal/titanium xám đậm** khắc trắng kèm gạch `— ♡ —`, chứng minh ngay sức mạnh đa ảnh `1/2/4/6`. |
+| [`concept_05_2photos.png`](../02_concepts/concept_05_2photos.png) | **`[Layout Variant — 2 Photos]`** | Bố cục **2 ảnh cạnh nhau (1×2)** tách bằng 1 rãnh trắng dọc giữa thẻ, đồng bộ 100% khung & mặt sau đen nhám với `concept_01.png`. |
+| [`concept_06_6photos.png`](../02_concepts/concept_06_6photos.png) | **`[Layout Variant — 6 Photos]`** | Bố cục **lưới 6 ảnh (2×3)** rãnh trắng đều nhau, cận mặt sắc nét từng ô, đồng bộ 100% khung & mặt sau đen nhám với `concept_01.png`. |
+| [`layout_options_1_2_4_6.png`](../02_concepts/layout_options_1_2_4_6.png) | **`[4-in-1 Layout Overview]`** | Bảng tổng hợp so sánh trực quan cả **4 trường hợp số lượng ảnh (`1 · 2 · 4 · 6 PHOTOS`)** trên cùng một trang để Seller chốt nhanh. |
 
 ---
 
