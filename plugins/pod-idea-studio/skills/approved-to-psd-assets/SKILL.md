@@ -36,11 +36,12 @@ Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + F
 4. *(Tuỳ chọn)* Đặt bản `concept_XX.png` đã chốt làm layer tham khảo tạm thời đặt tên `MẪU PREVIEW` (nhớ tắt mắt hoặc xoá trước khi xuất PSD chính thức nếu không dùng).
 5. *(Khi mẫu có nhiều màu nền `bg1..bg9`)*: Chỉ sinh **1 bộ Master Asset tông trung tính (Silver/White)** ở bước này rồi chạy `shirt-variant-scaler/scripts/recolor_variants.py` để đẻ đủ bộ màu khớp từng pixel.
 
-### Bước 3 — Gọi `image-generator` xuất nguyên liệu rời
-1. Với từng file cần tách (`01_background_fx.png`, `02_frame_border.png`, `03_accents_character.png`), gọi subagent **`image-generator`** kèm đường dẫn ảnh Concept đã chốt làm ảnh tham khảo.
-2. Nhấn mạnh trong brief từng lần gọi: `NO TEXT, NO WORDS, NO LETTERS, NO PEOPLE FACES, NO SAMPLE PHOTOS, empty center safe zone, isolated on solid pure black/white background, 4:5 vertical`.
-3. Lưu kết quả vào `03_psd_assets\`.
-4. **Zero-Cost Fallback khi `image-generator` dính `429` / `503`:** Không gọi API trả phí và không automate Gemini Web. Xuất ngay `03_psd_assets\gemini_web_prompt_pack.md` ghi rõ từng asset (`01_*`, `02_*`, `03_*`), ảnh `concept_XX.png` cần đính kèm, nền đích (`#000000` / `#FFFFFF`), prompt Asset Mode sẵn copy (nhấn mạnh `NO TEXT, NO FACES, empty center safe zone`), và tên file lưu để người dùng thả ảnh vào `03_psd_assets\` rồi chạy tiếp script tách nền (`remove_white_bg.py` / `remove_black_bg.py`).
+### Bước 3 — Gọi `image-generator` xuất nguyên liệu rời (tiết kiệm quota)
+1. **Chỉ gọi AI cho layer thực sự cần AI:** không gọi `image-generator` để tạo nền trơn, khung hình học cơ bản, nhiều biến thể màu lặp lại (`bg1..bg9` chỉ sinh 1 Master trung tính rồi chạy `recolor_variants.py`), hay chữ sống.
+2. Với từng file cần tách (`01_background_fx.png`, `02_frame_border.png`, `03_accents_character.png`), gọi tuần tự từng ảnh (hoặc tối đa 1–2 ảnh/đợt) subagent **`image-generator`** kèm đường dẫn ảnh Concept đã chốt làm ảnh tham khảo.
+3. Nhấn mạnh trong brief từng lần gọi: `NO TEXT, NO WORDS, NO LETTERS, NO PEOPLE FACES, NO SAMPLE PHOTOS, empty center safe zone, isolated on solid pure black/white background, 4:5 vertical`.
+4. Lưu kết quả vào `03_psd_assets\`.
+5. **Zero-Cost Fallback & Đề xuất ngay khi dính `429` / `503`:** Dừng retry ngay, không gọi API trả phí và không automate Gemini Web. Báo rõ asset nào đã tách xong / còn thiếu, xuất `03_psd_assets\gemini_web_prompt_pack.md` (nền đích `#000000`/`#FFFFFF`, `NO TEXT, NO FACES, empty center safe zone`), kèm sẵn 2 lệnh `gemini_web_helper.py` (`copy --open-folder --open-url` và `collect`) để người dùng chọn **(A) tạo nhanh qua Gemini Web** hoặc **(B) chờ `agy` reset** (trong lúc chờ vẫn làm xong `psd_spec.json`, `build_psd.jsx`, `psd-handoff-checklist.md`!). Khi ảnh về `03_psd_assets\`, chạy tiếp script tách nền (`remove_white_bg.py` / `remove_black_bg.py`).
 
 ### Bước 4 — Xuất `03_psd_assets\psd-handoff-checklist.md` & Bộ Auto-PSD `.jsx`
 Đọc [psd-layer-blueprints.md](./references/psd-layer-blueprints.md) (và [photoshop-jsx-pitfalls.md](./references/photoshop-jsx-pitfalls.md) khi viết/sửa `.jsx` hoặc chạy qua COM), rồi thực hiện 2 việc:
