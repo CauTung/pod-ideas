@@ -69,7 +69,7 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept áo
    - Đính kèm đường dẫn ảnh tham khảo Seller (và 1–2 ảnh từ `reference-packs` nếu có) trong brief cho `image-generator`.
    - Ép **tỷ lệ 4:5**, thiết kế in áo DTG sắc nét trên nền tối hoặc sáng đồng nhất (hoặc trình bày trực diện khung áo 4:5 rõ toàn bộ artwork), chữ mẫu tiếng Anh đúng chính tả, có ảnh mẫu giả lập rõ nét để Seller dễ duyệt.
    - Lưu trực tiếp kết quả vào `02_concepts\concept_01.png` .. `concept_05.png`.
-   - **Chuyển từ `3:4` `.jpg` (artifact) sang `4:5` `.png` không vệt sọc:** Khi `image-generator` trả ảnh `3:4` ở thư mục artifact, copy/convert sang `4:5` `.png` bằng `np.pad(..., mode='reflect')` (giữ nguyên vân nền linen/slate/studio liền mạch); **cấm** dùng `np.repeat` lặp 1 cột biên.
+   - **Chuyển từ `3:4` `.jpg` (artifact) sang `4:5` `.png` không vệt sọc:** Dùng [`scripts/prepare_concepts_4x5.py`](./scripts/prepare_concepts_4x5.py) (pad `reflect` giữ nguyên vân nền linen/slate/studio liền mạch; **cấm** dùng `np.repeat` lặp 1 cột biên) và có thể ghép luôn bảng so sánh `layout_options_*.png` có nhãn tiêu đề.
    - Không chạy thêm vòng AI Vision tự chấm & vẽ lại để giữ tốc độ nhanh; Designer nhìn mắt chọn trực tiếp.
    - *(Ghi chú mở rộng)*: Nếu sau này người dùng cần render hàng loạt 10–20+ ảnh qua `GEMINI_API_KEY`, hướng dẫn có thể tích hợp thêm script Python batch riêng.
 
@@ -77,3 +77,13 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept áo
 1. Ghi tóm tắt đầy đủ vào `01_seller_input\brief.md` (gồm phân loại phôi, Audit Winning DNA / 200px / Copy Mỹ & độ ma sát, cảnh báo IP nếu có, và danh sách 3–5 concept).
 2. Trả lời người dùng bằng tiếng Việt ngắn gọn kèm link `file://` tới `brief.md` và các file `02_concepts\concept_*.png`.
 3. Nhắc rõ: **"Hãy chọn số Concept Seller ưng ý nhất, sau đó bảo mình chạy `approved-to-psd-assets` để tách nguyên liệu dựng PSD chuẩn `photoshop-agent`."** *(Sau khi chốt xong mẫu hoặc có phản hồi thắng/thua từ Seller, nhắc cập nhật thêm 2–3 dòng bài học vào `reference-packs/<style>/style-dna.md`.)*
+
+## Scripts hỗ trợ có sẵn (`scripts/`)
+
+1. **[`scripts/prepare_concepts_4x5.py`](./scripts/prepare_concepts_4x5.py)** — Chuyển đồng loạt ảnh `3:4` `.jpg` (hoặc bất kỳ tỷ lệ nào) sang `4:5` `.png` lossless dùng `reflect` padding an toàn (không sọc viền) và tự động ghép bảng tổng hợp so sánh có nhãn tiêu đề (lưới tự cân cho `1 / 2 / 4 / 6` ảnh, giao diện tối/sáng):
+   ```powershell
+   python "<plugin>/skills/seller-idea-remix/scripts/prepare_concepts_4x5.py" `
+     --inputs "raw_01.jpg" "raw_02.jpg" "raw_03.jpg" "raw_04.jpg" `
+     --output-dir "02_concepts" --labels "1 Photo" "2 Photos" "4 Photos" "6 Photos" `
+     --sheet-out "02_concepts/layout_options_1_2_4_6.png" --sheet-title "Layout Options (1 / 2 / 4 / 6 Photos)"
+   ```

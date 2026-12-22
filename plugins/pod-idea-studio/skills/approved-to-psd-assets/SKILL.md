@@ -88,3 +88,16 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
    python "<plugin>/skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py" `
      --spec "03_psd_assets/psd_spec.json"
    ```
+6. **[`scripts/run_and_verify_psd.py`](./scripts/run_and_verify_psd.py)** — Gom trọn vòng chạy `.jsx` qua Photoshop COM ngầm + hậu kiểm `.psd` & PNG nền trong suốt trong 1 lệnh CLI (chuẩn hoá CRLF, ghi cờ `._silent_run.tmp`, đọc `build_psd.log`, kiểm size/DPI/cây layer/live text/`alpha == 0`, tuỳ chọn gọi luôn `--validate-agent`):
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/run_and_verify_psd.py" `
+     --jsx "03_psd_assets/build_psd.jsx" --expect-size 4500x5400 --expect-dpi 300 `
+     --transparent-png "03_psd_assets/previews/preview_04_transparent_export.png" --validate-agent
+   ```
+7. **[`scripts/inspect_vendor_template.py`](./scripts/inspect_vendor_template.py)** — Đọc **chỉ đọc** file template xưởng `.tif`/`.tiff` (bóc cả `Tag 37724` little-endian `MIB8`/`ryaL` lẫn big-endian `8BIM`/`Layr`) hoặc `.psd` → xuất JSON tọa độ die-cut / safe-zone / divider / mặt trước–sau, tách `guides_overlay.png` trong suốt và tuỳ chọn sinh nền preview chất liệu (`black`, `silver`, `gold`, `rose_gold`, `white`, `kraft`):
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/inspect_vendor_template.py" `
+     --input "template_xuong.tif" --json-out "03_psd_assets/template_info.json" `
+     --guides-out "03_psd_assets/assets/guides_overlay.png" `
+     --preview-materials black,silver,gold --preview-dir "03_psd_assets/assets"
+   ```

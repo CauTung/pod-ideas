@@ -23,15 +23,18 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
 - Không cần chuẩn bị trước để bắt đầu (**Zero-setup**: thư mục trống vẫn chạy ngay).
 - Khi có mẫu thắng hoặc ảnh ưng ý, bỏ thêm vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, hoặc `monogram-alphabet\` kèm cập nhật mục `Winning Insights & Anti-Patterns` trong `style-dna.md` để Agent tự học gu và tránh lặp lại lỗi ở các đơn sau.
 
-## 3. Bộ 7 Script Python tái sử dụng đi kèm
+## 3. Bộ 10 Script Python tái sử dụng đi kèm
 
-1. `skills/approved-to-psd-assets/scripts/remove_white_bg.py` — Tách nền trắng Asset Mode thành PNG RGBA sạch viền cho DTG.
-2. `skills/approved-to-psd-assets/scripts/remove_black_bg.py` — Tách nền đen `#000000` (ánh sáng/glow/cánh/khói) thành PNG RGBA sạch cho DTG.
-3. `skills/approved-to-psd-assets/scripts/generate_monogram_az.py` — Tạo bộ chữ cái Monogram A–Z RGBA + topper + contact sheet.
-4. `skills/approved-to-psd-assets/scripts/generate_psd_builder.py` — Sinh `psd_spec.json` + `build_psd.jsx` (ES3) + `run_build_psd.bat` tự động dựng `1.psd..9.psd` chuẩn `photoshop-agent`.
-5. `skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py` — Kiểm tra chéo `--spec` hoặc `--psd-dir` trực tiếp qua engine `CompatibilityTriageEngine` của repo đồng cấp `../photoshop-agent`.
-6. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
-7. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
+1. `skills/seller-idea-remix/scripts/prepare_concepts_4x5.py` — Chuyển ảnh `3:4` `.jpg` sang `4:5` `.png` bằng `reflect` padding không sọc viền + ghép bảng so sánh có nhãn tiêu đề cho Seller duyệt.
+2. `skills/approved-to-psd-assets/scripts/remove_white_bg.py` — Tách nền trắng Asset Mode thành PNG RGBA sạch viền cho DTG.
+3. `skills/approved-to-psd-assets/scripts/remove_black_bg.py` — Tách nền đen `#000000` (ánh sáng/glow/cánh/khói) thành PNG RGBA sạch cho DTG.
+4. `skills/approved-to-psd-assets/scripts/generate_monogram_az.py` — Tạo bộ chữ cái Monogram A–Z RGBA + topper + contact sheet.
+5. `skills/approved-to-psd-assets/scripts/generate_psd_builder.py` — Sinh `psd_spec.json` + `build_psd.jsx` (ES3, hỗ trợ `._silent_run.tmp`) + `run_build_psd.bat` tự động dựng `1.psd..9.psd` chuẩn `photoshop-agent`.
+6. `skills/approved-to-psd-assets/scripts/run_and_verify_psd.py` — Chạy `.jsx` ngầm qua Photoshop COM + kiểm chứng tự động `build_psd.log`, cây layer `.psd` (size/DPI/live text/clipping/visibility) và độ trong suốt PNG (`alpha == 0`).
+7. `skills/approved-to-psd-assets/scripts/inspect_vendor_template.py` — Đọc **chỉ đọc** template xưởng `.tif`/`.tiff` (`Tag 37724`) hoặc `.psd` → JSON tọa độ die-cut/safe-zone/divider, tách `guides_overlay.png` trong suốt và sinh nền preview chất liệu.
+8. `skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py` — Kiểm tra chéo `--spec` hoặc `--psd-dir` trực tiếp qua engine `CompatibilityTriageEngine` của repo đồng cấp `../photoshop-agent`.
+9. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
+10. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
 
 ## 4. Cài & đồng bộ nhanh khi đổi máy
 

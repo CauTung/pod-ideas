@@ -790,9 +790,20 @@ JSX_TEMPLATE = r"""//@target photoshop
     function main() {
         var scriptFile = new File($.fileName);
         var scriptFolder = scriptFile.parent;
+
+        // Optional silent-run flag written by run_and_verify_psd.py
+        var silentFile = new File(scriptFolder.fsName + "/._silent_run.tmp");
+        var isSilent = false;
+        if (silentFile.exists) {
+            isSilent = true;
+            try { silentFile.remove(); } catch (eSilent) {}
+        }
+
         var specFile = new File(scriptFolder.fsName + "/psd_spec.json");
         if (!specFile.exists) {
-            alert("Khong tim thay psd_spec.json canh build_psd.jsx!");
+            if (!isSilent) {
+                alert("Khong tim thay psd_spec.json canh build_psd.jsx!");
+            }
             return;
         }
 
@@ -840,15 +851,19 @@ JSX_TEMPLATE = r"""//@target photoshop
             }
 
             writeUtf8File(new File(outFolder.fsName + "/build_psd.log"), logLines.join("\r\n"));
-            alert(
-                "Hoan tat dung " + spec.variants.length + " file PSD!\n" +
-                "Thu muc luu: " + outFolder.fsName + "\n" +
-                "Chi tiet: build_psd.log"
-            );
+            if (!isSilent) {
+                alert(
+                    "Hoan tat dung " + spec.variants.length + " file PSD!\n" +
+                    "Thu muc luu: " + outFolder.fsName + "\n" +
+                    "Chi tiet: build_psd.log"
+                );
+            }
         } catch (err) {
             logLines.push("ERROR: " + err.message + " (line " + (err.line || "?") + ")");
             writeUtf8File(new File(outFolder.fsName + "/build_psd.log"), logLines.join("\r\n"));
-            alert("Loi khi dung PSD:\n" + err.message);
+            if (!isSilent) {
+                alert("Loi khi dung PSD:\n" + err.message);
+            }
         } finally {
             app.displayDialogs = prevDialogs;
             app.preferences.rulerUnits = prevRuler;
