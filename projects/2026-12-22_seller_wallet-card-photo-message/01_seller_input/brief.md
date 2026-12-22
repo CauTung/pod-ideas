@@ -98,3 +98,72 @@ Tất cả 4 file đều trình bày ở khung **4:5 studio product sheet** (th�
 | `Enter Giver's Name(s)` | Text | Có | 1–6 tên, dùng chung cho cả Mặt trước & Mặt sau |
 | `Select Back Message` | Dropdown | Không (mặc định theo Title) | 11 mẫu có sẵn hoặc `Write My Own` |
 | `Custom Back Message` | Text | Không | Khuyến nghị giới hạn **tối đa 220 ký tự** |
+
+---
+
+## 6. Vòng 2 — Creative Director Vintage & Heirloom Remix (`pod-idea-studio` v1.7.1 · `Visual-First Gate`)
+
+> **Trạng thái cổng duyệt (`Visual-First Gate`):** **TẠM DỪNG toàn bộ GĐ 2 (`.py` / `.jsx` / `.psd`)** cho tới khi Seller chốt 1 mẫu visual trong 4 concept mới bên dưới. Không chỉnh sửa các file trong `03_psd_assets/` và `04_psd_output/`.
+
+### 6.1 Post-mortem bộ Vintage V1–V3 cũ (`SELLER_VINTAGE_3_OPTIONS.png`, commit `9d8427b`)
+Bộ 3 khung cũ được sinh sớm bằng Python Pillow + hình học cơ bản (`No Code-Faked Art`) trước khi chốt visual, nên trượt nhiều cầu chì của `Visual Reject Checklist` v1.7.1 và `Saturation Cap`:
+- **Fuse #1 (Giả style bằng viền):** V1 dán 4 góc hoa văn Victorian quanh khung chữ nhật cũ; V3 dán viền tem răng cưa cơ học quanh ô vuông ảnh cũ.
+- **Fuse #2 (Mùi template rẻ tiền):** V1 và V3 mang cảm giác thiệp cưới / bằng khen in laser đại trà; V2 là khung filmstrip thẳng đều quen tay (nhiều shop POD khác cũng dùng → khóa originality `<= 6/10`).
+- **Fuse #3 (Nhốt hộp vô hồn):** Ảnh gia đình bị nhốt cứng trong ô chữ nhật phẳng, thiếu liên kết hữu cơ với vật liệu kim loại thật.
+- **Fuse #7 (Lệch tâm trạng / tệp khách — `Mood Drift`):** Hoa văn Victorian sến không hợp tâm lý kỷ vật mang ví nam tính hằng ngày của Bố; V2 cũng tự thêm chữ phụ (`MEMORY 400`, `35MM FILM`, `▲ 01A`) không nằm trong brief gốc.
+
+### 6.2 Insight / Tension & Thang cảm xúc Tier 3
+- **Insight (1 câu):** *"Người tặng (vợ/con) muốn tặng Bố một kỷ vật kim loại mang ảnh gia đình trong ví suốt nhiều năm mà Bố thật sự tự hào khi rút ra, nhưng thị trường thẻ ví lại bị bão hoà bởi khung hộp trắng đơn điệu hoặc hoa văn thiệp cưới/bằng khen rẻ tiền, bởi vì thứ khiến đàn ông trân trọng một món đồ EDC nằm ở chất liệu thật, dấu ấn vật lý tiết chế và sự ấm áp kín đáo chứ không phải viền trang trí sến."*
+- **Cảm xúc mục tiêu (Tier 3):** *Tự hào trầm lắng & ấm áp bền bỉ kiểu vật gia truyền mang bên người.*
+
+### 6.3 Taste Spec (6 trường số đo tương quan — không dùng tọa độ pixel cứng)
+```text
+Feels:     Kim loại phay mịn mờ (anodized aluminum / brushed stainless / antique brass) kết hợp nét khắc laser lún lì, tương phản cao và ấm áp đời thực.
+Palette:   3 bảng bề mặt kim loại đạt chuẩn WCAG (mực chính >= 11.39:1, chữ phụ >= 6.47:1, nhấn >= 7.18:1 — chi tiết HEX ở mục 6.4).
+Rules:     1. Thẻ ngang bo góc ≈ 1.6:1 (3.35×2.1 in), đặt thẳng góc trên nền studio mờ (đá/vải lanh/gỗ óc chó), ánh sáng tản đều.
+           2. Typography phân cấp rõ: tiêu đề display đậm in hoa tracking thoáng ("DAD" ≈ 2×–3× chiều cao chữ phụ), lời nhắn mặt sau italic serif dễ đọc 3 dòng, tên ký gọn.
+           3. Chủ thể gia đình chiếm ≈ 45%–58% trọng tâm mặt trước; phần còn lại là kim loại thô thoáng mắt (negative space).
+           4. Chất liệu quyết định cấu trúc (tan vignette, rãnh đục lỗ cuống vé, vòm đồng hồ, ảnh instant nghiêng chồng lớp) — không đóng khung dán góc.
+           5. Hạt phay kim loại chạy ngang mịn và cạnh vát satin nhẹ; không phủ filter mờ hay bóng nhựa 3D.
+Swaps:     Các font mở gần nhất khi dựng PSD: Bebas Neue / Oswald / Condensed Grotesque (display), Lora / Merriweather / Georgia Italic (dedication serif).
+Signature: Vật liệu kim loại phay thật tự chia bố cục để mặt con nổi rõ ở 200px mà không cần hoa văn rườm rà.
+Avoid:     4 góc Victorian filigree, cuộn phim đục lỗ thẳng, viền tem răng cưa cơ học, chữ rác ngoài brief (ISO/35MM/ngày giả/logo), gradient vàng 3D bóng loáng.
+```
+
+### 6.4 Kết quả quay mật mã `pod_style_roulette.py` v1.7.1 & Kiểm toán WCAG
+| Surface | Ground | Ink (Tương phản) | Muted (Tương phản) | Accent (Tương phản) | Aux | Entropy Key (24 ký tự đầu) |
+|---|---|---|---|---|---|---|
+| `black-metal` (V2-01, heirloom) | `#161719` | `#ECE8DF` (`14.67:1`) | `#A6A39B` (`7.12:1`) | `#D9B66C` (`9.27:1`) | `#B8C4D4` | `Y2SsrhNwxHeN2IyY4saPJlZ9` |
+| `silver-metal` (V2-02, vintage) | `#E3E6EA` | `#14171C` (`14.35:1`) | `#4A505C` (`6.47:1`) | `#19355E` (`9.80:1`) | `#7A2B1F` | `AeCDq0Em8iV8O5vLrINqT1MX` |
+| `gold-metal` (V2-03, vintage) | `#E2C98E` | `#19130B` (`11.39:1`) | `#453723` (`7.12:1`) | `#6E1818` (`7.18:1`) | `#18362B` | `G9mR1TaOMSJUwPVdim1uOnym` |
+| `black-metal` (V2-04, obsidian) | `#121316` | `#F1F0EC` (`16.29:1`) | `#A2A6AF` (`7.62:1`) | `#E09A6C` (`7.97:1`) | `#8FB8C9` | `bIiRGuUv4S5wKPO9Rug0CpE4` / `t9xp22ZKy5GFW5bffMQiqXSj` |
+
+*(Toàn bộ 4 bảng màu vượt chuẩn `ink >= 7.0:1`, `muted/accent >= 4.5:1`.)*
+
+### 6.5 Pool 9 hướng thô, `Remove the Obvious` & `Kill Your Darlings`
+- **#1–#3 — `Remove the Obvious` (`Conventional Warmup` — đã loại):**
+  1. Khung 4 góc hoa văn Victorian dán quanh hình chữ nhật cũ *(trùng V1 cũ — `Saturation Cap <= 6/10`)*.
+  2. Cuộn phim 35mm đục lỗ thẳng + số frame *(trùng V2 cũ — cliché AI)*.
+  3. Viền tem thư răng cưa cơ học bao quanh ảnh vuông *(trùng V3 cũ — mùi thiệp/tem đại trà)*.
+- **#4–#7 — 4 Finalist được chọn (khác nhau hoàn toàn về cấu trúc & giả thuyết bán hàng):**
+  4. *SIT Subtraction* — Zero-border vignette tan thẳng vào nhôm đen phay → **Concept V2-01**.
+  5. *Bisociation + Asymmetry* — Cuống vé 2 vùng 68/32 có rãnh đục lỗ dọc trên thép bạc phay → **Concept V2-02**.
+  6. *Artifact Collision* — Nắp trong đồng hồ bỏ túi bằng đồng thau cổ với cửa sổ vòm lệch tâm → **Concept V2-03**.
+  7. *Artifact Collision + Mechanic Hook* — Mặt lưng máy ảnh rangefinder đen mờ ghim 4 ảnh instant nghiêng chồng lớp → **Concept V2-04**.
+- **#8–#9 — Đã loại ở vòng lọc (`Kill Your Darlings`):**
+  8. *Riveted Brass Workshop Nameplate* (tán đinh góc kiểu bảng xưởng cơ khí): nặng nề/thô ráp hơn so với quà ảnh gia đình ấm áp và bóp nhỏ vùng mặt trẻ em.
+  9. *Diagonal Focal Ribbon / Horizon Rule* (`Kill Your Darlings`): đường cắt chéo tạo năng lượng hiện đại nhưng rủi ro cao cắt ngang mặt khách hàng khi khách tự tải ảnh tỷ lệ ngẫu nhiên trên Amazon Custom.
+
+### 6.6 Ma trận 4 Concept v2 (`02_concepts/`) & `Style DNA` 4 dòng
+- **Bảng tổng hợp 2×2 gửi Seller duyệt:** [`vintage_v2_4_options.png`](../02_concepts/vintage_v2_4_options.png)
+
+| Concept | File PNG (`4:5`) | Vai trò & Móc thị giác 2 giây | `Style DNA` 4 dòng (tóm tắt) | Kết quả tự soi 7 cầu chì + Chính tả |
+|---|---|---|---|---|
+| **V2-01** | [`concept_v2_01_vignette_heirloom.png`](../02_concepts/concept_v2_01_vignette_heirloom.png) | **`[Polish Winner]`** — 1 ảnh tan thẳng vào thớ nhôm đen phay (không hộp, không dải trắng) | **Core:** Vật hộ mệnh bỏ túi nhôm phay khắc laser. **Material:** Anodized brushed-black aluminum `#161719`, khắc trắng ngà `#ECE8DF`, nhấn vàng đồng satin `#D9B66C`. **Structure:** Vignette tan viền hữu cơ ≈58% trên-phải, chữ neo dưới-trái. **Color:** `#161719 / #ECE8DF / #A6A39B / #D9B66C`. | **ĐẠT 7/7 (lượt 1)** — Không viền/filigree giả; grain nhôm chân thực; 100% chính tả mặt trước–sau (`DAD`, `Love, Emma · Noah · Lily`, trọn quote 3 dòng + `— ♡ —` + `Emma · Noah · Lily`). |
+| **V2-02** | [`concept_v2_02_silver_ticket_stub.png`](../02_concepts/concept_v2_02_silver_ticket_stub.png) | **`[Structural Break — Safe Remix >= 40%]`** — 2 ảnh kiểu cuống vé thép bạc phay 68/32 | **Core:** Thẻ lưu niệm kiểu cuống vé du lịch / lót đĩa jazz 1950–60. **Material:** Brushed silver stainless `#E3E6EA`, mực khắc than chì `#14171C` & navy `#19355E`. **Structure:** 68/32 ngăn bằng rãnh đục lỗ dọc navy khớp cả mặt trước–sau. **Color:** `#E3E6EA / #14171C / #4A505C / #19355E`. | **ĐẠT 7/7 (lượt 1)** — 2 ảnh mẫu rõ nét, không số vé/mã vạch bịa đặt; 100% chính tả mặt trước–sau. *Ghi chú GĐ 2:* nếu phôi Printway chỉ cắt bo góc trơn, chuyển 2 khuyết nửa vòng thành dấu khắc laser phẳng và ngắt dòng gọn hơn (`Emma ·` / `Noah · Lily` hoặc 1 dòng). |
+| **V2-03** | [`concept_v2_03_brass_arch_keepsake.png`](../02_concepts/concept_v2_03_brass_arch_keepsake.png) | **`[Artifact Collision / Emotional Shift]`** — 1 ảnh vòm đồng thau nắp đồng hồ bỏ túi | **Core:** Kỷ vật lấy cảm hứng nắp khắc trong đồng hồ bỏ túi / mề đay. **Material:** Brushed antique brass `#E2C98E`, khắc espresso `#19130B` & đỏ rượu `#6E1818`. **Structure:** Cửa sổ vòm mảnh lệch trái ≈52% cân với khoảng trống phải ≈48% + sao la bàn 4 cánh. **Color:** `#E2C98E / #19130B / #453723 / #6E1818`. | **ĐẠT 7/7 (lượt 1)** — Không ám vàng sepia lên da trẻ, không hoa văn Victorian, mặt sau chỉ kẻ hairline mảnh ngắt sao la bàn ở đỉnh/đáy; 100% chính tả mặt trước–sau. |
+| **V2-04** | [`concept_v2_04_instant_collage_4photo.png`](../02_concepts/concept_v2_04_instant_collage_4photo.png) | **`[Mechanic / Option Hook]`** — 4 ảnh instant nghiêng chồng lớp ghim tai đồng hổ phách | **Core:** Tấm ghi chú mặt lưng máy ảnh rangefinder gắn 4 ảnh chụp liền. **Material:** Matte obsidian steel `#121316`, viền giấy kem `#EFEAE0`, tai kẹp góc đồng hổ phách `#E09A6C`, chữ trắng phấn `#F1F0EC`. **Structure:** 4 ảnh nghiêng nhẹ chồng lớp vùng trên ≈68% thay lưới 2×2 cứng; mặt sau chỉ 4 dấu ngắm chữ L. **Color:** `#121316 / #F1F0EC / #A2A6AF / #E09A6C`. | **ĐẠT 7/7 (2-pass reference)** — Pass 1 nạp `sample_photo_1..3.png`, Pass 2 ghép thêm `sample_photo_4.png` (do giới hạn 3 ảnh tham chiếu/lượt). Cả 4 khuôn mặt rõ và không bị che; không rác `KODAK`/`35MM`/`01A`; 100% chính tả mặt trước–sau. |
+
+### 6.7 Bước tiếp theo (GĐ 2 sau khi Seller chốt)
+1. Seller chọn **1 Concept thắng** (ví dụ V2-01, V2-02, V2-03 hoặc V2-04) — hoặc yêu cầu phối lại màu kim loại (Đen / Bạc / Vàng đồng).
+2. Khi được duyệt mắt, chạy `approved-to-psd-assets` để tách nguyên liệu Asset Mode sạch (không vẽ giả hoa văn bằng Python), giữ đúng canvas Printway `1022 × 1288 px @ 300 DPI` không nền và hỗ trợ biến thể layout `1 / 2 / 4 / 6` ảnh.
