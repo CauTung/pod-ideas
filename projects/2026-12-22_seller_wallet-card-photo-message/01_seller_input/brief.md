@@ -167,3 +167,20 @@ Avoid:     4 góc Victorian filigree, cuộn phim đục lỗ thẳng, viền te
 ### 6.7 Bước tiếp theo (GĐ 2 sau khi Seller chốt)
 1. Seller chọn **1 Concept thắng** (ví dụ V2-01, V2-02, V2-03 hoặc V2-04) — hoặc yêu cầu phối lại màu kim loại (Đen / Bạc / Vàng đồng).
 2. Khi được duyệt mắt, chạy `approved-to-psd-assets` để tách nguyên liệu Asset Mode sạch (không vẽ giả hoa văn bằng Python), giữ đúng canvas Printway `1022 × 1288 px @ 300 DPI` không nền và hỗ trợ biến thể layout `1 / 2 / 4 / 6` ảnh.
+
+---
+
+## 7. Bộ 4 Khung Viền Vintage Khắc Kim Loại Thủ Công Mới (`F01` → `F04`)
+
+Theo phản hồi trực tiếp của Seller/Designer bác bỏ bộ viền v1 cũ (`SELLER_VINTAGE_3_OPTIONS.png`) và yêu cầu **tạo khung viền vintage mới thật sự sắc sảo**, đã chạy lại `pod_style_roulette.py` + `image-generator` (tuần tự 1 ảnh/lượt sau nhịp 503 tạm thời) sinh 4 khung khắc liền mạch, tuyệt đối không vẽ bằng code Pillow:
+
+- **Bảng tổng hợp 2×2 (`F01` → `F04`):** [`vintage_frames_new_4_options.png`](../02_concepts/vintage_frames_new_4_options.png) (`1992×2670`)
+
+| Mã | File PNG (`4:5`) | Phong cách khung viền & Chất liệu | `Style DNA` 4 dòng (tóm tắt) | Tự soi 7 cầu chì + Chính tả |
+|---|---|---|---|---|
+| **F01** | [`vintage_frame_01_art_deco_stepped.png`](../02_concepts/vintage_frame_01_art_deco_stepped.png) | **1920s French Art Deco Stepped** · Nhôm đen phay + khắc vàng satin (1 ảnh) | **Core:** Thẻ nhôm Art Deco thập niên 1920 kiểu áp phích Cassandre. **Material:** Brushed-black aluminum `#161719`, khắc vàng satin `#D9B66C`, chữ trắng ngà `#ECE8DF`. **Structure:** Viền 3 đường bậc thang ziggurat + tia quạt mặt trời ăn liền vào ô ảnh và dải tên đáy. **Color:** `#161719 / #ECE8DF / #D9B66C`. | **ĐẠT 7/7** — Chạy đơn sau nhịp 503. Viền liền mạch kiến trúc, 3 bé sắc nét, chính tả trước–sau chuẩn 100%. |
+| **F02** | [`vintage_frame_02_heirloom_scroll.png`](../02_concepts/vintage_frame_02_heirloom_scroll.png) | **Master-Engraver Continuous Scrollwork** · Thép bạc phay + khắc acid đen (1 ảnh) | **Core:** Khắc tay cuộn lá acanthus kiểu đồng hồ bỏ túi / bật lửa bạc cổ. **Material:** Brushed silver stainless `#E3E6EA`, khắc than chì `#14171C` đổ gạch chéo intaglio. **Structure:** Hoa văn cuộn chạy liền cả 4 cạnh, ôm góc lõm cửa sổ ảnh và chuyển mượt xuống dải tên. **Color:** `#E3E6EA / #14171C`. | **ĐẠT 7/7** — Khác hẳn hoa văn dán rời 4 góc v1 cũ; da trẻ ấm tự nhiên; chính tả trước–sau chuẩn 100%. |
+| **F03** | [`vintage_frame_03_banknote_guilloche.png`](../02_concepts/vintage_frame_03_banknote_guilloche.png) | **19th-Century Banknote Guilloché** · Đồng thau cổ + espresso & đỏ rượu (2 ảnh) | **Core:** Khung tiền giấy / trái phiếu thế kỷ 19 khắc chìm tinh xảo. **Material:** Brushed antique brass `#E2C98E`, khắc espresso `#19130B` nhấn đỏ rượu `#6E1818`. **Structure:** Dải ren guilloché + hoa hồng góc nối liền quanh 2 cửa sổ ảnh vát và dải tên đáy. **Color:** `#E2C98E / #19130B / #6E1818`. | **ĐẠT 7/7** — Không số tiền/ngày giả, không ám vàng sepia lên da; cả 2 ảnh mẫu rõ nét; chính tả trước–sau chuẩn 100%. |
+| **F04** | [`vintage_frame_04_heritage_badge_4photo.png`](../02_concepts/vintage_frame_04_heritage_badge_4photo.png) | **1940s Heritage Field-Badge** · Thép obsidian + đồng hổ phách (4 ảnh) | **Core:** Thẻ phù hiệu dã ngoại / lưu trữ thập niên 1940. **Material:** Matte obsidian steel `#121316`, khắc đồng hổ phách `#E09A6C`, chữ trắng phấn `#F1F0EC`. **Structure:** Viền đôi vát góc cài cành thông khắc gỗ + sao la bàn nối góc quanh 4 ô ảnh 2×2. **Color:** `#121316 / #F1F0EC / #E09A6C`. | **ĐẠT 7/7** (2-pass reference, retry Pass 2 sau nhịp 503) — Đủ cả 4 ảnh mẫu sắc nét, không rác filmstrip/số phiếu, chính tả trước–sau chuẩn 100%. |
+
+*(Ghi chú: Vẫn giữ nguyên **`Visual-First Gate`** — chưa chỉnh sửa file `.py`/`.jsx`/`.psd` ở `03_psd_assets/` và `04_psd_output/` cho tới khi bạn chốt 1 mẫu.)*
