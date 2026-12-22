@@ -2,12 +2,14 @@
 
 Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên Amazon theo 2 giai đoạn (cùng nhánh tắt **Direct Productize**), nối thẳng vào `photoshop-agent` để đơn về HapiTrack chạy tự động đạt **🟢 XANH**.
 
-## 1. Luồng làm việc (v1.4.0)
+## 1. Luồng làm việc (v1.7.0)
 
-1. **GĐ 1 — Phân tích Idea thương mại & duyệt Seller (`seller-idea-remix`)**
-   - Phân tích **Winning DNA**, soi lỗi **thumbnail 200px** (tỷ lệ chủ thể 35%–55%, độ nét chữ), chuẩn hoá **Copy tiếng Anh bản xứ Mỹ** và kiểm toán **Độ ma sát Custom** theo [idea-analysis-framework.md](./skills/seller-idea-remix/references/idea-analysis-framework.md).
-   - Quét rủi ro bản quyền (Trademark / Copyright), cảnh báo đỏ và phân kỳ **3–5 bản Concept tỷ lệ 4:5** theo ma trận thương mại (`Polish Winner`, `Visual Metaphor Shift`, `Emotional/Copy Hook Shift`, `Mechanic/Option Hook`) lưu vào `02_concepts\`.
-   - **Chế độ Phản biện Linh hoạt:** Brief rõ thì chạy 1 lượt ra ảnh; brief mơ hồ hoặc nhiều lỗi nặng thì phản biện chốt hướng + Copy Mỹ trên chat trước khi đốt lượt vẽ.
+1. **GĐ 1 — Creative Director Ideation, `De-Slop` & Duyệt Visual (`seller-idea-remix`)**
+   - Đào **Insight / Tension** (thang cảm xúc **Tier 2–3**), chạy **8–10 hướng thô** bằng **SIT / TRIZ / Bisociation / Inversion**, áp dụng **`Remove the Obvious`** (vứt 3 ý đầu cliché AI) + **`Kill Your Darlings`** + **`Simplicity as Violence`** theo [idea-analysis-framework.md](./skills/seller-idea-remix/references/idea-analysis-framework.md).
+   - Trích gu bằng số đo (`Vision & Taste Decomposer`), khóa **4 dòng `Style DNA`** (chất liệu quyết định bố cục, **cấm dùng code Python/JSX vẽ giả artwork/khung nghệ thuật**), viết prompt Nano Banana **De-Slop** và tự mở ảnh soi bằng **7 cầu chì `Visual Reject Checklist`** theo [visual-taste-and-deslop.md](./skills/seller-idea-remix/references/visual-taste-and-deslop.md) (quota pacing 1–2 ảnh/đợt).
+   - Soi lỗi **thumbnail 200px** (tỷ lệ chủ thể 35%–55%, độ nét chữ), chuẩn hoá **Copy tiếng Anh bản xứ Mỹ**, kiểm toán **Độ ma sát Custom**, quét rủi ro bản quyền (Trademark / Copyright), và phân kỳ **3–5 bản Concept** (hỗ trợ cả áo thun `4:5` lẫn quà phi áo như thẻ ví `3.35×2.1 in`, plaque, ornament) lưu vào `02_concepts\`.
+   - **Visual-First Gate:** Kể cả khi dự án đã có PSD ở GĐ 2, nếu Seller chê xấu / yêu cầu sáng tạo khung khác → quay lại GĐ 1 làm bản mẫu visual duyệt mắt trước khi đụng vào code dựng PSD.
+   - **Chế độ Phản biện Linh hoạt:** Brief rõ thì chạy theo lô nhỏ ra ảnh đã tự soi; brief mơ hồ / vừa bị chê xấu thì phản biện chốt Insight + 4 hướng 1 câu trên chat trước khi đốt lượt vẽ.
    - **Nhánh tắt Direct Productize:** Nếu Seller gửi sẵn bộ ảnh Ideal + Note mapping chữ placeholder, lập bảng mapping 3 chiều rồi đi thẳng sang GĐ 2 & GĐ 2+.
    - **Cổng chốt Seller:** Chỉ qua GĐ 2 sau khi Seller xác nhận chọn 1 mẫu (hoặc đã có Ideal chốt sẵn).
 2. **GĐ 2 — Tách nguyên liệu dựng PSD (`approved-to-psd-assets`)**

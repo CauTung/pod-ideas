@@ -1,73 +1,115 @@
-# Khung Phân Tích Idea POD Thương Mại (GĐ 1 — Tư Duy Chiến Lược Bán Hàng)
+# Khung Phân Tích & Đẻ Idea POD Thương Mại (GĐ 1 — Creative Director Engine)
 
-Dùng tài liệu này trong `seller-idea-remix` để phân tích **vì sao một mẫu áo bán được tiền**, tìm ra lỗi thị giác/ngôn ngữ khiến khách lướt qua hoặc bỏ giỏ hàng, và tách 4 hướng Concept có mục đích test thị trường rõ ràng — **không dừng ở việc đổi hoa lá hay tách phôi cơ học**.
+Dùng tài liệu này trong `seller-idea-remix` để: (1) mổ xẻ **vì sao một mẫu bán được tiền**, (2) ép bộ não AI **thoát khỏi 3 ý đầu sáo rỗng** bằng các công cụ sáng tạo cấu trúc, (3) tự chém ý yếu bằng tiêu chuẩn **Creative Director**, và (4) xuất **4 hướng Concept có giả thuyết test thị trường rõ rệt** — trước khi đụng vào `image-generator` hay PSD.
+
+> Xem thêm [visual-taste-and-deslop.md](./visual-taste-and-deslop.md) cho khóa `Style DNA`, trích gu `Vision & Taste Decomposer`, luật cấm code vẽ mỹ thuật, và `Visual Reject Checklist`.
 
 ---
 
-## 1. Mổ xẻ "Winning DNA" & Kiểm toán Thumbnail 200px (`Why It Sells & Flaw Audit`)
+## 1. Mổ xẻ `Winning DNA`, `Insight / Tension` & Thumbnail 200px
 
-### 1.1 Động cơ rút ví & Tông cảm xúc cốt lõi
-Trước khi đề xuất biến thể, trả lời ngắn gọn 3 ý:
-- **Ai mua tặng ai & dịp gì?** (VD: Con gái mua mặc tưởng nhớ mẹ; Cặp đôi kỷ niệm năm cưới; Fan nhạc/đội nhóm tặng bạn thân; Gia đình mặc dịp Giáng Sinh).
-- **Trục cảm xúc cốt lõi:** *Trang trọng tưởng nhớ (Solemn Memorial)*, *Ấm áp tự hào (Warm-Proud Keepsake)*, *Hài hước/Lầy lội (Playful Bootleg)*, *Lễ hội sum vầy (Festive Family)*, hay *Lãng mạn (Romantic)*.
-- **Nguyên tắc giữ hồn:** Không bao giờ remix làm lệch tông cảm xúc gốc sang hướng sến/rẻ tiền hơn (trừ khi cố ý mở phân nhánh ở **Concept 03**).
+### 1.1 Đào Insight & Căng thẳng (`Insight & Tension Mining`)
+Không dừng ở câu mô tả phẳng ("bố thích mang ảnh con"). Bắt buộc viết **1 câu Insight đúng cấu trúc**:
+> **`[Người mua / Người dùng]` muốn `[X]`, nhưng `[Y cản trở / sáo mòn của ngành hàng]`, bởi vì `[Z — sự thật ngầm hiểu]`.**
 
-### 1.2 Bài test Thumbnail 3 giây trên điện thoại Amazon (~200px)
-Khách hàng Amazon lướt tìm kiếm bằng ảnh vuông/dọc rất nhỏ trên điện thoại:
-1. **Thứ tự hút mắt `1 → 2 → 3`:** Khách có nhìn ra ngay *Chủ thể chính → Dòng Hook lớn → Chi tiết phụ* trong 3 giây đầu không?
+Kiểm tra nhanh 3 loại Tension để móc đúng cảm xúc rút ví:
+- **Human Tension:** điều người ta muốn giữ nhưng ngại nói ra / ngại sến (VD: đàn ông thích giữ ảnh con trong ví nhưng ngại mang món đồ hoa lá sến súa).
+- **Category Tension:** thứ cả thị trường POD đang hứa vs thực tế rẻ tiền (VD: thẻ quà kim loại quảng cáo "kỷ vật vĩnh cửu" nhưng nhìn như bằng khen in laser rẻ tiền).
+- **Cultural Tension:** thứ xã hội thích vs cách họ sống thật (VD: ai cũng lưu 10.000 ảnh trên điện thoại nhưng vẫn rung động trước 1 tấm ảnh vật lý cũ để trong ví).
+
+### 1.2 Thang cảm xúc 3 tầng (`3-Tier Emotion Hierarchy`)
+Không chấp nhận cảm xúc chung chung kiểu AI:
+- **Tier 1 (Chung chung — khóa trần điểm sáng tạo `<= 6/10`):** *"vui, buồn, ấm áp, yêu thương, ý nghĩa"*.
+- **Tier 2 (Cụ thể — 6–8/10):** *hoài niệm, tự hào, trêu chọc thân mật, yên tâm, kiên cường*.
+- **Tier 3 (Phức hợp có sức nặng — 8–10/10):** *tự hào trầm lắng của người bố*, *ấm áp pha chút xót xa kiểu kỷ vật gia truyền*, *ngầu lầy kín đáo kiểu joke nội bộ*.
+
+**Luật giữ hồn:** Mọi Concept phải bám đúng tầng cảm xúc mục tiêu (chỉ cố ý dịch trục cảm xúc khi test nhánh **Concept 03**).
+
+### 1.3 Bài test Thumbnail 3 giây trên điện thoại Amazon (~200px)
+1. **Thứ tự hút mắt `1 → 2 → 3`:** Khách lướt mobile có đọc ra ngay *Chủ thể chính → Dòng Hook lớn → Chi tiết phụ* trong 3 giây đầu không?
 2. **Tỷ lệ Chủ thể khách / Họa tiết trang trí (`Subject-to-Decor Ratio`):**
-   - Vùng ảnh/tên cá nhân hoá của khách bắt buộc chiếm **35%–55% trọng tâm thị giác giữa áo**.
-   - **Cảnh báo ngay** nếu ảnh mẫu gốc bị hoa lá, cánh, tia sét hoặc khung viền quá to nuốt chửng khuôn mặt khách.
-3. **Độ tương phản & Đa dụng màu áo:** Chữ nhỏ (như `Sunrise / Sunset`, `Since 2020`, `Custom Quote`) có đủ độ dày nét và shadow để đọc rõ trên áo **Đen, Navy, Dark Heather** hoặc **Áo sáng màu** không?
+   - Với phôi có ảnh/chân dung/tên khách, vùng cá nhân hóa phải giữ **35%–55%** trọng tâm thị giác.
+   - **Cảnh báo ngay** nếu hoa lá, cánh, khung viền hoặc tia sét nuốt chửng mặt khách.
+3. **Độ tương phản & Đa dụng bề mặt:** Chữ phụ (`Sunrise / Sunset`, `Since 2020`, `Custom Quote`, `Love, ...`) phải đủ độ dày nét và tương phản trên đúng bề mặt in (áo Đen/Navy/Dark Heather, áo sáng, hay phôi kim loại Đen/Bạc/Vàng đồng).
 
 ---
 
-## 2. Chuẩn hoá Copy tiếng Anh bản xứ Mỹ & Kiểm toán Độ ma sát Custom (`US Copy & Friction Audit`)
+## 2. Chuẩn hoá Copy tiếng Anh bản xứ Mỹ & Kiểm toán Độ ma sát Custom
 
-### 2.1 Rà soát Copy tiếng Anh thị trường Mỹ (US Market Copy Check)
-- Soi kỹ câu chữ trong ảnh mẫu và Note Seller: phát hiện lỗi chính tả/ngữ pháp, văn phong dịch word-by-word kiểu non-native, hoặc câu chữ quá nặng nề/đóng khung 1 dịp mặc duy nhất (VD: mặc 1 lần đám tang rồi cất tủ).
-- Đề xuất **2–3 phương án câu Hook/Quote tự nhiên như người Mỹ viết** giúp áo mặc được quanh năm (tăng tỷ lệ chuyển đổi và mua lặp lại).
-  - *Ví dụ Memorial:* Thay vì chỉ dùng *"In Loving Memory"*, gợi ý thêm hướng *"I Have An Angel Watching Over Me — I Call Her Mom"* hoặc *"Forever In My Heart, Always On My Mind"*.
-  - *Ví dụ Couple/Family:* Thay vì câu dài dòng chung chung, ưu tiên cụm ngắn đắt giá dễ đọc ở 200px (*"Together Since 2018"*, *"Blessed Mom Est. 2021"*).
+### 2.1 Rà soát Copy tiếng Anh thị trường Mỹ (`US Copy Check`)
+- Bắt lỗi chính tả, ngữ pháp, văn phong dịch word-by-word kiểu non-native, hoặc câu quá nặng nề bó hẹp 1 dịp mặc duy nhất.
+- Đề xuất **2–3 câu Hook/Quote tự nhiên như người Mỹ viết** (ngắn gọn, dễ đọc ở 200px, dùng bền quanh năm):
+  - *Memorial:* Thay vì chỉ `"In Loving Memory"`, gợi ý thêm `"I Have An Angel Watching Over Me — I Call Her Mom"` hoặc `"Always In My Heart, Forever By My Side"`.
+  - *Dad / Wallet / Keepsake:* Tránh kiểu thiệp sến quá dài; ưu tiên giọng trầm ấm thật sự (`"Wherever life takes you, take us with you."` / `"You're our favorite place to be."`).
+  - *Couple / Family:* Ưu tiên neo thời gian/tên gọn đắt giá (`"Together Since 2018"`, `"Blessed Mom Est. 2021"`).
 
 ### 2.2 Kiểm toán Độ ma sát nhập Custom (`Buyer Friction Audit`)
-Mỗi ô bắt khách gõ hoặc upload thêm trên Amazon là một điểm có thể khiến khách bỏ giỏ hàng:
-- **Tách rạch ròi 2 nhóm input:**
-  - **Bắt buộc tối thiểu (Core Required):** Chỉ giữ đúng 1–2 yếu tố tạo giá trị cá nhân hoá (VD: `Upload Photo 1` + `Enter Name`).
-  - **Tùy chọn có sẵn mặc định đẹp (Defaultable Optional):** Tiêu đề trên (`In Loving Memory`), quote đáy (`Forever In Our Hearts`), năm (`2026`) luôn có sẵn text mặc định hoàn chỉnh — khách lười gõ vẫn đặt mua được ngay.
-- **Bắt lỗi ma sát cao:** Nếu ảnh gốc bắt khách phải upload 5–6 ảnh tách nền rời hoặc nhập 6–7 dòng chữ dài, phải cảnh báo rõ nguy cơ rớt conversion và gợi ý thêm phương án **1–2 ảnh** nhẹ ma sát hơn.
+- **Bắt buộc tối thiểu (`Core Required`):** Chỉ giữ 1–2 ô tạo giá trị cốt lõi (VD: `Upload Photo 1` + `Enter Name`).
+- **Tùy chọn có mặc định đẹp (`Defaultable Optional`):** Tiêu đề trên, quote đáy, năm luôn điền sẵn chữ mặc định đẹp — khách lười gõ vẫn mua ngay.
+- **Cảnh báo ma sát cao:** Bắt khách upload 5–6 ảnh tách nền rời hoặc gõ 6–7 dòng chữ dài → cảnh báo rớt conversion và luôn đề xuất thêm phương án **1–2 ảnh** nhẹ hơn.
 
 ---
 
-## 3. Ma trận phân kỳ 4 Concept thương mại (`Commercial Divergence Matrix`)
+## 3. Lõi Đẻ Idea Đa Phương Pháp (`Systematic Ideation & Anti-Cliché Engine`)
 
-Không sinh 4 Concept na ná nhau chỉ đổi màu nền hay đổi bông hoa. Mỗi Concept bắt buộc đại diện cho **1 giả thuyết bán hàng khác nhau**:
+**Cấm** nghĩ đại 4 concept ngay từ lượt đầu — não AI mặc định sẽ nhả ra **giá trị trung bình nhàm chán nhất** (ví dụ nghe *"vintage"* là auto nảy ra *4 góc hoa văn Victorian + cuộn phim filmstrip + tem răng cưa*). Bắt buộc chạy nội bộ 3 bước này trước khi chốt finalist:
+
+### Bước A — Sinh 8–10 hướng thô bằng 3 nhóm công cụ khác nhau
+Phải trộn ít nhất **1 công cụ từ mỗi nhóm**:
+1. **Cấu trúc (`Structural` — phá bố cục hộp cũ):**
+   - **SIT Subtraction / Task Unification:** Bỏ hẳn khung viền truyền thống, hoặc để *chính ảnh khách / chất liệu phôi* làm khung.
+   - **TRIZ Asymmetry / Extraction:** Phá đối xứng trên-dưới, rút 1 chi tiết đặc trưng phóng lớn làm tâm điểm.
+   - **SCAMPER (Adapt / Modify / Reverse):** Phóng to 1 chi tiết nhỏ, đảo vai chữ ↔ ảnh, mượn bố cục từ ngành khác.
+2. **Va chạm 2 thế giới (`Bisociation / Artifact Collision`):**
+   - Ghép sản phẩm POD với **1 vật thể thật có hồn** thuộc đúng tệp khách (ví dụ: *thẻ ví kim loại cho bố* × *vé tàu cổ điển thập niên 50 / thẻ xưởng cơ khí đồng thau / tấm ảnh Polaroid kẹp băng dính chéo / mề đay ảnh gia truyền / dấu hộ chiếu / bản vẽ blueprint*).
+3. **Đảo ngược (`Inversion`):**
+   - Liệt kê thứ **mọi shop POD đang làm giống nhau**, rồi cố tình làm ngược lại (ví dụ: cả thị trường đóng khung hộp chữ nhật thẳng → mình xé viền / tan vignette / nghiêng collage / chuyển hẳn sang đồ khắc tối giản kiểu EDC nam tính).
+
+### Bước B — Luật `Remove the Obvious` (Vứt 3 ý đầu tiên)
+- Đánh nhãn **3 ý đầu tiên (#1–#3)** là **`Conventional Warmup`** (vì theo hiệu ứng thứ tự nối tiếp, các ý đầu thường là cliché AI quen tay nhất).
+- **Ưu tiên nhặt finalist từ ý #4–#10**. Chỉ giữ lại hướng gần gốc nếu nó thực sự là *Polish Winner* (Concept 01) và vẫn vượt qua được `Visual Reject Checklist`.
+
+### Bước C — Bộ lọc tàn nhẫn (`Critic, Not Fan` + `Kill Your Darlings`)
+Chấm nội bộ từng ứng viên trước khi chọn 4 finalist:
+1. **`Saturation Cap` (Trần bão hòa):** Tự hỏi *"Đưa brief này cho 10 seller / 10 AI khác, có 9 bên ra đúng kiểu này không?"* Nếu **Có** (như 4 góc hoa văn, filmstrip đục lỗ thẳng, viền răng cưa cơ học) → **khóa originality `<= 6/10` và loại thẳng**.
+2. **`Simplicity as Violence`:** Không giải thích được concept trong **1 câu gọn** kèm **1 `Signature Moment`** (nhìn 2 giây là nhớ) → đó là bản nhồi nhét, không phải idea → cắt bớt hoặc loại.
+3. **`Kill Your Darlings`:** Với mỗi concept định chọn, viết sẵn **1 lý do sắc nhất để chê/giết nó**. Nếu lý do chê thắng thuyết phục hơn giá trị của concept → loại và lấy ứng viên kế tiếp trong pool #4–#10.
+
+---
+
+## 4. Ma trận phân kỳ 4 Concept thương mại (`Commercial Divergence Matrix`)
+
+4 finalist cuối cùng bắt buộc mang **4 giả thuyết bán hàng khác nhau** (không sinh 4 mẫu na ná chỉ đổi màu hay đổi hoa văn góc):
 
 | Concept | Nhãn vai trò | Giả thuyết test thị trường & Luật bắt buộc |
 |---|---|---|
-| **Concept 01** | **`[Polish Winner]`** | Giữ đúng Winning DNA và bố cục mẫu gốc Seller gửi, nhưng **sửa sạch mọi lỗi audit**: nâng tỷ lệ mặt/chủ thể lên 35%–55%, làm nét & đậm chữ phụ đọc rõ ở 200px, chuẩn hoá tiếng Anh tự nhiên, dọn mép DTG sạch sẽ. |
-| **Concept 02** | **`[Visual Metaphor Shift — Safe Remix >= 40%]`** | **Giữ nguyên số ô Custom & cách vận hành** của mẫu gốc, nhưng thay đổi hoàn toàn ẩn dụ thị giác / bố cục khung / phong cách mỹ thuật (khác >= 40% để né DMCA & thoát bão hoà trang 1 Amazon). |
-| **Concept 03** | **`[Emotional / Copy Hook Shift]`** | Thay đổi góc chạm cảm xúc & thông điệp tiếng Anh bản xứ để mở rộng tệp người mua sang nhóm khách rộng hơn hoặc dễ mặc hàng ngày hơn (VD: từ *tang lễ trang nghiêm* → *tự hào ấm áp*; từ *đùa cợt* → *kỷ niệm gia đình*). |
-| **Concept 04** | **`[Mechanic / Option Hook]`** | Nâng cấp cơ chế cá nhân hoá hoặc cấu trúc bán để tăng giá trị đơn / tăng tỷ lệ chốt: thêm tuỳ chọn nhiều ảnh (*Life Story* 2–3 ảnh), thêm biến thể màu da/biểu tượng chọn nhanh, thêm hook năm (`Est. Year`), hoặc thiết kế sẵn theo cấu trúc nhân bản bảng `COLOR DESIGN OPTION`. |
+| **Concept 01** | **`[Polish Winner]`** | Giữ đúng Winning DNA của mẫu gốc Seller, nhưng **sửa sạch lỗi audit** (tỷ lệ chủ thể 35%–55%, chữ nét ở 200px, Copy Mỹ tự nhiên, sạch mép in) và **bắt buộc qua `Visual Reject Checklist`**. |
+| **Concept 02** | **`[Structural Break — Safe Remix >= 40%]`** | Dùng **SIT / TRIZ / Inversion** phá hẳn cấu trúc bố cục/khung của mẫu gốc (khác `>= 40%` để né DMCA & thoát bão hoà trang 1) — **KHÔNG** chỉ thay họa tiết viền quanh khung cũ. |
+| **Concept 03** | **`[Artifact Collision / Emotional Shift]`** | **Bisociation** với 1 vật thể thật có hồn + nâng cảm xúc lên **Tier 2–3** + đổi Copy Hook bản xứ để mở rộng tệp khách hoặc tăng khả năng dùng quanh năm. |
+| **Concept 04** | **`[Mechanic / Option Hook]`** | Nâng cấp cơ chế cá nhân hoá / cấu trúc listing để tăng tỷ lệ chốt hoặc giá trị đơn (VD: biến thể `1 / 2 / 4 / 6` ảnh, mặt trước/sau liên kết câu chuyện, đổi màu da/icon, hoặc bảng `COLOR DESIGN OPTION`). |
 
 ---
 
-## 4. Chế độ Phản biện Linh hoạt (`Adaptive Critique Mode`)
+## 5. Chế độ Phản biện Linh hoạt & Cổng Duyệt Mẫu Visual Trước (`Visual-First Gate`)
 
-Tùy độ rõ ràng và chất lượng đầu vào của Seller, Agent chọn 1 trong 2 nhịp xử lý:
-
-1. **Chế độ Nhanh 1 Lượt (Brief rõ ràng):**
-   - *Khi nào dùng:* Seller gửi ảnh tham khảo rõ bố cục, note đủ ý (hoặc đi theo nhánh *Direct Productize* đã chốt Ideal + Note).
-   - *Cách chạy:* Ghi gọn báo cáo phân tích 4 lớp vào `01_seller_input\brief.md` rồi **gọi `image-generator` sinh luôn 4 Concept** (hoặc chuyển thẳng GĐ 2 nếu là *Direct Productize*) để ra sản phẩm nhanh nhất.
-2. **Chế độ Phản biện Trước Khi Vẽ (Brief mơ hồ hoặc lỗi nặng):**
-   - *Khi nào dùng:* Seller chỉ gửi 1 câu mô tả mơ hồ, ảnh gốc bị AI vẽ lỗi giải phẫu/sai chính tả nặng, dính IP rủi ro cao (logo/người nổi tiếng), hoặc copy tiếng Anh sai ngữ pháp/sến làm giảm giá trị áo.
-   - *Cách chạy:* **Chưa đốt lượt gọi `image-generator` ngay.** Xuất ngắn gọn trên chat: (a) Phân tích Winning DNA + lỗi bắt được ở 200px & ma sát Custom, (b) 2–3 phương án Copy tiếng Anh chuẩn Mỹ đề xuất, (c) Đề cương 4 Concept theo Ma trận phân kỳ — hỏi Designer chốt hướng/câu chữ 1 nhịp rồi mới sinh ảnh.
+1. **Cổng `Visual-First Gate` (luật bất di bất dịch):**
+   - Bất kể dự án đang ở giai đoạn nào (kể cả **đã dựng xong PSD ở GĐ 2**), hễ Seller hoặc người dùng nói *"xấu quá"*, *"đổi phong cách"*, *"sáng tạo khung khác"*, *"cho xem thêm design"* → **dừng ngay mọi việc sửa code Python / JSX / PSD**, quay lại GĐ 1 làm **chỉ bản mẫu Concept visual** để chốt mắt trước.
+2. **Chế độ Nhanh 1 Lượt (Brief rõ ràng):**
+   - *Khi nào dùng:* Ảnh tham khảo rõ + note đủ ý (hoặc nhánh *Direct Productize* đã chốt Ideal + Note).
+   - *Cách chạy:* Ghi tóm tắt Insight, ý đã loại (cliché), `Style DNA` 4 dòng vào `brief.md` → chạy `image-generator` theo **lô nhỏ 1–2 ảnh/đợt** → tự soi `Visual Reject Checklist` bằng `read_file` trước khi giao.
+3. **Chế độ Phản biện Trước Khi Vẽ (Brief mơ hồ / ảnh lỗi nặng / vừa bị chê xấu):**
+   - *Khi nào dùng:* Seller gửi mô tả mơ hồ (*"làm vintage hơn"*), ảnh gốc lỗi nặng/IP cao, hoặc **vừa bác bỏ lượt thiết kế trước**.
+   - *Cách chạy:* Trình bày ngắn gọn trên chat trước khi đốt quota vẽ: (a) Insight + lý do mẫu cũ bị xấu, (b) 2–3 gợi ý Copy Mỹ (nếu cần), (c) **4 hướng Concept 1 câu + 1 `Signature Moment` + danh sách cliché đã loại** → hỏi chốt hướng nhanh 1 nhịp rồi mới gọi `image-generator` (tránh đốt 429/503 vào hướng sai).
 
 ---
 
-## 5. Vòng lặp Đúc kết Trí nhớ Mẫu Thắng (`Winning DNA Feedback Loop`)
+## 6. Vòng lặp Đúc kết Trí nhớ Mẫu Thắng (`Winning DNA Feedback Loop`)
 
-Mỗi khi hoàn tất 1 đơn lớn hoặc Seller báo 1 mẫu đã chốt/ra đơn tốt, cập nhật **3–5 gạch đầu dòng cô đọng** vào mục `## Winning Insights & Anti-Patterns` trong `reference-packs/<style>/style-dna.md` tương ứng:
-- **Công thức ăn tiền:** Tỷ lệ bố cục, bảng màu, hoặc cơ chế biến thể nào giúp chốt nhanh / chạy nhiều đơn.
-- **Lỗi cần tránh (Anti-pattern):** Lỗi chữ nhỏ ở 200px, sót placeholder, chênh pixel giữa biến thể, hoặc điểm ma sát khách hay hỏi lại.
-- **Copy / Hook bản xứ hiệu quả:** Những cụm từ tiếng Anh hoặc cặp Custom Field đã chứng minh dễ hiểu với khách Amazon Mỹ.
+Mỗi khi chốt 1 đơn lớn hoặc Seller báo mẫu thắng/bị chê, cập nhật **3–5 gạch đầu dòng cô đọng** vào mục `## Winning Insights & Anti-Patterns` trong `reference-packs/<style>/style-dna.md` tương ứng:
+- **Công thức ăn tiền:** Cấu trúc bố cục, ẩn dụ vật thể, bảng màu hoặc cơ chế biến thể nào giúp chốt nhanh / ra nhiều đơn.
+- **Lỗi cần tránh (`Anti-pattern`):** Những cliché bị Seller chê, lỗi chữ nhỏ 200px, viền giả, lệch tâm trạng tệp khách, hoặc điểm ma sát khách hay hỏi lại.
+- **Copy / Hook bản xứ hiệu quả:** Những câu tiếng Anh hoặc cặp Custom Field đã chứng minh dễ hiểu với khách Amazon Mỹ.
+
+---
+
+*Chắt lọc và chuyển thể cho quy trình POD từ [`smixs/creative-director-skill`](https://github.com/smixs/creative-director-skill) — Tác giả: Serge Shima · License: CC-BY-4.0 (ghi công theo giấy phép gốc).*
