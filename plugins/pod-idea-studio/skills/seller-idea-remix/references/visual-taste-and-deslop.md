@@ -35,6 +35,8 @@ Avoid:     <3–5 bẫy mặc định AI rất dễ mắc làm hỏng gu này>
 
 ## 3. Khóa `Style DNA` 4 dòng (bắt buộc trước khi gọi `image-generator`)
 
+> **Mẹo chống bí ý & trùng lặp (`Anti-Mode-Collapse`):** Trước khi khóa `Style DNA`, hãy chạy [`scripts/pod_style_roulette.py`](../scripts/pod_style_roulette.py) (`--carrier <...> --mode <...> --count 4 --json`) để rút ngẫu nhiên mật mã không trùng lặp các trục *chất liệu thật × bố cục phá hộp × vật thể Bisociation* kèm bảng màu đã vượt **cổng toán học WCAG** (`ink >= 7.0:1`, `muted/accent >= 4.5:1`).
+
 Trước khi sinh mỗi Concept, bắt buộc viết xong **4 dòng Style DNA** cho Concept đó:
 
 1. **`Core look` (Định danh vật thể thật):** Sản phẩm cầm trên tay phải giống **vật thể vật lý gì** (ví dụ: *"tấm kỷ vật nhôm phay khắc laser dùng 20 năm trong ví da"*, *"ảnh Polaroid kẹp băng dính chéo trên thẻ kim loại xước"*, *"áo bootleg tour nhạc 90s in lụa nứt mực"* — **không** viết *"thẻ vintage đẹp"* hay *"áo retro ngầu"*).

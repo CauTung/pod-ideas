@@ -2,7 +2,7 @@
 
 Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên Amazon theo 2 giai đoạn (cùng nhánh tắt **Direct Productize**), nối thẳng vào `photoshop-agent` để đơn về HapiTrack chạy tự động đạt **🟢 XANH**.
 
-## 1. Luồng làm việc (v1.7.0)
+## 1. Luồng làm việc (v1.7.1)
 
 1. **GĐ 1 — Creative Director Ideation, `De-Slop` & Duyệt Visual (`seller-idea-remix`)**
    - Đào **Insight / Tension** (thang cảm xúc **Tier 2–3**), chạy **8–10 hướng thô** bằng **SIT / TRIZ / Bisociation / Inversion**, áp dụng **`Remove the Obvious`** (vứt 3 ý đầu cliché AI) + **`Kill Your Darlings`** + **`Simplicity as Violence`** theo [idea-analysis-framework.md](./skills/seller-idea-remix/references/idea-analysis-framework.md).
@@ -25,18 +25,19 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
 - Không cần chuẩn bị trước để bắt đầu (**Zero-setup**: thư mục trống vẫn chạy ngay).
 - Khi có mẫu thắng hoặc ảnh ưng ý, bỏ thêm vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, hoặc `monogram-alphabet\` kèm cập nhật mục `Winning Insights & Anti-Patterns` trong `style-dna.md` để Agent tự học gu và tránh lặp lại lỗi ở các đơn sau.
 
-## 3. Bộ 10 Script Python tái sử dụng đi kèm
+## 3. Bộ 11 Script Python tái sử dụng đi kèm
 
 1. `skills/seller-idea-remix/scripts/prepare_concepts_4x5.py` — Chuyển ảnh `3:4` `.jpg` sang `4:5` `.png` bằng `reflect` padding không sọc viền + ghép bảng so sánh có nhãn tiêu đề cho Seller duyệt.
-2. `skills/approved-to-psd-assets/scripts/remove_white_bg.py` — Tách nền trắng Asset Mode thành PNG RGBA sạch viền cho DTG.
-3. `skills/approved-to-psd-assets/scripts/remove_black_bg.py` — Tách nền đen `#000000` (ánh sáng/glow/cánh/khói) thành PNG RGBA sạch cho DTG.
-4. `skills/approved-to-psd-assets/scripts/generate_monogram_az.py` — Tạo bộ chữ cái Monogram A–Z RGBA + topper + contact sheet.
-5. `skills/approved-to-psd-assets/scripts/generate_psd_builder.py` — Sinh `psd_spec.json` + `build_psd.jsx` (ES3, hỗ trợ `._silent_run.tmp`) + `run_build_psd.bat` tự động dựng `1.psd..9.psd` chuẩn `photoshop-agent`.
-6. `skills/approved-to-psd-assets/scripts/run_and_verify_psd.py` — Chạy `.jsx` ngầm qua Photoshop COM + kiểm chứng tự động `build_psd.log`, cây layer `.psd` (size/DPI/live text/clipping/visibility) và độ trong suốt PNG (`alpha == 0`).
-7. `skills/approved-to-psd-assets/scripts/inspect_vendor_template.py` — Đọc **chỉ đọc** template xưởng `.tif`/`.tiff` (`Tag 37724`) hoặc `.psd` → JSON tọa độ die-cut/safe-zone/divider, tách `guides_overlay.png` trong suốt và sinh nền preview chất liệu.
-8. `skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py` — Kiểm tra chéo `--spec` hoặc `--psd-dir` trực tiếp qua engine `CompatibilityTriageEngine` của repo đồng cấp `../photoshop-agent`.
-9. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
-10. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
+2. `skills/seller-idea-remix/scripts/pod_style_roulette.py` — Quay seed ngẫu nhiên mật mã chống mode collapse cho POD (`shirt`, `wallet-card`, `plaque`, `ornament`, `mug`) + kiểm toán tương phản WCAG (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất sẵn `style_dna_seed` 4 dòng và danh sách `anti_cliche_bans`.
+3. `skills/approved-to-psd-assets/scripts/remove_white_bg.py` — Tách nền trắng Asset Mode thành PNG RGBA sạch viền cho DTG.
+4. `skills/approved-to-psd-assets/scripts/remove_black_bg.py` — Tách nền đen `#000000` (ánh sáng/glow/cánh/khói) thành PNG RGBA sạch cho DTG.
+5. `skills/approved-to-psd-assets/scripts/generate_monogram_az.py` — Tạo bộ chữ cái Monogram A–Z RGBA + topper + contact sheet.
+6. `skills/approved-to-psd-assets/scripts/generate_psd_builder.py` — Sinh `psd_spec.json` + `build_psd.jsx` (ES3, hỗ trợ `._silent_run.tmp`) + `run_build_psd.bat` tự động dựng `1.psd..9.psd` chuẩn `photoshop-agent`.
+7. `skills/approved-to-psd-assets/scripts/run_and_verify_psd.py` — Chạy `.jsx` ngầm qua Photoshop COM + kiểm chứng tự động `build_psd.log`, cây layer `.psd` (size/DPI/live text/clipping/visibility) và độ trong suốt PNG (`alpha == 0`).
+8. `skills/approved-to-psd-assets/scripts/inspect_vendor_template.py` — Đọc **chỉ đọc** template xưởng `.tif`/`.tiff` (`Tag 37724`) hoặc `.psd` → JSON tọa độ die-cut/safe-zone/divider, tách `guides_overlay.png` trong suốt và sinh nền preview chất liệu.
+9. `skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py` — Kiểm tra chéo `--spec` hoặc `--psd-dir` trực tiếp qua engine `CompatibilityTriageEngine` của repo đồng cấp `../photoshop-agent`.
+10. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
+11. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
 
 ## 4. Cài & đồng bộ nhanh khi đổi máy
 

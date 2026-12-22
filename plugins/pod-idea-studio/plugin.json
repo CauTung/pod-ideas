@@ -2,7 +2,7 @@
   "name": "pod-idea-studio",
   "displayName": "POD Idea Studio",
   "description": "Amazon POD Creative Director ideation (Insight/Tension, Remove the Obvious, SIT/Bisociation/Inversion, Kill Your Darlings), Taste Spec & 4-line Style DNA, De-Slop Nano Banana concept generation with mandatory Visual Reject Checklist self-audit, IP-safe remixing, direct-productize workflows, modular PSD assets, pixel-locked multi-colorway scaling, option sheets, 1-click Auto-PSD ExtendScript (.jsx) builder, and live cross-repo validation against sibling photoshop-agent.",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "suggestedPrompts": [
     "Remix ảnh idea áo POD từ Seller này thành 3-5 concept an toàn bản quyền bằng Nano Banana",
     "Seller đã chốt concept / gửi sẵn Ideal + Note mapping — tách Master Asset, đẻ 9 màu, xuất COLOR DESIGN OPTION & dựng sẵn Auto-PSD .jsx",

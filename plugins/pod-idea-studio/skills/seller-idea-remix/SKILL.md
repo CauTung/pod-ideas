@@ -50,21 +50,25 @@ Thực hiện 4 đầu mục gọn, đi thẳng vào điểm ra tiền:
    - Có ảnh mẫu → chọn 1–2 ảnh hợp gu nhất nạp kèm ảnh Seller cho `image-generator`.
    - Thư mục trống (Zero-setup) → chạy thẳng dựa trên `style-dna.md`, Taste Spec và [prompt-patterns.md](./references/prompt-patterns.md).
 
-### Bước 4 — Đẻ Idea Đa Phương Pháp, Lọc Cliché & Khóa `Style DNA`
+### Bước 4 — Đẻ Idea Đa Phương Pháp, Quay Seed Chống Trùng Lặp & Khóa `Style DNA`
 Chạy **bắt buộc trước khi gọi `image-generator`**:
-1. **Sinh 8–10 hướng thô (trong nháp)** bằng cách trộn 3 nhóm công cụ trong [idea-analysis-framework.md](./references/idea-analysis-framework.md):
+1. **Phá mode collapse bằng script mật mã [`scripts/pod_style_roulette.py`](./scripts/pod_style_roulette.py):** Khi brainstorm các concept phân kỳ hoặc khi Seller nói *"đổi phong cách / sáng tạo khung khác / bí ý"*, **bắt buộc chạy script trước** để rút ngẫu nhiên không trùng lặp các trục *chất liệu thật × bố cục phá hộp × vật thể Bisociation × bảng màu đã kiểm toán tương phản WCAG*:
+   ```powershell
+   python "<plugin>/skills/seller-idea-remix/scripts/pod_style_roulette.py" --carrier <shirt|wallet-card|plaque|ornament|mug> --mode <mixed|vintage|heirloom|bootleg|memorial|contemporary> --count 4 --json
+   ```
+2. **Sinh 8–10 hướng thô (trong nháp)** kết hợp kết quả roulette với 3 nhóm công cụ trong [idea-analysis-framework.md](./references/idea-analysis-framework.md):
    - *Cấu trúc (`SIT / TRIZ / SCAMPER`)* — phá khung hộp chữ nhật cũ.
    - *Va chạm (`Bisociation / Artifact Collision`)* — ghép sản phẩm với vật thể thật có hồn.
    - *Đảo ngược (`Inversion`)* — làm ngược lối mòn thị trường.
-2. **Chạy `Remove the Obvious`:** Đánh nhãn 3 hướng đầu (#1–#3) là *Conventional Warmup* (cliché AI quen tay như *4 góc hoa văn Victorian, cuộn phim thẳng, tem răng cưa cơ học*) và ưu tiên nhặt finalist từ #4–#10.
-3. **Chạy `Kill Your Darlings` + `Saturation Cap` + `Simplicity as Violence`:** Loại bất kỳ hướng nào mà 9/10 seller/AI khác cũng nghĩ ra, hoặc không gói gọn được trong **1 câu + 1 `Signature Moment`**. Ghi lại 2–3 hướng đã loại & lý do vào `brief.md`.
-4. **Chốt 4 finalist theo Ma trận phân kỳ:**
+3. **Chạy `Remove the Obvious`:** Đánh nhãn 3 hướng đầu (#1–#3) là *Conventional Warmup* (cliché AI quen tay như *4 góc hoa văn Victorian, cuộn phim thẳng, tem răng cưa cơ học*) và ưu tiên nhặt finalist từ #4–#10.
+4. **Chạy `Kill Your Darlings` + `Saturation Cap` + `Simplicity as Violence`:** Loại bất kỳ hướng nào mà 9/10 seller/AI khác cũng nghĩ ra, hoặc không gói gọn được trong **1 câu + 1 `Signature Moment`**. Ghi lại 2–3 hướng đã loại & lý do vào `brief.md`.
+5. **Chốt 4 finalist theo Ma trận phân kỳ:**
    - **Concept 01 — `[Polish Winner]`:** Giữ DNA thắng, sửa sạch lỗi audit & vẫn phải qua `Visual Reject Checklist`.
    - **Concept 02 — `[Structural Break — Safe Remix >= 40%]`:** Phá cấu trúc bố cục/khung bằng SIT/TRIZ (không chỉ thay viền).
    - **Concept 03 — `[Artifact Collision / Emotional Shift]`:** Va chạm vật thể thật có hồn + cảm xúc Tier 2–3 + Copy Mỹ.
    - **Concept 04 — `[Mechanic / Option Hook]`:** Nâng cấp cơ chế cá nhân hoá / cấu trúc listing (bắt buộc minh hoạ đủ mọi layout nếu Note Seller liệt kê rời rạc như `1 - 2 - 4 - 6 ảnh`, kèm bảng so sánh `layout_options_*.png`).
-5. **Khóa 4 dòng `Style DNA` cho từng finalist** (`Core look`, `Material language`, `Structural rule`, `Color direction`) theo [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md).
-6. **Nhịp Phản biện Linh hoạt:**
+6. **Khóa 4 dòng `Style DNA` cho từng finalist** (`Core look`, `Material language`, `Structural rule`, `Color direction`) theo [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md) (có thể lấy thẳng `style_dna_seed` + `palette_tokens` đã qua cổng WCAG từ script rồi tinh chỉnh sát brief Seller).
+7. **Nhịp Phản biện Linh hoạt:**
    - *Brief rõ ràng:* Ghi nhanh vào `brief.md` rồi chạy thẳng Bước 5.
    - *Brief mơ hồ / ảnh lỗi nặng / IP cao / vừa bị Seller chê xấu ở lượt trước:* Xuất Insight + 4 hướng 1 câu (`Signature Moment` + cliché đã loại) lên chat để Designer chốt 1 nhịp **trước khi đốt quota `image-generator`**.
 
@@ -90,4 +94,11 @@ Chạy **bắt buộc trước khi gọi `image-generator`**:
      --inputs "raw_01.jpg" "raw_02.jpg" "raw_03.jpg" "raw_04.jpg" `
      --output-dir "02_concepts" --labels "1 Photo" "2 Photos" "4 Photos" "6 Photos" `
      --sheet-out "02_concepts/layout_options_1_2_4_6.png" --sheet-title "Layout Options (1 / 2 / 4 / 6 Photos)"
+   ```
+2. **[`scripts/pod_style_roulette.py`](./scripts/pod_style_roulette.py)** — Quay seed ngẫu nhiên mật mã (`secrets.SystemRandom`, không thư viện ngoài) chống mode collapse giữa các concept + **kiểm toán tương phản WCAG bằng toán** (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất thẳng `style_dna_seed` 4 dòng và danh sách `anti_cliche_bans` theo carrier & mode:
+   ```powershell
+   # Ví dụ thẻ ví kim loại phong cách vintage (tự xoay phôi Đen/Bạc/Vàng đồng)
+   python "<plugin>/skills/seller-idea-remix/scripts/pod_style_roulette.py" --carrier wallet-card --mode vintage --count 4
+   # Ví dụ áo thun POD pha nhiều hướng sáng tạo (xuất JSON)
+   python "<plugin>/skills/seller-idea-remix/scripts/pod_style_roulette.py" --carrier shirt --mode mixed --count 4 --json
    ```
