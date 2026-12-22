@@ -1,0 +1,188 @@
+{
+  "canvas": [
+    1022,
+    1288
+  ],
+  "dpi": 300,
+  "layouts": {
+    "1_Photo": {
+      "paper_file": "paper_1_Photo.png",
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_1_Photo_1.png",
+          "bbox": [
+            120,
+            69,
+            901,
+            472
+          ],
+          "angle": 0.0
+        }
+      ]
+    },
+    "2_Photos": {
+      "paper_file": "paper_2_Photos.png",
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_2_Photos_1.png",
+          "bbox": [
+            97,
+            72,
+            469,
+            392
+          ],
+          "angle": -1.5
+        },
+        {
+          "n": 2,
+          "mask_file": "mask_2_Photos_2.png",
+          "bbox": [
+            552,
+            72,
+            925,
+            392
+          ],
+          "angle": 1.5
+        }
+      ]
+    },
+    "4_Photos": {
+      "paper_file": "paper_4_Photos.png",
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_4_Photos_1.png",
+          "bbox": [
+            55,
+            107,
+            264,
+            368
+          ],
+          "angle": -1.8
+        },
+        {
+          "n": 2,
+          "mask_file": "mask_4_Photos_2.png",
+          "bbox": [
+            291,
+            102,
+            498,
+            361
+          ],
+          "angle": 1.2
+        },
+        {
+          "n": 3,
+          "mask_file": "mask_4_Photos_3.png",
+          "bbox": [
+            524,
+            108,
+            731,
+            367
+          ],
+          "angle": -1.2
+        },
+        {
+          "n": 4,
+          "mask_file": "mask_4_Photos_4.png",
+          "bbox": [
+            758,
+            101,
+            967,
+            362
+          ],
+          "angle": 1.8
+        }
+      ]
+    },
+    "6_Photos": {
+      "paper_file": "paper_6_Photos.png",
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_6_Photos_1.png",
+          "bbox": [
+            72,
+            56,
+            337,
+            211
+          ],
+          "angle": 0.0
+        },
+        {
+          "n": 2,
+          "mask_file": "mask_6_Photos_2.png",
+          "bbox": [
+            378,
+            56,
+            643,
+            211
+          ],
+          "angle": 0.0
+        },
+        {
+          "n": 3,
+          "mask_file": "mask_6_Photos_3.png",
+          "bbox": [
+            684,
+            56,
+            949,
+            211
+          ],
+          "angle": 0.0
+        },
+        {
+          "n": 4,
+          "mask_file": "mask_6_Photos_4.png",
+          "bbox": [
+            72,
+            274,
+            337,
+            429
+          ],
+          "angle": 0.0
+        },
+        {
+          "n": 5,
+          "mask_file": "mask_6_Photos_5.png",
+          "bbox": [
+            378,
+            274,
+            643,
+            429
+          ],
+          "angle": 0.0
+        },
+        {
+          "n": 6,
+          "mask_file": "mask_6_Photos_6.png",
+          "bbox": [
+            684,
+            274,
+            949,
+            429
+          ],
+          "angle": 0.0
+        }
+      ]
+    },
+    "SideSplit_1_Photo": {
+      "paper_file": "paper_SideSplit_1_Photo.png",
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_SideSplit_1_Photo_1.png",
+          "bbox": [
+            86,
+            80,
+            520,
+            483
+          ],
+          "angle": -2.0
+        }
+      ]
+    }
+  }
+}

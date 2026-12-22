@@ -130,3 +130,23 @@ Giữ nguyên file tối giản gốc `WalletCard_3.35x2.1in_2Sides_NoBG.psd`, b
 - [`SELLER_VINTAGE_3_OPTIONS.png`](./previews/vintage/SELLER_VINTAGE_3_OPTIONS.png) — So sánh 3 phong cách trên phôi Đen (Mực Trắng)
 - [`SELLER_VINTAGE_METALS_AND_SLOTS.png`](./previews/vintage/SELLER_VINTAGE_METALS_AND_SLOTS.png) — Biến thể phôi Vàng/Bạc (Mực Đen) · Sepia · B&W · 4/6 ảnh
 - Ảnh kiểm chứng xuất trong suốt: `v1_heirloom_transparent.png` (`70.1%`), `v2_filmstrip_transparent.png` (`69.9%`), `v3_postage_transparent.png` (`69.9%`).
+
+---
+
+## 6. Bộ 2 file PSD Polaroid Cổ Điển Tối Giản (chuẩn Printway, Không Nền)
+
+Dựng trực tiếp qua Adobe Photoshop COM (theo hướng tối giản được chọn & bài học gu riêng trong `reference-packs/wallet-card/style-dna.md` — không viền rối mắt, khoảng thở kim loại rộng):
+
+| File PSD (`04_psd_output\`) | Quy cách | Nội dung |
+|---|---|---|
+| `WalletCard_Polaroid_Minimal_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền (`64.17% alpha==0`)** | 4 layout Polaroid (`1_Photo` P01 chữ nằm trên cằm giấy kem, `2_Photos` P03 nghiêng ±1.5°, `4_Photos` 4 mini dọc hàng ngang, `6_Photos` lưới 2×3) + 12 lời nhắn + công tắc B&W + công tắc đổi mực Đen/Trắng |
+| `WalletCard_Polaroid_SideSplit_2Sides_NoBG.psd` | `1022 × 1288 px @ 300 DPI`, RGB 8-bit, **Không nền** | Bố cục P02 Editorial (Polaroid nghiêng `-2°` bên trái + chữ thoáng bên phải; mặt sau căn trái sạch hoàn toàn) |
+
+- **Script dựng lại 1-click:** [`prepare_polaroid_assets.py`](./prepare_polaroid_assets.py) → [`build_polaroid_wallet_psd.jsx`](./build_polaroid_wallet_psd.jsx) / [`run_build_polaroid_psd.bat`](./run_build_polaroid_psd.bat)
+- **Bảng so sánh preview render thật từ Photoshop (`previews/polaroid/`):**
+  - [`SELLER_POLAROID_3_METALS.png`](./previews/polaroid/SELLER_POLAROID_3_METALS.png) — `P01 Đen` · `P02 Bạc` · `P03 Vàng Champagne`
+  - [`SELLER_POLAROID_MULTI_SLOTS.png`](./previews/polaroid/SELLER_POLAROID_MULTI_SLOTS.png) — `4 Photos Đen` · `6 Photos Bạc B&W (MOM)` · `Default Export No-BG`
+- **Lưu ý làm đơn nhanh:**
+  1. Ở file `Minimal`, khi chọn **`1_Photo`**: bật `FRONT_TEXT_ON_PAPER (Cho 1_Photo)` và tắt `FRONT_TEXT_ON_METAL`. Khi chọn **`2_Photos` / `4_Photos` / `6_Photos`**: làm ngược lại (tắt `FRONT_TEXT_ON_PAPER`, bật `FRONT_TEXT_ON_METAL` + bật `BLACK_TEXT_FRONT` nếu phôi Bạc/Vàng).
+  2. Mặt sau: bật đúng 1 trong 12 mẫu trong `Messages (Chon 1 trong 12)` và bật `BLACK_TEXT_BACK` nếu phôi Bạc/Vàng.
+  3. **BẮT BUỘC TẮT** `PREVIEW_METAL_BG` và `TEMPLATE_GUIDES` trước khi xuất PNG-24 trong suốt gửi xưởng Printway.
