@@ -61,6 +61,7 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept áo
 - **Concept 02 — `[Visual Metaphor Shift — Safe Remix >= 40%]`:** Giữ nguyên số ô Custom và cách vận hành nhẹ của mẫu gốc, nhưng thay đổi rõ rệt ẩn dụ thị giác/bố cục/họa tiết (`>= 40%` khác biệt) để né DMCA và thoát bão hoà trang 1.
 - **Concept 03 — `[Emotional / Copy Hook Shift]`:** Đổi góc chạm cảm xúc & thông điệp tiếng Anh bản xứ để mở rộng tệp khách mua (VD: từ trang nghiêm mặc 1 dịp → ấm áp tự hào mặc quanh năm).
 - **Concept 04 — `[Mechanic / Option Hook]`:** Nâng cấp cơ chế cá nhân hoá hoặc cấu trúc listing để tăng tỷ lệ chốt/giá trị đơn (VD: thêm khung đa ảnh *Life Story*, `Est. Year`, biến thể màu da/icon chọn nhanh, hoặc bộ `COLOR DESIGN OPTION` nhiều màu).
+- **Luật đủ biến thể bố cục từ Note Seller:** Nếu Note Seller liệt kê nhiều trường hợp số ô ảnh/layout rời rạc (ví dụ: `1 - 2 - 4 - 6 ảnh`), ngoài các hướng phân kỳ style, bắt buộc minh hoạ trực quan **đủ mọi trường hợp đã nêu** (hoặc xuất kèm 1 bảng so sánh tổng hợp `layout_options_*.png` trong `02_concepts\`), tránh bỏ sót trường hợp khiến Seller khó duyệt.
 
 ### Bước 5 — Sinh 3–5 ảnh Concept bằng Nano Banana (`image-generator`)
 1. Tham khảo cấu trúc prompt theo phôi áo tại [prompt-patterns.md](./references/prompt-patterns.md).
@@ -68,6 +69,7 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept áo
    - Đính kèm đường dẫn ảnh tham khảo Seller (và 1–2 ảnh từ `reference-packs` nếu có) trong brief cho `image-generator`.
    - Ép **tỷ lệ 4:5**, thiết kế in áo DTG sắc nét trên nền tối hoặc sáng đồng nhất (hoặc trình bày trực diện khung áo 4:5 rõ toàn bộ artwork), chữ mẫu tiếng Anh đúng chính tả, có ảnh mẫu giả lập rõ nét để Seller dễ duyệt.
    - Lưu trực tiếp kết quả vào `02_concepts\concept_01.png` .. `concept_05.png`.
+   - **Chuyển từ `3:4` `.jpg` (artifact) sang `4:5` `.png` không vệt sọc:** Khi `image-generator` trả ảnh `3:4` ở thư mục artifact, copy/convert sang `4:5` `.png` bằng `np.pad(..., mode='reflect')` (giữ nguyên vân nền linen/slate/studio liền mạch); **cấm** dùng `np.repeat` lặp 1 cột biên.
    - Không chạy thêm vòng AI Vision tự chấm & vẽ lại để giữ tốc độ nhanh; Designer nhìn mắt chọn trực tiếp.
    - *(Ghi chú mở rộng)*: Nếu sau này người dùng cần render hàng loạt 10–20+ ảnh qua `GEMINI_API_KEY`, hướng dẫn có thể tích hợp thêm script Python batch riêng.
 

@@ -2,7 +2,7 @@
 
 ## 1. Tổng quan dự án
 
-- Đây là kho lưu trữ dữ liệu ý tưởng thiết kế áo POD (máy bàn ở `d:\pod-ideas\`, laptop ở `c:\Users\laptop\Documents\pod-ideas\`):
+- Đây là kho lưu trữ dữ liệu ý tưởng thiết kế áo POD (máy bàn ở `d:\Tài Liệu\pod-ideas\` / `d:\pod-ideas\`, laptop ở `c:\Users\laptop\Documents\pod-ideas\`):
   - `projects/`: Lưu theo từng đơn/mẫu (`YYYY-MM-DD_seller_<ten-mau>/` gồm `01_seller_input/`, `02_concepts/`, `03_psd_assets/`).
   - `reference-packs/`: Kho ảnh mẫu neo và `style-dna.md` theo từng dòng (`bootleg-90s/`, `memorial-frame/`, `character-skin/`).
   - `plugins/pod-idea-studio/`: Bản sao đồng bộ của plugin `pod-idea-studio` (cố tình đặt ở `plugins/` thay vì `.agents/plugins/` để không bị Antigravity nạp trùng với bản global).
@@ -24,6 +24,11 @@
 - **Quy ước đặt script:**
   - Script **tái sử dụng nhiều lần** (tạo bộ chữ A–Z, tách nền trắng/đen RGBA, recolor biến thể màu, ghép `COLOR DESIGN OPTION` sheet, xử lý ảnh hàng loạt...) → đặt trong `pod-idea-studio/skills/<ten-skill>/scripts/` (tự động đồng bộ trong `plugins\pod-idea-studio\`).
   - Script **đặc thù chạy 1 lần** cho riêng 1 đơn hàng → đặt thẳng trong `projects/<ten-du-an>/`.
+- **Chuẩn launcher `.bat` an toàn Unicode & ký tự đặc biệt trên Windows** (áp dụng cho `sync_plugin.bat`, `run_build_psd.bat` và mọi `.bat` mới):
+  - Mở đầu bằng `chcp 65001 >nul 2>&1` + `setlocal DisableDelayedExpansion` (tránh nuốt `!`).
+  - Gọi `pushd "%~dp0" >nul 2>&1` (hỗ trợ cả đường dẫn UNC) **trước** mọi lệnh `shift /1`.
+  - Truyền đường dẫn sang PowerShell qua biến môi trường (`$env:...`), không lồng dấu `"` bên trong `-Command "..."` và không dùng `findstr` trên đường dẫn Unicode.
+  - Ghi file tạm đường dẫn (như `._output_override.tmp`) bằng **UTF-8 không BOM**.
 
 ---
 

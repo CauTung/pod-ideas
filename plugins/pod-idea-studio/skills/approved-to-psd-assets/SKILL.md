@@ -42,7 +42,7 @@ Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + F
 3. Lưu kết quả vào `03_psd_assets\`.
 
 ### Bước 4 — Xuất `03_psd_assets\psd-handoff-checklist.md` & Bộ Auto-PSD `.jsx`
-Đọc [psd-layer-blueprints.md](./references/psd-layer-blueprints.md), rồi thực hiện 2 việc:
+Đọc [psd-layer-blueprints.md](./references/psd-layer-blueprints.md) (và [photoshop-jsx-pitfalls.md](./references/photoshop-jsx-pitfalls.md) khi viết/sửa `.jsx` hoặc chạy qua COM), rồi thực hiện 2 việc:
 1. Tạo `03_psd_assets\psd-handoff-checklist.md` theo đúng phôi áo của dự án, gồm đủ 3 phần:
    - **Cây Layer & Group PSD chuẩn `photoshop-agent`** (tên group ảnh khách, tên layer Text / Smart Object `.psb`, quy tắc tránh tên cấm như `-Photoroom` + ID hay `Vector Smart Object`).
    - **Checklist tự kiểm trước khi lưu lên Google Drive `G:`** (quy ước đặt tên `1.psd..9.psd`, kiểm `structural_sig`, tắt/ẩn layer `DEMO` / `MẪU PREVIEW`).

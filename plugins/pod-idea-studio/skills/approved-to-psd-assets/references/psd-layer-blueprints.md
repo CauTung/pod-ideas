@@ -157,3 +157,17 @@ Khi xuất `psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat` vào `03_psd_
 - **Canvas mặc định:** `4500 × 5400 px @ 300 DPI` (`RGB 8-bit`, `maximizeCompatibility = ALWAYS`), artwork `4:5` tự scale vừa khít (`4320 × 5400`) và khóa tọa độ `0.00 px` lệch giữa các file `1.psd..9.psd`.
 - **Group `Ảnh Khách`:** Chứa layer hướng dẫn căn tỷ lệ đặt tên `DEMO` (vùng 40%–50% trung tâm, opacity 25%) + tự gắn Layer Mask gradient mờ đáy trên Group `Ảnh Khách` với phôi `frame_memorial_cutout_sandwich`.
 - **Thư mục xuất:** Mặc định lưu vào `projects/<du-an>/04_psd_output/` (đã ignore khỏi Git trong `.gitignore`); hỗ trợ truyền đích tùy chọn qua `run_build_psd.bat "G:\SKU_NAME"`.
+
+---
+
+## 5. Phôi Sản Phẩm 2 Mặt / In Phôi Sẵn Không Nền (VD: Printway Metal Wallet Card)
+
+Dùng khi xưởng có sẵn nhiều phôi màu (`Black` / `Silver` / `Gold`) và yêu cầu **xuất file nền trong suốt (transparent)** kèm template `.tif` / `.psd` chuẩn kích thước.
+
+### Quy ước bắt buộc
+- **Đọc template xưởng ở chế độ chỉ đọc:** Lấy đúng kích thước canvas, DPI, viền cắt (`die-cut`) và vùng an toàn (`safe-zone`) trực tiếp từ file `.tif`/`.psd` xưởng (VD: `Tag 37724 ImageSourceData` trong TIFF Photoshop); tuyệt đối không ghi đè file template gốc.
+- **Nền trong suốt mặc định:** Không đổ nền màu phôi vào file xuất. Gom nền mô phỏng màu phôi (`Preview_Black/Silver/Gold`) và viền hướng dẫn vào 2 group `PREVIEW_METAL_BG (HIDE BEFORE EXPORT)` và `TEMPLATE_GUIDES (HIDE BEFORE EXPORT)` — **tắt mắt mặc định**.
+- **Đa layout trong 1 file PSD:** Gom `1_Photo`, `2_Photos`, `4_Photos`, `6_Photos` vào group `PHOTOS (Chon 1 trong 4)`, mỗi ô ảnh dùng cặp `PHOTO_N_MASK` + `PHOTO_N_IMAGE` (`clipping = true`, rãnh chia đều `6 px`).
+- **Tùy chọn Ảnh Màu / Đen Trắng:** Đặt 1 Adjustment Layer `Black & White` (`visible = false` mặc định) **clip trực tiếp** vào group `PHOTOS` để chỉ đổi ảnh khách, không ảnh hưởng nền hay chữ.
+- **Đổi màu chữ 1-click giữa phôi Đen / Bạc / Vàng:** Đặt 1 layer Solid Fill `#141414` **clip trực tiếp** vào từng group chữ (`BLACK_TEXT_FRONT`, `BLACK_TEXT_BACK`, `visible = false` mặc định = chữ Trắng; bật mắt = chữ Đen, đổi cả icon PNG RGBA bên trong).
+- **Tách biến thể xưng hô / giới tính:** Tách các lời nhắn có từ thay đổi (VD: `11a_AUNTIE` & `11b_UNCLE`) thành các layer Live Text riêng để tránh sửa tay sót chữ.
