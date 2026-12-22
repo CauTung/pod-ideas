@@ -40,6 +40,7 @@ Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + F
 1. Với từng file cần tách (`01_background_fx.png`, `02_frame_border.png`, `03_accents_character.png`), gọi subagent **`image-generator`** kèm đường dẫn ảnh Concept đã chốt làm ảnh tham khảo.
 2. Nhấn mạnh trong brief từng lần gọi: `NO TEXT, NO WORDS, NO LETTERS, NO PEOPLE FACES, NO SAMPLE PHOTOS, empty center safe zone, isolated on solid pure black/white background, 4:5 vertical`.
 3. Lưu kết quả vào `03_psd_assets\`.
+4. **Zero-Cost Fallback khi `image-generator` dính `429` / `503`:** Không gọi API trả phí và không automate Gemini Web. Xuất ngay `03_psd_assets\gemini_web_prompt_pack.md` ghi rõ từng asset (`01_*`, `02_*`, `03_*`), ảnh `concept_XX.png` cần đính kèm, nền đích (`#000000` / `#FFFFFF`), prompt Asset Mode sẵn copy (nhấn mạnh `NO TEXT, NO FACES, empty center safe zone`), và tên file lưu để người dùng thả ảnh vào `03_psd_assets\` rồi chạy tiếp script tách nền (`remove_white_bg.py` / `remove_black_bg.py`).
 
 ### Bước 4 — Xuất `03_psd_assets\psd-handoff-checklist.md` & Bộ Auto-PSD `.jsx`
 Đọc [psd-layer-blueprints.md](./references/psd-layer-blueprints.md) (và [photoshop-jsx-pitfalls.md](./references/photoshop-jsx-pitfalls.md) khi viết/sửa `.jsx` hoặc chạy qua COM), rồi thực hiện 2 việc:

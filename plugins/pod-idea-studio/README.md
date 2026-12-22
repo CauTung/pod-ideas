@@ -46,7 +46,8 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
 3. Đảm bảo kho dữ liệu có `reference-packs\` và `projects\`.
 4. Mở phiên chat Antigravity mới và kiểm tra plugin **POD Idea Studio** đang bật trong Customizations.
 
-## 5. Ghi chú về Nano Banana & mở rộng Batch
+## 5. Ghi chú về Nano Banana (Zero-Cost: Antigravity + Gemini Web)
 
 - Mặc định các skill gọi trình tạo ảnh tích hợp sẵn của Antigravity (`image-generator`), không cần cấu hình API key.
-- Khi cần chạy batch số lượng lớn (10–20+ biến thể cùng lúc), có thể nối thêm script Python gọi Gemini Image API dùng `GEMINI_API_KEY`.
+- Khi `image-generator` hết hạn mức (`429 RESOURCE_EXHAUSTED` / `503`) hoặc cần tiết kiệm lượt: tự động xuất **`gemini_web_prompt_pack.md`** (sẵn prompt De-Slop, đường dẫn ảnh phôi cần đính kèm và tên file lưu đích) để tạo tay bằng Nano Banana miễn phí trên **Gemini Web** rồi thả ảnh về thư mục dự án cho Agent tự soi 8 cầu chì và xử lý hậu kỳ. Không dùng cookie/Playwright/MCP bridge nối vào Gemini Web.
+- *Mở rộng tùy chọn sau này:* Chỉ nối thêm CLI Python gọi Gemini Image API (`GEMINI_API_KEY`) khi chủ động yêu cầu chạy batch tự động quy mô lớn có ngân sách riêng.
