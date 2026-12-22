@@ -12,6 +12,11 @@ __pycache__/
 *.pyc
 *.pyo
 
+# Secrets / API keys (NEVER commit)
+.env
+.env.*
+!.env.example
+
 # Generated Photoshop deliverables (heavy binaries, store on Google Drive G:)
 04_psd_output/
 *.psd
