@@ -184,3 +184,28 @@ Theo phản hồi trực tiếp của Seller/Designer bác bỏ bộ viền v1 c
 | **F04** | [`vintage_frame_04_heritage_badge_4photo.png`](../02_concepts/vintage_frame_04_heritage_badge_4photo.png) | **1940s Heritage Field-Badge** · Thép obsidian + đồng hổ phách (4 ảnh) | **Core:** Thẻ phù hiệu dã ngoại / lưu trữ thập niên 1940. **Material:** Matte obsidian steel `#121316`, khắc đồng hổ phách `#E09A6C`, chữ trắng phấn `#F1F0EC`. **Structure:** Viền đôi vát góc cài cành thông khắc gỗ + sao la bàn nối góc quanh 4 ô ảnh 2×2. **Color:** `#121316 / #F1F0EC / #E09A6C`. | **ĐẠT 7/7** (2-pass reference, retry Pass 2 sau nhịp 503) — Đủ cả 4 ảnh mẫu sắc nét, không rác filmstrip/số phiếu, chính tả trước–sau chuẩn 100%. |
 
 *(Ghi chú: Vẫn giữ nguyên **`Visual-First Gate`** — chưa chỉnh sửa file `.py`/`.jsx`/`.psd` ở `03_psd_assets/` và `04_psd_output/` cho tới khi bạn chốt 1 mẫu.)*
+
+---
+
+## 8. Vòng 3 — Hướng Mới Hoàn Toàn: `Kinfolk Editorial Grid` (`E01` → `E04`)
+
+Theo yêu cầu ngày 2026-12-23 (*"cho ý tưởng mới hoàn toàn, bỏ hết ý tưởng cũ, xem bản mẫu trước chưa cần làm PSD"*), đã đối chiếu thị trường thật (Etsy / Amazon / Pinterest), trình 5 hướng mới trải theo thang mật độ và được người dùng chốt **Hướng 3 — `Kinfolk Editorial Grid`** phủ **đủ 3 màu kim loại × 4 layout ảnh (`1 / 2 / 4 / 6`)**.
+
+> **Trạng thái cổng duyệt (`Visual-First Gate`):** **KHÔNG sửa bất kỳ file `.py` / `.jsx` / `.psd` nào.** Chỉ xuất bản mẫu Concept visual.
+
+### 8.1 `Style DNA` 4 dòng (Khóa chung bộ `E01`–`E04`)
+- **Core look:** Tờ ấn phẩm biên tập tối giản kiểu tạp chí **Kinfolk / Swiss Editorial** khắc laser lên thẻ ví kim loại ngang (`1.6:1`).
+- **Material language:** Kim loại phay ngang thật (nhôm đen mờ `#161719`, thép bạc phay `#E3E6EA`, đồng vàng champagne `#E2C98E`), nét khắc lì độ tương phản cao (mực chính `11.39:1`–`14.67:1`), chỉ dùng đúng đường **hairline siêu mảnh** phân cột.
+- **Structural rule:** Bố cục lưới bất đối xứng thoáng sạch — Mặt trước tách cột masthead trái (~28–32%) & lưới ảnh góc vuông không viền trắng bên phải (~68–72%), riêng bản 6 ảnh chuyển masthead lên đỉnh (20%) để tối đa diện tích 6 khuôn mặt; Mặt sau đồng bộ **2 cột bất đối xứng** (cột trái 30% `DAD,` + `♡` + tên con | hairline dọc | cột phải 70% quote serif nghiêng căn trái 4 dòng thoáng).
+- **Color direction:**
+  - `black-metal` (`E01`, `E04`): `#161719` / `#ECE8DF` (`14.67:1`) / `#A6A39B` (`7.12:1`) / `#D9B66C` (`9.27:1`)
+  - `silver-metal` (`E02`): `#E3E6EA` / `#14171C` (`14.35:1`) / `#4A505C` (`6.47:1`) / `#19355E` (`9.80:1`)
+  - `gold-metal` (`E03`): `#E2C98E` / `#19130B` (`11.39:1`) / `#453723` (`7.12:1`) / `#6E1818` (`7.18:1`)
+
+### 8.2 Tiến độ sinh ảnh & Kết quả tự soi 8 cầu chì (`Visual Reject Checklist`)
+| Mã | Biến thể | File đích (`02_concepts/`) | Trạng thái | Ghi chú tự soi 8 cầu chì |
+|---|---|---|---|---|
+| **E01** | **Black Metal · 1 Photo** | [`editorial_01_black_1photo.png`](../02_concepts/editorial_01_black_1photo.png) | **✅ Hoàn tất (ĐẠT 8/8)** | Sinh lượt 1, chuẩn hoá `4:5` (`922×1152`, `reflect`). Đúng 100% chính tả trước–sau (`DAD`, `Love,`, `Emma · Noah · Lily`, `DAD,`, `♡`, trọn lời nhắn 4 dòng). Da tự nhiên, hairline đồng satin gọn sắc, không rác/số giả/viền trắng, đọc rõ ở `200px`. |
+| **E02** | **Silver Metal · 2 Photos** | `editorial_02_silver_2photo.png` | **⏳ Chờ (`HTTP 503`)** | Dính `UNAVAILABLE (503): No capacity available for model gemini-nano-banana-3` — đã dừng retry ngay và xuất prompt tại [`gemini_web_prompt_pack.md`](../02_concepts/gemini_web_prompt_pack.md). |
+| **E03** | **Gold Metal · 4 Photos** | `editorial_03_gold_4photo.png` | **⏳ Chờ (`HTTP 503`)** | Đã xuất prompt sẵn copy trong [`gemini_web_prompt_pack.md`](../02_concepts/gemini_web_prompt_pack.md) (mục `[2]`). |
+| **E04** | **Black Metal · 6 Photos** | `editorial_04_black_6photo.png` | **⏳ Chờ (`HTTP 503`)** | Đã xuất prompt sẵn copy trong [`gemini_web_prompt_pack.md`](../02_concepts/gemini_web_prompt_pack.md) (mục `[3]`). |
