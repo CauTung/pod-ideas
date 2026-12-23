@@ -203,3 +203,71 @@ WalletCard_Watercolor_2Sides_NoBG.psd (1022x1288 @ 300 DPI, Transparent)
 - [`w04_black_6photos.png`](./previews/watercolor/w04_black_6photos.png) — Phôi Đen · 6 ảnh · `DAD` (đối chiếu trực tiếp ảnh mẫu)
 - [`w05_black_6photos_guides.png`](./previews/watercolor/w05_black_6photos_guides.png) — Kiểm tra viền cắt & safe-zone Printway
 - [`w06_transparent_export.png`](./previews/watercolor/w06_transparent_export.png) — Bản xuất mặc định **không nền** (`54.87% alpha == 0`)
+
+---
+
+## 8. File PSD Clean Retro 35mm Filmstrip (`R01` · `1 / 2 / 4 / 6` ảnh — Printway `3.35" × 2.1"`, Không Nền)
+
+Dựng trực tiếp qua Adobe Photoshop COM theo đúng bản duyệt `R01` ([`retro_01_filmstrip_1_2_4_6_options.png`](../02_concepts/retro_01_filmstrip_1_2_4_6_options.png)) trên **template Printway 2 mặt không nền**:
+
+- **File PSD đầu ra:** `04_psd_output\WalletCard_Filmstrip_R01_2Sides_NoBG.psd` (`19.74 MB`, không đẩy lên GitHub theo `.gitignore`)
+- **Quy cách:** **`1022 × 1288 px @ 300 DPI`**, RGB 8-bit, **nền trong suốt (`69.48% alpha == 0`)**, `72` layers (`16` groups, `17` live TypeLayers, `16` clipping masks, `1` Black & White adjustment).
+- **Script dựng lại 1-click:** [`prepare_filmstrip_r01_assets.py`](./prepare_filmstrip_r01_assets.py) → [`build_filmstrip_r01_wallet_psd.jsx`](./build_filmstrip_r01_wallet_psd.jsx) / [`run_build_filmstrip_r01_psd.bat`](./run_build_filmstrip_r01_psd.bat)
+- **Điểm nhấn thiết kế:** Cuộn phim 35mm nghiêng tinh gọn không chữ/mã hãng (sạch IP 100%), lỗ răng cưa và ô ảnh **cắt thủng trong suốt thật (`alpha = 0`)** để lộ bề mặt kim loại thật phía sau. Mặt trước: chữ viết tay `DancingScript-Bold` ở trên + `DAD` (`Georgia`) ở dưới. Mặt sau: 2 hàng 34 chấm răng cưa đối xứng trong safe-zone cyan + tim nét mảnh + 12 mẫu lời nhắn.
+
+### Cấu trúc cây Layer
+
+```text
+WalletCard_Filmstrip_R01_2Sides_NoBG.psd (1022x1288 @ 300 DPI, Transparent)
+├── TEMPLATE_GUIDES (HIDE BEFORE EXPORT)         [TẮT mặc định — kiểm viền cắt Printway]
+│   └── Printway_DieCut_SafeZone
+├── FRONT                                        [y = 0..644]
+│   ├── WHITE_INK_FRONT (ON cho Phoi Den)        [CLIP vào FRONT_INK_AND_STRIPS — OFF=Mực Than | ON=Kem Trắng]
+│   ├── FRONT_INK_AND_STRIPS                     [Mặc định #14171C cho phôi Bạc / Vàng Champagne]
+│   │   ├── FRONT_TEXT
+│   │   │   ├── Top Script (Front)               ("Love, Emma · Noah · Lily" — DancingScript-Bold 44px)
+│   │   │   └── Title (Front)                    ("DAD" — Georgia 42px, tracking 140)
+│   │   └── FILMSTRIP_FRAMES (Chon khop PHOTOS)
+│   │       ├── Strip_1_Photo                    [BẬT mặc định — nghiêng -2.5°]
+│   │       ├── Strip_2_Photos                   [nghiêng -2.5°]
+│   │       ├── Strip_4_Photos                   [2 dải song song — nghiêng -1.6°]
+│   │       └── Strip_6_Photos                   [2 dải song song — nghiêng -1.5°]
+│   ├── Black & White (ON = Anh Den Trang)       [CLIP vào PHOTOS]
+│   └── PHOTOS (Chon 1 trong 4)
+│       ├── 1_Photo                              [BẬT mặc định — PHOTO_1_IMAGE clip vào PHOTO_1_MASK]
+│       ├── 2_Photos
+│       ├── 4_Photos
+│       └── 6_Photos
+├── BACK                                         [y = 644..1288]
+│   ├── WHITE_INK_BACK (ON cho Phoi Den)         [CLIP vào BACK_CONTENT — OFF=Mực Than | ON=Kem Trắng]
+│   └── BACK_CONTENT
+│       ├── BACK_TEXT
+│       │   ├── Title (Back)                     ("DAD," — Georgia 44px, tracking 160)
+│       │   ├── Messages (Chon 1 trong 12)       [13 layer Live Text: 01_DAD ON .. 12_CUSTOM_MESSAGE]
+│       │   └── Giver Names (Back)               ("Emma · Noah · Lily" — Georgia 29px)
+│       └── BACK_ACCENTS
+│           ├── Heart_Icon                       [Trái tim nét mảnh #14171C]
+│           └── Back_Sprocket_Ticks              [2 hàng 34 chấm răng cưa #14171C]
+└── PREVIEW_METAL_BG (HIDE BEFORE EXPORT)        [TẮT mặc định — Silver ON sẵn bên trong]
+    ├── Preview_Silver_Metal
+    ├── Preview_Gold_Metal
+    └── Preview_Black_Metal
+```
+
+### Quy trình làm đơn nhanh trong 10 giây
+1. **Chọn số ảnh (bật khớp cả 2 group):** Trong `PHOTOS (Chon 1 trong 4)` bật `1_Photo` / `2_Photos` / `4_Photos` / `6_Photos` **VÀ** trong `FILMSTRIP_FRAMES (Chon khop PHOTOS)` bật dải phim `Strip_*` tương ứng.
+2. **Thay ảnh khách:** Thay từng layer `PHOTO_N_IMAGE` đang **clip** vào `PHOTO_N_MASK` (mask đã nới `+2 px` tránh khe hở viền; có thể kéo nhẹ ảnh trong khung để căn mặt).
+3. **Chọn Màu / Đen Trắng:** Bật mắt `Black & White (ON = Anh Den Trang)` nếu khách yêu cầu ảnh B&W.
+4. **Đổi màu mực theo phôi kim loại:**
+   - **Phôi Bạc / Vàng Champagne (`Silver / Gold`):** **TẮT** cả `WHITE_INK_FRONT` và `WHITE_INK_BACK` → **dải phim & chữ màu than `#14171C`**.
+   - **Phôi Đen (`Black`):** **BẬT** cả `WHITE_INK_FRONT` và `WHITE_INK_BACK` → **dải phim & chữ kem trắng `#F4ECE0`** (lỗ răng cưa vẫn thủng trong suốt lộ kim loại đen!).
+5. **Xuất file in Printway:** **TẮT** `PREVIEW_METAL_BG` và `TEMPLATE_GUIDES`, xuất **PNG-24 nền trong suốt**.
+
+### Ảnh Preview render thật từ Photoshop (`previews/filmstrip_r01/`)
+- **Bảng tổng hợp 2×2 (`1 / 2 / 4 / 6` ảnh):** [`SELLER_FILMSTRIP_R01_1_2_4_6_PHOTOS.png`](./previews/filmstrip_r01/SELLER_FILMSTRIP_R01_1_2_4_6_PHOTOS.png)
+- [`f01_silver_1photo.png`](./previews/filmstrip_r01/f01_silver_1photo.png) — Phôi Bạc · 1 ảnh · Mực than · `DAD`
+- [`f02_silver_2photos.png`](./previews/filmstrip_r01/f02_silver_2photos.png) — Phôi Bạc · 2 ảnh · Mực than · `DAD`
+- [`f03_gold_4photos.png`](./previews/filmstrip_r01/f03_gold_4photos.png) — Phôi Vàng Champagne · 4 ảnh · Mực than · `MOM`
+- [`f04_black_6photos.png`](./previews/filmstrip_r01/f04_black_6photos.png) — Phôi Đen · 6 ảnh · Bật `WHITE_INK_FRONT` + `WHITE_INK_BACK` · `DAD`
+- [`f05_silver_6photos_guides.png`](./previews/filmstrip_r01/f05_silver_6photos_guides.png) — Kiểm tra viền cắt & safe-zone Printway
+- [`f06_transparent_export.png`](./previews/filmstrip_r01/f06_transparent_export.png) — Bản xuất mặc định **không nền** (`69.48% alpha == 0`)
