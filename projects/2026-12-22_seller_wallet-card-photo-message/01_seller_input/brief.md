@@ -209,3 +209,32 @@ Theo yêu cầu ngày 2026-12-23 (*"cho ý tưởng mới hoàn toàn, bỏ hế
 | **E02** | **Silver Metal · 2 Photos** | `editorial_02_silver_2photo.png` | **⏳ Chờ (`HTTP 503`)** | Dính `UNAVAILABLE (503): No capacity available for model gemini-nano-banana-3` — đã dừng retry ngay và xuất prompt tại [`gemini_web_prompt_pack.md`](../02_concepts/gemini_web_prompt_pack.md). |
 | **E03** | **Gold Metal · 4 Photos** | `editorial_03_gold_4photo.png` | **⏳ Chờ (`HTTP 503`)** | Đã xuất prompt sẵn copy trong [`gemini_web_prompt_pack.md`](../02_concepts/gemini_web_prompt_pack.md) (mục `[2]`). |
 | **E04** | **Black Metal · 6 Photos** | `editorial_04_black_6photo.png` | **⏳ Chờ (`HTTP 503`)** | Đã xuất prompt sẵn copy trong [`gemini_web_prompt_pack.md`](../02_concepts/gemini_web_prompt_pack.md) (mục `[3]`). |
+
+---
+
+## 9. Vòng 4 — Bộ 4 Khung Ảnh Retro Vintage Sạch Đẹp (`R01` → `R04`)
+
+Theo ảnh mẫu dải film nghiêng người dùng gửi ngày 2026-12-23 ([`retro_filmstrip_reference.png`](./retro_filmstrip_reference.png)) với yêu cầu *"khung ảnh retro vintage kiểu này cho `1 - 2 - 4 - 6` ảnh + sáng tạo thêm vài mẫu cùng họ khung, xem bản thiết kế trước chưa cần PSD"*:
+
+> **Trạng thái cổng duyệt (`Visual-First Gate`):** **Chưa đụng vào bất kỳ file `.py` / `.jsx` / `.psd` nào.** Chỉ xuất bản mẫu Concept visual để duyệt mắt.
+
+### 9.1 Quét IP & Bản quyền
+- **Mức độ: 🟢 AN TOÀN (Thấp).** Toàn bộ 4 concept tuyệt đối **không** dùng tên hãng (`KODAK`, `FUJIFILM`, `ILFORD`, `POLAROID`, `LEICA`, `CANON`), không mã số phim giả (`35MM`, `ISO 400`, `01A`, `FRAME 1`), không ngày/serial bịa đặt.
+
+### 9.2 Ma trận 4 Concept (`02_concepts/`) & Tự soi 8 cầu chì (`Visual Reject Checklist`)
+- **Bảng tổng hợp 2×2 gửi duyệt:** [`retro_frames_4_options.png`](../02_concepts/retro_frames_4_options.png)
+
+| Mã | File PNG (`4:5`) | Vai trò & Ngôn ngữ khung retro | Màu kim loại & Ảnh demo | `Style DNA` 4 dòng (tóm tắt) | Tự soi 8 cầu chì |
+|---|---|---|---|---|---|
+| **R01** | [`retro_01_filmstrip_silver_2photo.png`](../02_concepts/retro_01_filmstrip_silver_2photo.png) | **`[Polish Winner]`** — Dải film đen nghiêng `-2.5°` (sát mẫu bạn gửi) | Silver Metal · **2 Photos** | **Core:** Thẻ lưu niệm dải phim analog sạch sẽ. **Material:** Brushed silver `#E3E6EA`, film đen lì `#14171C`. **Structure:** 1 dải film tràn mép nghiêng `-2.5°` giữ 2 mặt thoáng lớn, script trên & `DAD` dưới; mặt sau điểm hàng lỗ răng cưa mảnh đỉnh/đáy. **Color:** `#E3E6EA / #14171C / #4A505C`. | **✅ ĐẠT 8/8** — Chính tả trước/sau chuẩn 100%, không rác `35MM`/`ISO`, da tự nhiên, rất nét ở `200px`. |
+| **R02** | [`retro_02_slide_mount_black_4photo.png`](../02_concepts/retro_02_slide_mount_black_4photo.png) | **`[Safe Remix >= 40%]`** — 4 khung Slide máy chiếu bìa kem 1970s | Black Metal · **4 Photos** | **Core:** Hộp slide phim dương bản cổ điển thập niên 1970. **Material:** Nhôm đen phay `#161719`, bìa slide kem `#EFE9DC` rãnh chìm `#C8BFA8`, viền mặt sau đồng satin `#D9B66C`. **Structure:** Lưới 2×2 4 khung slide viền đều (khác Polaroid cằm dày), dải tên đáy thoáng; mặt sau khung viền bo mảnh đồng satin. **Color:** `#161719 / #EFE9DC / #ECE8DF / #D9B66C`. | **✅ ĐẠT 8/8** — 4 mặt cực nét, chính tả chuẩn 100%, không ám vàng lên da, khác biệt cấu trúc rõ rệt. |
+| **R03** | [`retro_03_photobooth_gold_6photo.png`](../02_concepts/retro_03_photobooth_gold_6photo.png) | **`[Artifact Collision]`** — 2 dải ảnh Photo Booth cổ điển | Champagne Gold · **6 Photos** | **Core:** Đôi dải ảnh chụp buồng photo booth kỷ niệm. **Material:** Đồng vàng champagne phay `#E2C98E`, giấy kem `#F5EFE4`, mực espresso `#19130B`. **Structure:** 2 dải 3 ảnh xếp chồng nghiêng ngược `+1.5° / -1.5°` giữ trọn 6 mặt rõ ràng; mặt sau 4 dấu ngắm góc espresso mảnh. **Color:** `#E2C98E / #F5EFE4 / #19130B / #453723`. | **✅ ĐẠT 8/8** — Đủ 6 mặt sắc nét, zero ám vàng sepia lên da, chính tả chuẩn 100%. |
+| **R04** | [`retro_04_viewfinder_black_1photo.png`](../02_concepts/retro_04_viewfinder_black_1photo.png) | **`[Emotional / Structural Shift]`** — Kính ngắm máy ảnh analog tối giản | Black Metal · **1 Photo** | **Core:** Khung kính ngắm máy ảnh rangefinder tối giản. **Material:** Nhôm đen phay `#161719`, mực trắng ngà `#ECE8DF`, nét đồng ấm `#D68F5E`. **Structure:** 1 ảnh rộng giữ 4 góc L-bracket đồng + 1 vạch trên + 1 dấu `+` đáy (không nhồi thông số giả); mặt sau đồng bộ 4 góc L đồng. **Color:** `#161719 / #ECE8DF / #D68F5E`. | **✅ ĐẠT 8/8** — Rất sạch, nam tính, zero rác `REC`/`f2.8`/`ISO`, chính tả chuẩn 100%. |
+
+### 9.3 Cách mở rộng ĐỦ `1 - 2 - 4 - 6` ảnh cho TỪNG mẫu khi dựng PSD
+| Mẫu | **1 ảnh** | **2 ảnh** | **4 ảnh** | **6 ảnh** |
+|---|---|---|---|---|
+| **R01 · Filmstrip** | 1 dải film nghiêng `-2.5°` chứa 1 khung ảnh rộng | 1 dải film nghiêng `-2.5°` chứa 2 khung ảnh *(đã demo)* | 2 dải film song song (mỗi dải 2 ảnh, nghiêng nhẹ ±1.8°) | 2 dải film song song (mỗi dải 3 ảnh, nghiêng nhẹ ±1.5°) |
+| **R02 · Slide Mounts** | 1 khung slide bìa kem lớn căn giữa | 2 khung slide ngang cạnh nhau (1×2) | Lưới 2×2 4 khung slide *(đã demo)* | Lưới 3×2 6 khung slide nhỏ cân đối |
+| **R03 · Photo Booth** | 1 dải ngang 1 khung lớn bo giấy kem | 1 dải ngang 2 khung ảnh | 2 dải ngang × 2 khung ảnh (nghiêng nhẹ ngược chiều) | 2 dải ngang × 3 khung ảnh *(đã demo)* |
+| **R04 · Viewfinder** | 1 cửa sổ kính ngắm lớn *(đã demo)* | 2 khung kính ngắm chia dọc bằng vạch mảnh đồng | Lưới 2×2 chia vạch đồng + dấu `+` trung tâm | Lưới 3×2 chia vạch đồng siêu mảnh + 4 góc L đồng |
