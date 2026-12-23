@@ -1,0 +1,168 @@
+{
+  "canvas": [
+    1022,
+    1288
+  ],
+  "dpi": 300,
+  "layouts": {
+    "1_Photo": {
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_1_Photo_1.png",
+          "bbox": [
+            20,
+            18,
+            1003,
+            625
+          ],
+          "focus_y": 0.44
+        }
+      ]
+    },
+    "2_Photos": {
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_2_Photos_1.png",
+          "bbox": [
+            20,
+            18,
+            603,
+            625
+          ],
+          "focus_y": 0.44
+        },
+        {
+          "n": 2,
+          "mask_file": "mask_2_Photos_2.png",
+          "bbox": [
+            456,
+            18,
+            1003,
+            625
+          ],
+          "focus_y": 0.44
+        }
+      ]
+    },
+    "4_Photos": {
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_4_Photos_1.png",
+          "bbox": [
+            20,
+            18,
+            591,
+            407
+          ],
+          "focus_y": 0.42
+        },
+        {
+          "n": 2,
+          "mask_file": "mask_4_Photos_2.png",
+          "bbox": [
+            462,
+            18,
+            1003,
+            403
+          ],
+          "focus_y": 0.42
+        },
+        {
+          "n": 3,
+          "mask_file": "mask_4_Photos_3.png",
+          "bbox": [
+            20,
+            262,
+            577,
+            625
+          ],
+          "focus_y": 0.42
+        },
+        {
+          "n": 4,
+          "mask_file": "mask_4_Photos_4.png",
+          "bbox": [
+            458,
+            262,
+            1003,
+            625
+          ],
+          "focus_y": 0.42
+        }
+      ]
+    },
+    "6_Photos": {
+      "slots": [
+        {
+          "n": 1,
+          "mask_file": "mask_6_Photos_1.png",
+          "bbox": [
+            21,
+            18,
+            437,
+            391
+          ],
+          "focus_y": 0.42
+        },
+        {
+          "n": 2,
+          "mask_file": "mask_6_Photos_2.png",
+          "bbox": [
+            291,
+            18,
+            754,
+            407
+          ],
+          "focus_y": 0.42
+        },
+        {
+          "n": 3,
+          "mask_file": "mask_6_Photos_3.png",
+          "bbox": [
+            626,
+            18,
+            1003,
+            407
+          ],
+          "focus_y": 0.42
+        },
+        {
+          "n": 4,
+          "mask_file": "mask_6_Photos_4.png",
+          "bbox": [
+            20,
+            275,
+            411,
+            625
+          ],
+          "focus_y": 0.42
+        },
+        {
+          "n": 5,
+          "mask_file": "mask_6_Photos_5.png",
+          "bbox": [
+            300,
+            265,
+            750,
+            625
+          ],
+          "focus_y": 0.42
+        },
+        {
+          "n": 6,
+          "mask_file": "mask_6_Photos_6.png",
+          "bbox": [
+            629,
+            267,
+            1003,
+            624
+          ],
+          "focus_y": 0.42
+        }
+      ]
+    }
+  }
+}

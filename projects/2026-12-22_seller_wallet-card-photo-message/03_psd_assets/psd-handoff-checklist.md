@@ -151,3 +151,55 @@ Dựng trực tiếp qua Adobe Photoshop COM (theo hướng tối giản đượ
   2. Mỗi thẻ ảnh nằm gọn trong `Card_N` — có thể bật/tắt `CORNER_TABS_N` độc lập nếu muốn bỏ tai kẹp góc.
   3. Mặt sau: bật đúng 1 trong 12 mẫu trong `Messages (Chon 1 trong 12)`. Với **phôi Bạc / Vàng Champagne**, bật cả `BLACK_TEXT_BACK` **và** `DARK_BRONZE_ACCENTS (ON cho Bac/Vang)`.
   4. **BẮT BUỘC TẮT** `PREVIEW_METAL_BG` và `TEMPLATE_GUIDES` trước khi xuất PNG-24 trong suốt gửi xưởng Printway.
+
+---
+
+## 7. File PSD Watercolor Brush-Cloud (`1 / 2 / 4 / 6` ảnh — Printway `3.35" × 2.1"`, Không Nền)
+
+Dựng trực tiếp qua Adobe Photoshop COM theo đúng ảnh mẫu màu nước người dùng gửi ngày 2026-12-23 ([`watercolor_reference.jpg`](../01_seller_input/watercolor_reference.jpg)) trên **template Printway 2 mặt không nền hôm qua**:
+
+- **File PSD đầu ra:** `04_psd_output\WalletCard_Watercolor_2Sides_NoBG.psd` (`27.17 MB`, không đẩy lên GitHub theo `.gitignore`)
+- **Quy cách:** **`1022 × 1288 px @ 300 DPI`**, RGB 8-bit, **nền trong suốt (`54.87% alpha == 0`)**, `62` layers (`12` groups, `15` live TypeLayers, `16` clipping masks, `1` Black & White adjustment).
+- **Script dựng lại 1-click:** [`prepare_watercolor_assets.py`](./prepare_watercolor_assets.py) → [`build_watercolor_wallet_psd.jsx`](./build_watercolor_wallet_psd.jsx) / [`run_build_watercolor_psd.bat`](./run_build_watercolor_psd.bat)
+
+### Cấu trúc cây Layer
+
+```text
+WalletCard_Watercolor_2Sides_NoBG.psd (1022x1288 @ 300 DPI, Transparent)
+├── TEMPLATE_GUIDES (HIDE BEFORE EXPORT)      [TẮT mặc định — kiểm viền cắt Printway]
+│   └── Printway_DieCut_SafeZone
+├── FRONT                                     [Chỉ ảnh màu nước, KHÔNG chữ giống mẫu]
+│   ├── Black & White (ON = Anh Den Trang)    [CLIP vào PHOTOS — TẮT = Màu | BẬT = Đen Trắng]
+│   └── PHOTOS (Chon 1 trong 4)
+│       ├── 1_Photo                           [BẬT mặc định — PHOTO_1_IMAGE clip vào PHOTO_1_MASK]
+│       ├── 2_Photos                          [1×2 hòa màu nước liền mạch không khe hở]
+│       ├── 4_Photos                          [2×2 hòa màu nước liền mạch Z-order 1→4]
+│       └── 6_Photos                          [3×2 hòa màu nước liền mạch Z-order 1→6]
+├── BACK                                      [Khớp 100% mẫu: 4 dấu L đồng + chữ căn giữa]
+│   ├── BLACK_TEXT_BACK (ON=Chu Den...)       [CLIP vào BACK_TEXT — TẮT = Trắng | BẬT = Đen]
+│   ├── BACK_TEXT
+│   │   ├── Title (Back)                      ("DAD," — Georgia 44px)
+│   │   ├── Messages (Chon 1 trong 12)        [13 layer Live Text: 01_DAD ON .. 12_CUSTOM_MESSAGE]
+│   │   └── Giver Names (Back)                ("Emma · Noah · Lily" — SegoeUI 29px)
+│   ├── DARK_BRONZE_ACCENTS (ON cho Bac/Vang) [CLIP vào BACK_ACCENTS]
+│   └── BACK_ACCENTS (Copper)
+│       ├── Heart_Icon                        [Trái tim nét mảnh màu đồng #D68F5E]
+│       └── Back_Corner_Brackets              [4 góc chữ L tối giản màu đồng #D68F5E]
+└── PREVIEW_METAL_BG (HIDE BEFORE EXPORT)     [TẮT mặc định — xem thử Đen/Bạc/Vàng]
+```
+
+### Quy trình làm đơn nhanh trong 10 giây
+1. Trong `FRONT > PHOTOS (Chon 1 trong 4)`, bật đúng 1 layout (`1_Photo` / `2_Photos` / `4_Photos` / `6_Photos`), tắt 3 layout còn lại.
+2. Thay ảnh khách vào từng layer **`PHOTO_N_IMAGE`** đang **clip** vào **`PHOTO_N_MASK`** — viền màu nước, cọ loang và giọt bắn **tự động ăn theo màu ảnh khách**, vùng lõi khuôn mặt giữ sắc nét 100% không loang đốm.
+3. Chọn Màu / Đen Trắng bằng công tắc `Black & White (ON = Anh Den Trang)`.
+4. Mặt sau: sửa `Title (Back)`, bật đúng 1 trong 12 mẫu trong `Messages (Chon 1 trong 12)`, sửa `Giver Names (Back)`. Với **phôi Bạc / Vàng Champagne**, bật cả `BLACK_TEXT_BACK` **và** `DARK_BRONZE_ACCENTS (ON cho Bac/Vang)`.
+5. **Xuất file in Printway:** Tắt `PREVIEW_METAL_BG` và `TEMPLATE_GUIDES`, xuất **PNG-24 nền trong suốt**.
+
+### Ảnh Preview render thật từ Photoshop (`previews/watercolor/`)
+- **Bảng tổng hợp 2×2 (`1 / 2 / 4 / 6` ảnh):** [`SELLER_WATERCOLOR_1_2_4_6_PHOTOS.png`](./previews/watercolor/SELLER_WATERCOLOR_1_2_4_6_PHOTOS.png)
+- [`w01_black_1photo.png`](./previews/watercolor/w01_black_1photo.png) — Phôi Đen · 1 ảnh · `DAD`
+- [`w02_silver_2photos.png`](./previews/watercolor/w02_silver_2photos.png) — Phôi Bạc · 2 ảnh · Mực Đen + Đồng Đậm · `DAD`
+- [`w03_gold_4photos.png`](./previews/watercolor/w03_gold_4photos.png) — Phôi Vàng Champagne · 4 ảnh · Mực Đen + Đồng Đậm · `MOM`
+- [`w04_black_6photos.png`](./previews/watercolor/w04_black_6photos.png) — Phôi Đen · 6 ảnh · `DAD` (đối chiếu trực tiếp ảnh mẫu)
+- [`w05_black_6photos_guides.png`](./previews/watercolor/w05_black_6photos_guides.png) — Kiểm tra viền cắt & safe-zone Printway
+- [`w06_transparent_export.png`](./previews/watercolor/w06_transparent_export.png) — Bản xuất mặc định **không nền** (`54.87% alpha == 0`)
