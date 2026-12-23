@@ -238,3 +238,11 @@ Theo ảnh mẫu dải film nghiêng người dùng gửi ngày 2026-12-23 ([`re
 | **R02 · Slide Mounts** | 1 khung slide bìa kem lớn căn giữa | 2 khung slide ngang cạnh nhau (1×2) | Lưới 2×2 4 khung slide *(đã demo)* | Lưới 3×2 6 khung slide nhỏ cân đối |
 | **R03 · Photo Booth** | 1 dải ngang 1 khung lớn bo giấy kem | 1 dải ngang 2 khung ảnh | 2 dải ngang × 2 khung ảnh (nghiêng nhẹ ngược chiều) | 2 dải ngang × 3 khung ảnh *(đã demo)* |
 | **R04 · Viewfinder** | 1 cửa sổ kính ngắm lớn *(đã demo)* | 2 khung kính ngắm chia dọc bằng vạch mảnh đồng | Lưới 2×2 chia vạch đồng + dấu `+` trung tâm | Lưới 3×2 chia vạch đồng siêu mảnh + 4 góc L đồng |
+
+### 9.4 Bộ đủ 4 layout `1 / 2 / 4 / 6` ảnh cho **`R01 · Filmstrip`** (Silver Metal — chờ duyệt làm PSD)
+- **Bảng tổng hợp 2×2 (`1 / 2 / 4 / 6` ảnh):** [`retro_01_filmstrip_1_2_4_6_options.png`](../02_concepts/retro_01_filmstrip_1_2_4_6_options.png)
+- **1 Photo:** [`retro_01_filmstrip_1photo.png`](../02_concepts/retro_01_filmstrip_1photo.png) — 1 dải film nghiêng `-2.5°` khung panorama rộng, **ĐẠT 8/8**.
+- **2 Photos:** [`retro_01_filmstrip_silver_2photo.png`](../02_concepts/retro_01_filmstrip_silver_2photo.png) — 1 dải film nghiêng `-2.5°` chia 2 ô *(bản neo gốc)*, **ĐẠT 8/8**.
+- **4 Photos:** [`retro_01_filmstrip_4photo.png`](../02_concepts/retro_01_filmstrip_4photo.png) — 2 dải film song song nghiêng `-1.8°` × 2 ô, **ĐẠT 8/8**.
+- **6 Photos:** [`retro_01_filmstrip_6photo.png`](../02_concepts/retro_01_filmstrip_6photo.png) — 2 dải film song song nghiêng `-1.5°` × 3 ô, **ĐẠT 8/8**.
+- *(Vẫn giữ **`Visual-First Gate`** — chưa tạo file PSD cho R01 cho tới khi bạn chốt duyệt mắt.)*
