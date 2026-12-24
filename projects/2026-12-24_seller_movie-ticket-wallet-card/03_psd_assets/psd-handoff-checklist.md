@@ -107,3 +107,26 @@
 | `Select Venue` | Dropdown | Không | `OUR HOME` / `FIRST DATE` / `WHERE WE SAID YES` |
 | `Enter Venue Address` | Text | Không | Dòng địa chỉ / nơi kỷ niệm dưới `VENUE` |
 | `Enter Days Together` | Text | Không | Số ngày bên nhau |
+
+---
+
+## 5. Bộ 2 file PSD Full-Bleed (Ảnh tràn full nửa trái — `1_Photo_Full` & `4_Photos_Full 2×2`)
+
+Theo chốt mới của Seller (`"CỨ CHO ẢNH FULL PHẦN NÀY NHÉ"` — không khung phim, không viền đen, không nền mờ):
+
+- **2 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`):**
+  1. **`MovieTicket_FullBleed_BrownGoldCream_2Sides.psd`** (`10.81 MB`) — Nâu Espresso – Vàng Champagne – Kem (`Black & White` **TẮT** mặc định).
+  2. **`MovieTicket_FullBleed_BlackWhiteSilver_2Sides.psd`** (`11.66 MB`) — Đen Obsidian – Trắng – Bạc Phay (`Black & White` **BẬT** mặc định, có thể tắt nền bạc nếu in lên phôi Bạc thô Printway).
+- **Script dựng lại 1-click:** [`prepare_fullbleed_assets.py`](./prepare_fullbleed_assets.py) → [`build_fullbleed_wallet_psd.jsx`](./build_fullbleed_wallet_psd.jsx) / [`run_build_fullbleed_psd.bat`](./run_build_fullbleed_psd.bat)
+
+### Cách làm đơn nhanh (`1_Photo_Full` ↔ `4_Photos_Full`)
+
+1. Trong group **`PHOTOS (Chon 1_Photo_Full hoac 4_Photos_Full)`**, bật **`1_Photo_Full`** (`552×644`) hoặc **`4_Photos_Full`** (4 ô `273×319`, rãnh `6px` kem/bạc) và tắt group còn lại.
+2. Thay ảnh khách vào từng layer **`PHOTO_N_IMAGE`** đang clip sẵn vào **`PHOTO_N_MASK`**.
+3. Chọn Headline / Venue trong `FRONT_TEXT`, sửa `Venue Address`, `Days Together`, `Couple Names (Front)`, và đồng bộ ngày kỷ niệm giữa **`Anniversary Date (Front)`** và **`Couple Names & Since Date (Back)`**.
+4. Đảm bảo **`TEMPLATE_GUIDES (HIDE BEFORE EXPORT)`** đang **TẮT** trước khi xuất PNG-24 gửi xưởng Printway.
+
+### Ảnh preview render thật từ Photoshop (`previews/full_bleed/`)
+
+- [`FULLBLEED_PSD_SHOWCASE.png`](./previews/full_bleed/FULLBLEED_PSD_SHOWCASE.png) — Bảng tổng hợp 2×2
+- [`fb_01_brown_1photo_default.png`](./previews/full_bleed/fb_01_brown_1photo_default.png) · [`fb_02_brown_4photos_2x2.png`](./previews/full_bleed/fb_02_brown_4photos_2x2.png) · [`fb_03_silver_1photo_default.png`](./previews/full_bleed/fb_03_silver_1photo_default.png) · [`fb_04_silver_4photos_2x2.png`](./previews/full_bleed/fb_04_silver_4photos_2x2.png) · [`fb_05_brown_4photos_with_guides.png`](./previews/full_bleed/fb_05_brown_4photos_with_guides.png)
