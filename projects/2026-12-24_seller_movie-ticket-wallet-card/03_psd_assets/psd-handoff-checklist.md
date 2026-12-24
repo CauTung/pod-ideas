@@ -110,23 +110,31 @@
 
 ---
 
-## 5. Bộ 2 file PSD Full-Bleed (Ảnh tràn full nửa trái — `1_Photo_Full` & `4_Photos_Full 2×2`)
+## 5. Bộ 3 file PSD Full-Bleed khớp màu Mặt Trước ↔ Mặt Sau (`1_Photo_Full` & `4_Photos_Full 2×2`)
 
-Theo chốt mới của Seller (`"CỨ CHO ẢNH FULL PHẦN NÀY NHÉ"` — không khung phim, không viền đen, không nền mờ):
+Theo chốt mới nhất của Seller (`"CỨ CHO ẢNH FULL PHẦN NÀY NHÉ"`, `"MẶT TRÊN ĐEN CHỮ BẠC THÌ MẶT DƯỚI BẠC CHỮ ĐEN"`, `"PHIÊN BẢN NÀY LÀ NGOÀI CÁI HỒNG KIA THÌ THÊM 2 CÁI NÀY NHÉ"`):
 
-- **2 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`, đã cắt gọn hoàn toàn vào lòng viền tím Printway — `0 px` tràn viền, `5.32%` ngoài viền trong suốt):**
-  1. **`MovieTicket_FullBleed_BrownGoldCream_2Sides.psd`** (`10.33 MB`) — Nâu Espresso – Vàng Champagne – Kem (`Black & White` **TẮT** mặc định).
-  2. **`MovieTicket_FullBleed_BlackWhiteSilver_2Sides.psd`** (`10.31 MB`) — Đen Obsidian – Trắng – Bạc Phay (`Black & White` **BẬT** mặc định, có thể tắt nền bạc nếu in lên phôi Bạc thô Printway).
+- **3 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`, đã cắt gọn vào lòng viền tím Printway — `0 px` tràn viền, `5.32%` ngoài viền trong suốt):**
+
+| File PSD (`04_psd_output\`) | Dung lượng | Mặt trước (cuống vé bên phải) | Mặt sau (nền & mực) | `Black & White` mặc định |
+|---|---|---|---|---|
+| **`MovieTicket_FullBleed_BurgundyCream_2Sides.psd`** | `10.33 MB` | Đỏ đô `#8E1728` · chữ Kem `#FFFBF7` / Hồng nhạt `#F2D5D9` | Kem `#F6EFE2` · chữ, gạch & tim Đỏ đô `#7B1826` | TẮT |
+| **`MovieTicket_FullBleed_BrownGoldCream_2Sides.psd`** | `10.33 MB` | Nâu Espresso `#342016` · chữ Kem `#F7F1E5` / Vàng `#D8B46C` | Kem `#F5EDE0` · chữ Nâu `#342016` · gạch/tim Vàng | TẮT |
+| **`MovieTicket_FullBleed_BlackWhiteSilver_2Sides.psd`** | `10.32 MB` | **Đen phay `#15171A` · chữ Bạc `#C4CBD4` / Trắng `#F2F4F7`** | **Bạc phay `#E3E6EA` · chữ, gạch & tim Đen `#14161A`** | **BẬT** |
+
 - **Script dựng lại 1-click:** [`prepare_fullbleed_assets.py`](./prepare_fullbleed_assets.py) → [`build_fullbleed_wallet_psd.jsx`](./build_fullbleed_wallet_psd.jsx) / [`run_build_fullbleed_psd.bat`](./run_build_fullbleed_psd.bat)
 
 ### Cách làm đơn nhanh (`1_Photo_Full` ↔ `4_Photos_Full`)
 
-1. Trong group **`PHOTOS (Chon 1_Photo_Full hoac 4_Photos_Full)`**, bật **`1_Photo_Full`** (`552×644`) hoặc **`4_Photos_Full`** (4 ô `273×319`, rãnh `6px` kem/bạc) và tắt group còn lại.
+1. Trong group **`PHOTOS (Chon 1_Photo_Full hoac 4_Photos_Full)`**, bật **`1_Photo_Full`** hoặc **`4_Photos_Full`** (4 ô lưới 2×2, rãnh `6px`) và tắt group còn lại.
 2. Thay ảnh khách vào từng layer **`PHOTO_N_IMAGE`** đang clip sẵn vào **`PHOTO_N_MASK`**.
 3. Chọn Headline / Venue trong `FRONT_TEXT`, sửa `Venue Address`, `Days Together`, `Couple Names (Front)`, và đồng bộ ngày kỷ niệm giữa **`Anniversary Date (Front)`** và **`Couple Names & Since Date (Back)`**.
-4. Đảm bảo **`TEMPLATE_GUIDES (HIDE BEFORE EXPORT)`** đang **TẮT** trước khi xuất PNG-24 gửi xưởng Printway.
+4. Với file `BlackWhiteSilver`, nếu in trực tiếp lên phôi Bạc thô Printway thì có thể tắt mắt **`Card_BG_Back (Silver Brushed - OFF for Raw Blank)`**.
+5. Đảm bảo **`TEMPLATE_GUIDES (HIDE BEFORE EXPORT)`** đang **TẮT** trước khi xuất PNG-24 gửi xưởng Printway.
 
 ### Ảnh preview render thật từ Photoshop (`previews/full_bleed/`)
 
-- [`FULLBLEED_PSD_SHOWCASE.png`](./previews/full_bleed/FULLBLEED_PSD_SHOWCASE.png) — Bảng tổng hợp 2×2
-- [`fb_01_brown_1photo_default.png`](./previews/full_bleed/fb_01_brown_1photo_default.png) · [`fb_02_brown_4photos_2x2.png`](./previews/full_bleed/fb_02_brown_4photos_2x2.png) · [`fb_03_silver_1photo_default.png`](./previews/full_bleed/fb_03_silver_1photo_default.png) · [`fb_04_silver_4photos_2x2.png`](./previews/full_bleed/fb_04_silver_4photos_2x2.png) · [`fb_05_brown_4photos_with_guides.png`](./previews/full_bleed/fb_05_brown_4photos_with_guides.png)
+- [`FULLBLEED_3_EDITIONS_SHOWCASE.png`](./previews/full_bleed/FULLBLEED_3_EDITIONS_SHOWCASE.png) — Bảng tổng hợp 3×2 cả 3 phối màu (`1 Photo` & `4 Photos`)
+- **Đỏ đô – Kem:** [`fb_01_burgundy_1photo.png`](./previews/full_bleed/fb_01_burgundy_1photo.png) · [`fb_02_burgundy_4photos.png`](./previews/full_bleed/fb_02_burgundy_4photos.png) · [`fb_07_burgundy_with_guides.png`](./previews/full_bleed/fb_07_burgundy_with_guides.png)
+- **Nâu – Vàng – Kem:** [`fb_03_brown_1photo.png`](./previews/full_bleed/fb_03_brown_1photo.png) · [`fb_04_brown_4photos.png`](./previews/full_bleed/fb_04_brown_4photos.png)
+- **Đen – Trắng – Bạc:** [`fb_05_black_silver_1photo.png`](./previews/full_bleed/fb_05_black_silver_1photo.png) · [`fb_06_black_silver_4photos.png`](./previews/full_bleed/fb_06_black_silver_4photos.png)

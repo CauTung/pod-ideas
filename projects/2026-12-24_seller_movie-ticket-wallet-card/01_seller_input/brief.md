@@ -165,3 +165,13 @@ Avoid:     Mismatched front/back dates, cramped tiny 6pt metadata unreadable at 
   2. `full_02_4photos_brown.png` — **4 Ảnh Full (lưới 2×2 sát mép) · Nâu – Vàng – Kem**
   3. `full_03_1photo_silver.png` — **1 Ảnh Full · Đen – Trắng – Bạc**
   4. `full_04_4photos_silver.png` — **4 Ảnh Full (lưới 2×2 sát mép) · Đen – Trắng – Bạc**
+
+---
+
+## 11. Chốt 3 bộ phối màu khớp Mặt Trước ↔ Mặt Sau (`seller_color_match_1..3`)
+
+- **Ảnh ghi chú Seller đã lưu:** [`seller_color_match_1.jpg`](./seller_color_match_1.jpg) · [`seller_color_match_2.png`](./seller_color_match_2.png) · [`seller_color_match_3.png`](./seller_color_match_3.png)
+- **Quy tắc khớp màu mặt trước ↔ mặt sau (đã dựng thành 3 file PSD Full-Bleed cắt gọn `0 px` tràn viền trong `04_psd_output\`):**
+  1. **Đỏ đô / Hồng – Kem:** Mặt trên `#8E1728` chữ Kem/Hồng nhạt ↔ Mặt dưới Kem `#F6EFE2` chữ Đỏ đô `#7B1826`.
+  2. **Nâu – Vàng – Kem:** Mặt trên `#342016` chữ Kem/Vàng ↔ Mặt dưới Kem `#F5EDE0` chữ Nâu `#342016`.
+  3. **Đen – Trắng – Bạc:** Mặt trên **Đen phay `#15171A` chữ Bạc/Trắng** ↔ Mặt dưới **Bạc phay `#E3E6EA` chữ Đen `#14161A`**.
