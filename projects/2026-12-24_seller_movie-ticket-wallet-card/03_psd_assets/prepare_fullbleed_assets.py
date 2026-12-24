@@ -313,12 +313,50 @@ def main() -> None:
         mask_image_surface(blk_base_img, (0, 0), front_mask, x_min=0, x_max=PERF_X),
         FB_DIR / "bg_black_photo_base_fb.png",
     )
+    blk_back_img = make_brushed_metal(W, HALF_H, (21, 23, 26), grain_amp=2.6, sheen_amp=10.0, seed=65)
+    blk_back_box = save_tight_rgba(
+        mask_image_surface(blk_back_img, (0, HALF_H), back_mask),
+        FB_DIR / "bg_black_back_fb.png",
+    )
+    si_stub_box = save_tight_rgba(
+        mask_full_surface(ASSETS / "bg_silver_stub_front.png", (PERF_X, 0), front_mask, x_min=PERF_X, x_max=W),
+        FB_DIR / "bg_silver_stub_fb.png",
+    )
+    si_base_box = save_tight_rgba(
+        mask_full_surface(ASSETS / "bg_silver_full_front.png", (0, 0), front_mask, x_min=0, x_max=PERF_X),
+        FB_DIR / "bg_silver_photo_base_fb.png",
+    )
     si_back_box = save_tight_rgba(
         mask_full_surface(ASSETS / "bg_silver_back.png", (0, HALF_H), back_mask),
         FB_DIR / "bg_silver_back_fb.png",
     )
     perf_silver_pos = build_perforation((197, 203, 211), FB_DIR / "perforation_silver_fb.png")
     ns_box = build_inward_notches((227, 230, 234, 240), fy0, fy1, front_mask, FB_DIR / "notches_silver_fb.png")
+    nd_box = build_inward_notches((34, 37, 42, 235), fy0, fy1, front_mask, FB_DIR / "notches_dark_fb.png")
+
+    # 6b. White (#FAF9F6) Edition + Silver/White dark-back accents
+    wht_stub_img = make_matte_parchment(W - PERF_X, HALF_H, (250, 249, 246), seed=71)
+    ws_arr = np.asarray(wht_stub_img, dtype=np.float32)
+    fx = np.clip(np.arange(W - PERF_X, dtype=np.float32) / 28.0, 0.0, 1.0)
+    ws_arr *= (0.95 + 0.05 * fx)[None, :, None]
+    wht_stub_img = Image.fromarray(np.clip(ws_arr, 0, 255).astype(np.uint8), mode="RGB")
+    wht_stub_box = save_tight_rgba(
+        mask_image_surface(wht_stub_img, (PERF_X, 0), front_mask, x_min=PERF_X, x_max=W),
+        FB_DIR / "bg_white_stub_fb.png",
+    )
+    wht_base_img = make_matte_parchment(PERF_X, HALF_H, (250, 249, 246), seed=72)
+    wht_base_box = save_tight_rgba(
+        mask_image_surface(wht_base_img, (0, 0), front_mask, x_min=0, x_max=PERF_X),
+        FB_DIR / "bg_white_photo_base_fb.png",
+    )
+    gw_box = save_tight_rgba(
+        build_clipped_color_rgba((250, 249, 246), front_mask, fx0, fy0, PERF_X, fy1),
+        FB_DIR / "gutter_2x2_white.png",
+    )
+    Image.new("RGBA", (854, 3), (245, 246, 248, 255)).save(FB_DIR / "back_hairline_white.png", "PNG", optimize=True)
+    heart_white_pos = build_heart_icon((245, 246, 248), FB_DIR / "heart_white.png")
+    Image.new("RGBA", (854, 3), (197, 203, 211, 255)).save(FB_DIR / "back_hairline_silver.png", "PNG", optimize=True)
+    heart_silver_pos = build_heart_icon((197, 203, 211), FB_DIR / "heart_silver.png")
 
     # 7. Corner-free interior crop of Brown 1-photo from concept_01.png
     c1 = Image.open(CONCEPT_01).convert("RGB")
@@ -347,9 +385,20 @@ def main() -> None:
         f"  heartBurgundyPos: [{heart_burg_pos[0]}, {heart_burg_pos[1]}],",
         f"  blackStubPos: [{blk_stub_box[0]}, {blk_stub_box[1]}],",
         f"  blackPhotoBasePos: [{blk_base_box[0]}, {blk_base_box[1]}],",
+        f"  blackBackPos: [{blk_back_box[0]}, {blk_back_box[1]}],",
+        f"  silverStubPos: [{si_stub_box[0]}, {si_stub_box[1]}],",
+        f"  silverPhotoBasePos: [{si_base_box[0]}, {si_base_box[1]}],",
         f"  silverBackPos: [{si_back_box[0]}, {si_back_box[1]}],",
         f"  perfSilverPos: [{perf_silver_pos[0]}, {perf_silver_pos[1]}],",
         f"  notchesSilverPos: [{ns_box[0]}, {ns_box[1]}],",
+        f"  notchesDarkPos: [{nd_box[0]}, {nd_box[1]}],",
+        f"  whiteStubPos: [{wht_stub_box[0]}, {wht_stub_box[1]}],",
+        f"  whitePhotoBasePos: [{wht_base_box[0]}, {wht_base_box[1]}],",
+        f"  gutterWhitePos: [{gw_box[0]}, {gw_box[1]}],",
+        "  hairlineWhitePos: [84, 796],",
+        f"  heartWhitePos: [{heart_white_pos[0]}, {heart_white_pos[1]}],",
+        "  hairlineSilverPos: [84, 796],",
+        f"  heartSilverPos: [{heart_silver_pos[0]}, {heart_silver_pos[1]}],",
         "  grid4: [",
     ]
     for i, (fname, x0, y0, x1, y1) in enumerate(slot_boxes):

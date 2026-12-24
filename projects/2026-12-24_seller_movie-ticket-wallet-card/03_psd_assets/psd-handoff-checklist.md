@@ -110,17 +110,19 @@
 
 ---
 
-## 5. Bộ 3 file PSD Full-Bleed khớp màu Mặt Trước ↔ Mặt Sau (`1_Photo_Full` & `4_Photos_Full 2×2`)
+## 5. Bộ 5 file PSD Full-Bleed tách riêng (`01` Đỏ đô–Kem · `02` Nâu–Vàng–Kem · `03` Đen · `04` Trắng · `05` Bạc)
 
-Theo chốt mới nhất của Seller (`"CỨ CHO ẢNH FULL PHẦN NÀY NHÉ"`, `"MẶT TRÊN ĐEN CHỮ BẠC THÌ MẶT DƯỚI BẠC CHỮ ĐEN"`, `"PHIÊN BẢN NÀY LÀ NGOÀI CÁI HỒNG KIA THÌ THÊM 2 CÁI NÀY NHÉ"`):
+Theo chốt rõ ràng từ Seller (`3 file đen / trắng / bạc riêng, 1 file kết hợp nâu–vàng–kem, cộng 1 file đỏ đô–kem gốc`; mỗi file đều khớp đảo màu Mặt Trước ↔ Mặt Sau, ảnh tràn full nửa trái, `1_Photo_Full` & `4_Photos_Full 2×2` chuyển 1 click):
 
-- **3 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`, đã cắt gọn vào lòng viền tím Printway — `0 px` tràn viền, `5.32%` ngoài viền trong suốt):**
+- **5 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`, cắt gọn trong lòng viền tím Printway — `0 px` tràn viền, `5.32%` ngoài viền trong suốt):**
 
-| File PSD (`04_psd_output\`) | Dung lượng | Mặt trước (cuống vé bên phải) | Mặt sau (nền & mực) | `Black & White` mặc định |
+| File PSD (`04_psd_output\`) | Dung lượng | Mặt trước (cuống vé phải) | Mặt sau (nền & mực) | `B&W` |
 |---|---|---|---|---|
-| **`MovieTicket_FullBleed_BurgundyCream_2Sides.psd`** | `10.33 MB` | Đỏ đô `#8E1728` · chữ Kem `#FFFBF7` / Hồng nhạt `#F2D5D9` | Kem `#F6EFE2` · chữ, gạch & tim Đỏ đô `#7B1826` | TẮT |
-| **`MovieTicket_FullBleed_BrownGoldCream_2Sides.psd`** | `10.33 MB` | Nâu Espresso `#342016` · chữ Kem `#F7F1E5` / Vàng `#D8B46C` | Kem `#F5EDE0` · chữ Nâu `#342016` · gạch/tim Vàng | TẮT |
-| **`MovieTicket_FullBleed_BlackWhiteSilver_2Sides.psd`** | `10.32 MB` | **Đen phay `#15171A` · chữ Bạc `#C4CBD4` / Trắng `#F2F4F7`** | **Bạc phay `#E3E6EA` · chữ, gạch & tim Đen `#14161A`** | **BẬT** |
+| **`MovieTicket_FullBleed_01_BurgundyCream_2Sides.psd`** | `10.33 MB` | Đỏ đô `#8E1728` · chữ Kem `#FFFBF7` / Hồng nhạt `#F2D5D9` | Kem `#F6EFE2` · chữ, gạch & tim Đỏ đô `#7B1826` | TẮT |
+| **`MovieTicket_FullBleed_02_BrownGoldCream_2Sides.psd`** | `10.33 MB` | Nâu Espresso `#342016` · chữ Kem `#F7F1E5` / Vàng `#D8B46C` | Kem `#F5EDE0` · chữ Nâu `#342016` · gạch/tim Vàng | TẮT |
+| **`MovieTicket_FullBleed_03_Black_2Sides.psd`** | `10.32 MB` | **Đen phay `#15171A` · chữ Bạc `#C4CBD4` / Trắng `#F2F4F7`** | **Bạc phay `#E3E6EA` · chữ, gạch & tim Đen `#14161A`** | **BẬT** |
+| **`MovieTicket_FullBleed_04_White_2Sides.psd`** | `10.31 MB` | **Trắng `#FAF9F6` · chữ Đen `#14161A` / Xám `#5A606A`** | **Đen phay `#15171A` · chữ, gạch & tim Trắng `#F5F6F8`** | **BẬT** |
+| **`MovieTicket_FullBleed_05_Silver_2Sides.psd`** | `10.32 MB` | **Bạc phay `#E3E6EA` · chữ Đen `#14161A` / Xám `#555C66`** | **Đen phay `#15171A` · chữ, gạch & tim Bạc `#D4DBE3`** | **BẬT** |
 
 - **Script dựng lại 1-click:** [`prepare_fullbleed_assets.py`](./prepare_fullbleed_assets.py) → [`build_fullbleed_wallet_psd.jsx`](./build_fullbleed_wallet_psd.jsx) / [`run_build_fullbleed_psd.bat`](./run_build_fullbleed_psd.bat)
 
@@ -129,12 +131,14 @@ Theo chốt mới nhất của Seller (`"CỨ CHO ẢNH FULL PHẦN NÀY NHÉ"`,
 1. Trong group **`PHOTOS (Chon 1_Photo_Full hoac 4_Photos_Full)`**, bật **`1_Photo_Full`** hoặc **`4_Photos_Full`** (4 ô lưới 2×2, rãnh `6px`) và tắt group còn lại.
 2. Thay ảnh khách vào từng layer **`PHOTO_N_IMAGE`** đang clip sẵn vào **`PHOTO_N_MASK`**.
 3. Chọn Headline / Venue trong `FRONT_TEXT`, sửa `Venue Address`, `Days Together`, `Couple Names (Front)`, và đồng bộ ngày kỷ niệm giữa **`Anniversary Date (Front)`** và **`Couple Names & Since Date (Back)`**.
-4. Với file `BlackWhiteSilver`, nếu in trực tiếp lên phôi Bạc thô Printway thì có thể tắt mắt **`Card_BG_Back (Silver Brushed - OFF for Raw Blank)`**.
+4. Với `03_Black`, nếu in mặt sau thẳng lên phôi Bạc thô Printway thì tắt mắt **`Card_BG_Back (Silver Brushed #E3E6EA)`**; tương tự với `04_White` / `05_Silver` nếu in mặt sau lên phôi Đen thô.
 5. Đảm bảo **`TEMPLATE_GUIDES (HIDE BEFORE EXPORT)`** đang **TẮT** trước khi xuất PNG-24 gửi xưởng Printway.
 
 ### Ảnh preview render thật từ Photoshop (`previews/full_bleed/`)
 
-- [`FULLBLEED_3_EDITIONS_SHOWCASE.png`](./previews/full_bleed/FULLBLEED_3_EDITIONS_SHOWCASE.png) — Bảng tổng hợp 3×2 cả 3 phối màu (`1 Photo` & `4 Photos`)
-- **Đỏ đô – Kem:** [`fb_01_burgundy_1photo.png`](./previews/full_bleed/fb_01_burgundy_1photo.png) · [`fb_02_burgundy_4photos.png`](./previews/full_bleed/fb_02_burgundy_4photos.png) · [`fb_07_burgundy_with_guides.png`](./previews/full_bleed/fb_07_burgundy_with_guides.png)
-- **Nâu – Vàng – Kem:** [`fb_03_brown_1photo.png`](./previews/full_bleed/fb_03_brown_1photo.png) · [`fb_04_brown_4photos.png`](./previews/full_bleed/fb_04_brown_4photos.png)
-- **Đen – Trắng – Bạc:** [`fb_05_black_silver_1photo.png`](./previews/full_bleed/fb_05_black_silver_1photo.png) · [`fb_06_black_silver_4photos.png`](./previews/full_bleed/fb_06_black_silver_4photos.png)
+- [`FULLBLEED_5_EDITIONS_SHOWCASE.png`](./previews/full_bleed/FULLBLEED_5_EDITIONS_SHOWCASE.png) — Bảng tổng hợp **5×2** (5 bản màu × `1 Photo` & `4 Photos`)
+- **01 Đỏ đô – Kem:** [`fb_01_burgundy_1photo.png`](./previews/full_bleed/fb_01_burgundy_1photo.png) · [`fb_02_burgundy_4photos.png`](./previews/full_bleed/fb_02_burgundy_4photos.png) · [`fb_11_burgundy_with_guides.png`](./previews/full_bleed/fb_11_burgundy_with_guides.png)
+- **02 Nâu – Vàng – Kem:** [`fb_03_brown_1photo.png`](./previews/full_bleed/fb_03_brown_1photo.png) · [`fb_04_brown_4photos.png`](./previews/full_bleed/fb_04_brown_4photos.png)
+- **03 Đen:** [`fb_05_black_1photo.png`](./previews/full_bleed/fb_05_black_1photo.png) · [`fb_06_black_4photos.png`](./previews/full_bleed/fb_06_black_4photos.png)
+- **04 Trắng:** [`fb_07_white_1photo.png`](./previews/full_bleed/fb_07_white_1photo.png) · [`fb_08_white_4photos.png`](./previews/full_bleed/fb_08_white_4photos.png)
+- **05 Bạc:** [`fb_09_silver_1photo.png`](./previews/full_bleed/fb_09_silver_1photo.png) · [`fb_10_silver_4photos.png`](./previews/full_bleed/fb_10_silver_4photos.png)

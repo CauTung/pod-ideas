@@ -168,10 +168,12 @@ Avoid:     Mismatched front/back dates, cramped tiny 6pt metadata unreadable at 
 
 ---
 
-## 11. Chốt 3 bộ phối màu khớp Mặt Trước ↔ Mặt Sau (`seller_color_match_1..3`)
+## 11. Chốt 5 file PSD Full-Bleed tách riêng (`seller_color_match_1..4`)
 
-- **Ảnh ghi chú Seller đã lưu:** [`seller_color_match_1.jpg`](./seller_color_match_1.jpg) · [`seller_color_match_2.png`](./seller_color_match_2.png) · [`seller_color_match_3.png`](./seller_color_match_3.png)
-- **Quy tắc khớp màu mặt trước ↔ mặt sau (đã dựng thành 3 file PSD Full-Bleed cắt gọn `0 px` tràn viền trong `04_psd_output\`):**
-  1. **Đỏ đô / Hồng – Kem:** Mặt trên `#8E1728` chữ Kem/Hồng nhạt ↔ Mặt dưới Kem `#F6EFE2` chữ Đỏ đô `#7B1826`.
-  2. **Nâu – Vàng – Kem:** Mặt trên `#342016` chữ Kem/Vàng ↔ Mặt dưới Kem `#F5EDE0` chữ Nâu `#342016`.
-  3. **Đen – Trắng – Bạc:** Mặt trên **Đen phay `#15171A` chữ Bạc/Trắng** ↔ Mặt dưới **Bạc phay `#E3E6EA` chữ Đen `#14161A`**.
+- **Ảnh ghi chú Seller đã lưu:** [`seller_color_match_1.jpg`](./seller_color_match_1.jpg) · [`seller_color_match_2.png`](./seller_color_match_2.png) · [`seller_color_match_3.png`](./seller_color_match_3.png) · [`seller_color_match_4.png`](./seller_color_match_4.png)
+- **Cấu trúc 5 file PSD Full-Bleed (cắt gọn `0 px` tràn viền trong lòng khung tím Printway tại `04_psd_output\`):**
+  1. `01_BurgundyCream` — Mặt trên Đỏ đô `#8E1728` chữ Kem/Hồng nhạt ↔ Mặt dưới Kem `#F6EFE2` chữ Đỏ đô `#7B1826`.
+  2. `02_BrownGoldCream` — **1 file kết hợp Nâu – Vàng – Kem:** Mặt trên Nâu `#342016` chữ Kem/Vàng ↔ Mặt dưới Kem `#F5EDE0` chữ Nâu `#342016`.
+  3. `03_Black` — **Đen** riêng: Mặt trên Đen phay `#15171A` chữ Bạc/Trắng ↔ Mặt dưới Bạc phay `#E3E6EA` chữ Đen `#14161A`.
+  4. `04_White` — **Trắng** riêng: Mặt trên Trắng `#FAF9F6` chữ Đen/Xám ↔ Mặt dưới Đen phay `#15171A` chữ Trắng `#F5F6F8`.
+  5. `05_Silver` — **Bạc** riêng: Mặt trên Bạc phay `#E3E6EA` chữ Đen/Xám ↔ Mặt dưới Đen phay `#15171A` chữ Bạc `#D4DBE3`.
