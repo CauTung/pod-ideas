@@ -1,33 +1,32 @@
-# Gemini Web Prompt Pack — Mẫu 21 Cozy Lifestyle Mockup Plates
+# Gemini Web Prompt Pack (v2 Realistic Flash & Rumpled 3D Fur) — Mẫu 21
 
-> **Lý do xuất gói:** `image-generator` (model `gemini-nano-banana-3`) vừa trả lỗi `HTTP 503 UNAVAILABLE` tạm quá tải ở cảnh 3 (`sage_wallet`). Đã dừng retry ngay (0 lượt gọi thêm) để tiết kiệm quota.
+> **Mục tiêu v2:** Bỏ hoàn toàn cảm giác `"flat / seamless / diffused daylight"` kiểu AI. Mọi prompt dùng **chụp flash điện thoại thật trong phòng ngủ**, **chăn lông dày nhăn gợn sóng cộm 3D có hõm bóng sâu**, dây đèn LED rối tự nhiên và sao kim tuyến bắt sáng flash thật.
 > **Tỷ lệ bắt buộc:** **`1:1`** (hình vuông)
 > **Thư mục lưu ảnh đích:** `projects/2026-12-24_seller_movie-ticket-wallet-card/03_psd_assets/mockups_mau21/scenes/`
-> **Không đính kèm thẻ / không vẽ chữ:** chỉ tạo **ảnh nền sạch (empty backdrop plate)** để script Python [build_mau21_mockups.py](./build_mau21_mockups.py) ghép chính xác 100% ảnh & chữ sắc nét từ `D:\Con Quạ\Mẫu 21\bg1..bg3.png`.
-> **Lưu ý watermark:** Trước khi tải ảnh từ Gemini Web, hãy kiểm tra `Settings > Media Watermark` (nếu tài khoản có tùy chọn tắt).
+> **Lưu ý watermark:** Kiểm tra `Settings > Media Watermark` trước khi tải ảnh từ Gemini Web.
 
 ---
 
-## Prompt 1 — Cảnh 3: Ví da hồng nhạt + chăn lông cừu xanh sage (lưu tên `scene_03_sage_wallet.png`)
+## Prompt 1 — Cảnh 3: Ví da hồng nhạt + chăn lông cừu xanh sage nhăn gợn sóng thật (`scene_03_sage_wallet.png`)
 
 ```prompt
-Overhead straight-down square 1:1 flatlay photograph of a completely flat, seamless dusty sage-green (#8FA19A) curly plush sherpa fleece blanket filling the entire frame evenly, with NO folded fabric rings, NO wreaths, and NO seams. Delicate thin silver-wire warm amber (#FFD27D) micro-LED fairy string lights drape organically across the upper-left corner, along the top edge, and curving loosely along the bottom edge, casting soft golden bokeh glows on the plush fibers. Resting along the rightmost third of the frame is a sleek, empty soft blush-tan (#E3C5BC) smooth pebbled-leather clutch wallet tilted about 14 degrees clockwise: its clean stitched straight pocket edge faces left toward the center of the blanket, with a small rounded leather strap flap, metallic silver snap button, and small silver D-ring visible on the right side of the wallet. The wallet is empty with NO cards inside it, and the entire left two-thirds of the dusty sage-green fleece blanket is completely open and empty with NO cards, NO paper, NO photos, NO text, NO logos, and NO watermark. Soft natural overhead diffused daylight blended with cozy warm LED fairy light glow.
+Candid overhead smartphone flash photograph taken in a real cozy bedroom of a thick, heavily rumpled dusty sage-green (#8FA19A) curly plush sherpa fleece blanket with chunky irregular wavy folds, raised puffy tufts, and deep dark shadowed creases between the waves (NOT flat, NOT smooth). Tangled thin silver-wire warm amber micro-LED fairy string lights wind organically across the top-left, upper edge, and bottom folds with intense glowing warm white-yellow cores casting natural glare onto surrounding fleece fibers. Along the rightmost third of the frame sits an empty soft blush-tan (#E3C5BC) smooth pebbled-leather bifold clutch wallet tilted about 14 degrees clockwise, pressed slightly into the bumpy fleece with a crisp dark shadow underneath: its stitched straight pocket edge faces left, showing a small rounded leather strap flap, silver snap button, and silver D-ring on the right flap. The left two-thirds of the rumpled sage blanket is completely empty with NO cards, NO paper, NO photos, NO text, NO logos, and NO watermark. Authentic direct on-camera phone flash contrast mixed with warm room light and subtle natural grain.
 ```
 
 ---
 
-## Prompt 2 — Cảnh 4: Cận cảnh chăn lông cừu xanh sage + đèn ấm lung linh (lưu tên `scene_04_sage_cozy.png`)
+## Prompt 2 — Cảnh 4: Cận cảnh chăn lông cừu xanh sage cộm 3D + đèn rối flash thật (`scene_04_sage_cozy.png`)
 
 ```prompt
-Slightly closer overhead straight-down square 1:1 flatlay photograph of a completely flat, seamless dusty sage-green (#8FA19A) curly plush sherpa fleece blanket filling the entire frame evenly (NO folded fabric rings, NO wreaths, NO seams). Thin copper-wire warm amber (#FFD27D) micro-LED fairy string lights curve softly along the top-center, left edge, and bottom corners, producing dreamy warm glowing bokeh halos over the soft fleece texture. One small flat matte gold foil (#D9B25B) five-point star confetti piece sits near the bottom-right corner. The entire central area is completely open empty plush fleece with NO cards, NO paper, NO photos, NO text, NO logos, and NO watermark. Soft diffused natural overhead light mixed with cozy warm golden ambient glow.
+Slightly closer candid overhead smartphone flash photograph of a thick, deeply rumpled dusty sage-green (#8FA19A) curly plush sherpa fleece blanket with chunky uneven wavy mounds, pinched fabric folds, raised bright fleece ridges, and deep shadowed valleys. Tangled thin silver-wire warm amber micro-LED fairy string lights wind loosely across the top-center, left edge, and bottom creases with bright glowing warm white-amber bulbs reflecting on nearby curly hairs. One small glossy metallic gold foil five-point star confetti piece sits nestled inside the lower-right fold catching bright flash reflection. Completely open center space with NO cards, NO paper, NO photos, NO text, NO logos, and NO watermark. Direct on-camera phone flash exposure, punchy real-photo contrast, deep natural shadows, and subtle film grain.
 ```
 
 ---
 
-## Prompt 3 (Tùy chọn nâng cấp) — Cảnh 1 phẳng tự nhiên hơn, bỏ nếp gấp bát giác (lưu đè `scene_01_sage_stars.png`)
+## Prompt 3 (Tùy chọn nâng cấp Cảnh 1) — Chăn lông cừu xanh sage gợn sóng tự nhiên, bỏ vòng bát giác (`scene_01_sage_stars.png`)
 
 ```prompt
-Overhead straight-down square 1:1 flatlay photograph of a completely flat, seamless dusty sage-green (#8FA19A) curly plush sherpa fleece blanket filling the entire frame edge to edge, with NO folded fabric rings, NO raised wrinkles, NO wreaths, and NO borders. Delicate thin copper-wire warm amber (#FFD27D) micro-LED fairy string lights wind organically across the outer edges and corners, casting rich warm glowing bokeh bursts onto the fleece fibers. Six to seven small flat matte metallic gold foil (#D9B25B) five-point star confetti pieces rest casually near the top, bottom, and side edges. The entire middle space is completely empty open plush fleece with NO cards, NO paper, NO photos, NO text, NO logos, and NO watermark. Soft natural overhead diffused daylight blended with gentle warm amber fairy light glow.
+Candid overhead smartphone flash photograph of a thick, heavily rumpled, bunched-up dusty sage-green (#8FA19A) curly plush sherpa fleece blanket filling the entire 1:1 frame with natural irregular wavy folds, puffy clumps, and deep shadowed crevices (NO circular or octagonal folded rings). Tangled silver-wire warm amber micro-LED fairy string lights weave organically around the outer edges and corners with bright warm cores casting golden sheen on the plush texture. Six small glossy metallic gold foil five-point star confetti pieces sit nestled unevenly among the folds near the outer edges, catching sharp camera flash reflections. Empty central area with NO cards, NO paper, NO photos, NO text, NO logos, and NO watermark. Direct smartphone flash contrast with authentic room-light shadow depth and subtle grain.
 ```
 
 ---
@@ -38,8 +37,8 @@ Overhead straight-down square 1:1 flatlay photograph of a completely flat, seaml
    ~~~powershell
    python "plugins\pod-idea-studio\skills\seller-idea-remix\scripts\gemini_web_helper.py" copy --pack "projects\2026-12-24_seller_movie-ticket-wallet-card\03_psd_assets\mockups_mau21\gemini_web_prompt_pack.md" --index 1 --open-folder "projects\2026-12-24_seller_movie-ticket-wallet-card\03_psd_assets\mockups_mau21\scenes" --open-url
    ~~~
-2. Sau khi tải xong 2 ảnh (`scene_03_sage_wallet.png` & `scene_04_sage_cozy.png`) từ Gemini Web vào `Downloads`:
+2. Sau khi tải xong 2 ảnh (`scene_03_sage_wallet.png` & `scene_04_sage_cozy.png`) vào `Downloads`:
    ~~~powershell
    python "plugins\pod-idea-studio\skills\seller-idea-remix\scripts\gemini_web_helper.py" collect --dest "projects\2026-12-24_seller_movie-ticket-wallet-card\03_psd_assets\mockups_mau21\scenes\scene_03_sage_wallet.png" --dest "projects\2026-12-24_seller_movie-ticket-wallet-card\03_psd_assets\mockups_mau21\scenes\scene_04_sage_cozy.png"
    ~~~
-3. Sau khi ảnh nằm trong `scenes/`, báo mình chạy lại [build_mau21_mockups.py](./build_mau21_mockups.py) (và tinh chỉnh góc nhét mép ví da cho cảnh 3) để xuất đủ **12/12 PNG** vào `D:\Con Quạ\Mẫu 21\mockups\`.
+3. Sau khi ảnh nằm trong `scenes/`, báo mình chạy lại [build_mau21_mockups.py](./build_mau21_mockups.py) để xuất đủ **12/12 PNG v2** vào `D:\Con Quạ\Mẫu 21\mockups\`.
