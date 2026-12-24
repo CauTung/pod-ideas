@@ -110,19 +110,20 @@
 
 ---
 
-## 5. Bộ 5 file PSD Full-Bleed tách riêng (`01` Đỏ đô–Kem · `02` Nâu–Vàng–Kem · `03` Đen · `04` Trắng · `05` Bạc)
+## 5. Bộ 6 file PSD Full-Bleed tách riêng (`01` Đỏ đô–Kem · `02` Nâu–Vàng–Kem · `03` Đen · `04` Trắng · `05` Bạc · `06` Kem–Vàng–Nâu đảo màu)
 
-Theo chốt rõ ràng từ Seller (`3 file đen / trắng / bạc riêng, 1 file kết hợp nâu–vàng–kem, cộng 1 file đỏ đô–kem gốc`; mỗi file đều khớp đảo màu Mặt Trước ↔ Mặt Sau, ảnh tràn full nửa trái, `1_Photo_Full` & `4_Photos_Full 2×2` chuyển 1 click):
+Theo chốt rõ ràng từ Seller (`3 file đen / trắng / bạc riêng, 1 file kết hợp nâu–vàng–kem, 1 file đỏ đô–kem gốc, và bổ sung 1 file đảo màu của nâu–vàng–kem`; mỗi file đều khớp đảo màu Mặt Trước ↔ Mặt Sau, ảnh tràn full nửa trái, `1_Photo_Full` & `4_Photos_Full 2×2` chuyển 1 click):
 
-- **5 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`, cắt gọn trong lòng viền tím Printway — `0 px` tràn viền, `5.32%` ngoài viền trong suốt):**
+- **6 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`, cắt gọn trong lòng viền tím Printway — `0 px` tràn viền, `5.32%` ngoài viền trong suốt, đồng nhất `structural_sig = 179c14ff4662d913`):**
 
 | File PSD (`04_psd_output\`) | Dung lượng | Mặt trước (cuống vé phải) | Mặt sau (nền & mực) | `B&W` |
 |---|---|---|---|---|
 | **`MovieTicket_FullBleed_01_BurgundyCream_2Sides.psd`** | `10.33 MB` | Đỏ đô `#8E1728` · chữ Kem `#FFFBF7` / Hồng nhạt `#F2D5D9` | Kem `#F6EFE2` · chữ, gạch & tim Đỏ đô `#7B1826` | TẮT |
 | **`MovieTicket_FullBleed_02_BrownGoldCream_2Sides.psd`** | `10.33 MB` | Nâu Espresso `#342016` · chữ Kem `#F7F1E5` / Vàng `#D8B46C` | Kem `#F5EDE0` · chữ Nâu `#342016` · gạch/tim Vàng | TẮT |
 | **`MovieTicket_FullBleed_03_Black_2Sides.psd`** | `10.32 MB` | **Đen phay `#15171A` · chữ Bạc `#C4CBD4` / Trắng `#F2F4F7`** | **Bạc phay `#E3E6EA` · chữ, gạch & tim Đen `#14161A`** | **BẬT** |
-| **`MovieTicket_FullBleed_04_White_2Sides.psd`** | `10.31 MB` | **Trắng `#FAF9F6` · chữ Đen `#14161A` / Xám `#5A606A`** | **Đen phay `#15171A` · chữ, gạch & tim Trắng `#F5F6F8`** | **BẬT** |
+| **`MovieTicket_FullBleed_04_White_2Sides.psd`** | `10.33 MB` | **Trắng `#FAF9F6` · chữ Đen `#14161A` / Xám `#5A606A`** | **Đen phay `#15171A` · chữ, gạch & tim Trắng `#F5F6F8`** | **BẬT** |
 | **`MovieTicket_FullBleed_05_Silver_2Sides.psd`** | `10.32 MB` | **Bạc phay `#E3E6EA` · chữ Đen `#14161A` / Xám `#555C66`** | **Đen phay `#15171A` · chữ, gạch & tim Bạc `#D4DBE3`** | **BẬT** |
+| **`MovieTicket_FullBleed_06_CreamGoldBrown_2Sides.psd`** | `10.32 MB` | **Kem `#F4ECDE` · chữ Nâu Espresso `#342016` / Vàng cổ `#A87E34` · đường xé Vàng cổ · khía rách Nâu** | **Nâu phay `#342016` · chữ Kem `#F7F1E5` · gạch & tim Vàng `#D8B46C`** | TẮT |
 
 - **Script dựng lại 1-click:** [`prepare_fullbleed_assets.py`](./prepare_fullbleed_assets.py) → [`build_fullbleed_wallet_psd.jsx`](./build_fullbleed_wallet_psd.jsx) / [`run_build_fullbleed_psd.bat`](./run_build_fullbleed_psd.bat)
 
@@ -136,9 +137,10 @@ Theo chốt rõ ràng từ Seller (`3 file đen / trắng / bạc riêng, 1 file
 
 ### Ảnh preview render thật từ Photoshop (`previews/full_bleed/`)
 
-- [`FULLBLEED_5_EDITIONS_SHOWCASE.png`](./previews/full_bleed/FULLBLEED_5_EDITIONS_SHOWCASE.png) — Bảng tổng hợp **5×2** (5 bản màu × `1 Photo` & `4 Photos`)
+- [`FULLBLEED_6_EDITIONS_SHOWCASE.jpg`](./previews/full_bleed/FULLBLEED_6_EDITIONS_SHOWCASE.jpg) — Bảng tổng hợp **6×2** (6 bản màu × `1 Photo` & `4 Photos`)
 - **01 Đỏ đô – Kem:** [`fb_01_burgundy_1photo.png`](./previews/full_bleed/fb_01_burgundy_1photo.png) · [`fb_02_burgundy_4photos.png`](./previews/full_bleed/fb_02_burgundy_4photos.png) · [`fb_11_burgundy_with_guides.png`](./previews/full_bleed/fb_11_burgundy_with_guides.png)
 - **02 Nâu – Vàng – Kem:** [`fb_03_brown_1photo.png`](./previews/full_bleed/fb_03_brown_1photo.png) · [`fb_04_brown_4photos.png`](./previews/full_bleed/fb_04_brown_4photos.png)
 - **03 Đen:** [`fb_05_black_1photo.png`](./previews/full_bleed/fb_05_black_1photo.png) · [`fb_06_black_4photos.png`](./previews/full_bleed/fb_06_black_4photos.png)
 - **04 Trắng:** [`fb_07_white_1photo.png`](./previews/full_bleed/fb_07_white_1photo.png) · [`fb_08_white_4photos.png`](./previews/full_bleed/fb_08_white_4photos.png)
 - **05 Bạc:** [`fb_09_silver_1photo.png`](./previews/full_bleed/fb_09_silver_1photo.png) · [`fb_10_silver_4photos.png`](./previews/full_bleed/fb_10_silver_4photos.png)
+- **06 Kem – Vàng – Nâu (đảo màu `02`):** [`fb_12_cream_brown_1photo.png`](./previews/full_bleed/fb_12_cream_brown_1photo.png) · [`fb_13_cream_brown_4photos.png`](./previews/full_bleed/fb_13_cream_brown_4photos.png)

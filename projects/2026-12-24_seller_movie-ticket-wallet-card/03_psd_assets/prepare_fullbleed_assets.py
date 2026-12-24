@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Prepare die-cut-clipped full-bleed assets & ES3 manifest for all 5 matched color editions.
+"""Prepare die-cut-clipped full-bleed assets & ES3 manifest for all 6 matched color editions.
 
 Extracts exact pixel-accurate FRONT & BACK purple rounded-corner interior masks directly from
 `assets/guides_overlay.png` (Printway 1022x1288 @ 300 DPI) so ZERO pixels ever overflow outside
 the template's purple die-cut boundary (area outside the rounded cards is 100% transparent).
 
-5 Matched Front <-> Back Editions:
+6 Matched Front <-> Back Editions:
   1. Burgundy <-> Cream:      Front Deep Burgundy (#8E1728) stub + Cream ink   <-> Back Cream (#F6EFE2) + Burgundy (#7B1826) ink
   2. Brown <-> Gold/Cream:    Front Espresso (#342016) stub + Gold/Cream ink   <-> Back Cream (#F5EDE0) + Espresso (#342016) ink
   3. Black <-> Silver:        Front Obsidian (#15171A) stub + Silver/White     <-> Back Brushed Silver (#E3E6EA) + Black (#14161A) ink
   4. White <-> Black:         Front Matte White (#FAF9F6) stub + Black/Gray    <-> Back Obsidian (#15171A) + White (#F5F6F8) ink
   5. Silver <-> Black:        Front Brushed Silver (#E3E6EA) stub + Black/Gray <-> Back Obsidian (#15171A) + Silver (#D4DBE3) ink
+  6. Cream <-> Gold/Brown:    Front Warm Cream (#F4ECDE) stub + Antique Gold (#A87E34) / Espresso (#342016) ink <-> Back Brushed Espresso (#342016) + Warm Cream (#F7F1E5) ink & Gold (#D8B46C) accents
 """
 
 from __future__ import annotations
@@ -360,6 +361,31 @@ def main() -> None:
     Image.new("RGBA", (854, 3), (197, 203, 211, 255)).save(FB_DIR / "back_hairline_silver.png", "PNG", optimize=True)
     heart_silver_pos = build_heart_icon((197, 203, 211), FB_DIR / "heart_silver.png")
 
+    # 6c. Cream (#F4ECDE) <-> Gold/Brown (#342016) Edition (exact Front <-> Back inversion of 02_BrownGoldCream)
+    cr_stub_img = make_matte_parchment(W - PERF_X, HALF_H, (244, 236, 222), seed=81)
+    cs_arr = np.asarray(cr_stub_img, dtype=np.float32)
+    cfx = np.clip(np.arange(W - PERF_X, dtype=np.float32) / 28.0, 0.0, 1.0)
+    cs_arr *= (0.95 + 0.05 * cfx)[None, :, None]
+    cr_stub_img = Image.fromarray(np.clip(cs_arr, 0, 255).astype(np.uint8), mode="RGB")
+    cr_stub_box = save_tight_rgba(
+        mask_image_surface(cr_stub_img, (PERF_X, 0), front_mask, x_min=PERF_X, x_max=W),
+        FB_DIR / "bg_cream_stub_fb.png",
+    )
+    cr_base_img = make_matte_parchment(PERF_X, HALF_H, (244, 236, 222), seed=82)
+    cr_base_box = save_tight_rgba(
+        mask_image_surface(cr_base_img, (0, 0), front_mask, x_min=0, x_max=PERF_X),
+        FB_DIR / "bg_cream_photo_base_fb.png",
+    )
+    br_back_img = make_brushed_metal(W, HALF_H, (52, 32, 22), grain_amp=2.6, sheen_amp=12.0, seed=83)
+    br_back_box = save_tight_rgba(
+        mask_image_surface(br_back_img, (0, HALF_H), back_mask),
+        FB_DIR / "bg_brown_back_fb.png",
+    )
+    perf_antique_gold_pos = build_perforation((168, 126, 52), FB_DIR / "perforation_antique_gold_fb.png")
+    ne_box = build_inward_notches((52, 32, 22, 235), fy0, fy1, front_mask, FB_DIR / "notches_espresso_fb.png")
+    Image.new("RGBA", (854, 3), (216, 180, 108, 255)).save(FB_DIR / "back_hairline_gold_bright.png", "PNG", optimize=True)
+    heart_gold_bright_pos = build_heart_icon((216, 180, 108), FB_DIR / "heart_gold_bright.png")
+
     # 7. Corner-free interior crop of Brown 1-photo from concept_01.png
     c1 = Image.open(CONCEPT_01).convert("RGB")
     c1.crop((162, 202, 456, 536)).save(FB_DIR / "demo_fb_brown_1photo.png", "PNG", optimize=True)
@@ -401,6 +427,13 @@ def main() -> None:
         f"  heartWhitePos: [{heart_white_pos[0]}, {heart_white_pos[1]}],",
         "  hairlineSilverPos: [84, 796],",
         f"  heartSilverPos: [{heart_silver_pos[0]}, {heart_silver_pos[1]}],",
+        f"  creamStubPos: [{cr_stub_box[0]}, {cr_stub_box[1]}],",
+        f"  creamPhotoBasePos: [{cr_base_box[0]}, {cr_base_box[1]}],",
+        f"  brownBackPos: [{br_back_box[0]}, {br_back_box[1]}],",
+        f"  perfAntiqueGoldPos: [{perf_antique_gold_pos[0]}, {perf_antique_gold_pos[1]}],",
+        f"  notchesEspressoPos: [{ne_box[0]}, {ne_box[1]}],",
+        "  hairlineGoldBrightPos: [84, 796],",
+        f"  heartGoldBrightPos: [{heart_gold_bright_pos[0]}, {heart_gold_bright_pos[1]}],",
         "  grid4: [",
     ]
     for i, (fname, x0, y0, x1, y1) in enumerate(slot_boxes):
@@ -411,7 +444,7 @@ def main() -> None:
         "};",
     ]
     (FB_DIR / "fullbleed_manifest.jsxinc").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"[DONE] Saved 3-edition die-cut-clipped full-bleed assets to {FB_DIR}")
+    print(f"[DONE] Saved 6-edition die-cut-clipped full-bleed assets to {FB_DIR}")
 
 
 if __name__ == "__main__":

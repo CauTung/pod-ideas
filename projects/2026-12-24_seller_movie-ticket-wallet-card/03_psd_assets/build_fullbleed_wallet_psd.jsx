@@ -10,8 +10,9 @@
  *   3. MovieTicket_FullBleed_03_Black_2Sides.psd
  *   4. MovieTicket_FullBleed_04_White_2Sides.psd
  *   5. MovieTicket_FullBleed_05_Silver_2Sides.psd
+ *   6. MovieTicket_FullBleed_06_CreamGoldBrown_2Sides.psd
  *
- * All 5 PSDs share identical structural layer hierarchy on Printway 1022 x 1288 px @ 300 DPI:
+ * All 6 PSDs share identical structural layer hierarchy on Printway 1022 x 1288 px @ 300 DPI:
  *   - 1_Photo_Full (ON default) & 4_Photos_Full 2x2 grid (1-click toggle)
  *   - Clipped Black & White adjustment layer on PHOTOS (OFF in Brown, ON in Silver)
  *   - All 3 Seller headlines + all 3 Seller venue labels as LIVE editable Text layers
@@ -762,6 +763,36 @@
                 preview1Photo: "fb_09_silver_1photo.png",
                 preview4Photos: "fb_10_silver_4photos.png",
                 previewGuides: null
+            },
+            {
+                id: "FB_06_CREAM_BROWN",
+                psdName: "MovieTicket_FullBleed_06_CreamGoldBrown_2Sides.psd",
+                backBgFile: "bg_brown_back_fb.png",
+                backBgLayerName: "Card_BG_Back (Espresso Brown #342016)",
+                backBgPos: FULLBLEED_MANIFEST.brownBackPos,
+                backInk: [247, 241, 229],
+                heartPath: fbFolder.fsName + "/heart_gold_bright.png",
+                heartPos: FULLBLEED_MANIFEST.heartGoldBrightPos,
+                hairlinePath: fbFolder.fsName + "/back_hairline_gold_bright.png",
+                hairlinePos: FULLBLEED_MANIFEST.hairlineGoldBrightPos,
+                photoBaseFile: "bg_cream_photo_base_fb.png",
+                photoBasePos: FULLBLEED_MANIFEST.creamPhotoBasePos,
+                stubBgFile: "bg_cream_stub_fb.png",
+                stubBgPos: FULLBLEED_MANIFEST.creamStubPos,
+                perfPath: fbFolder.fsName + "/perforation_antique_gold_fb.png",
+                perfPos: FULLBLEED_MANIFEST.perfAntiqueGoldPos,
+                notchesFile: "notches_espresso_fb.png",
+                notchesPos: FULLBLEED_MANIFEST.notchesEspressoPos,
+                labelColor: [168, 126, 52],
+                valueColor: [52, 32, 22],
+                namesColor: [52, 32, 22],
+                gutterFile: "gutter_2x2_cream.png",
+                gutterPos: FULLBLEED_MANIFEST.gutterCreamPos,
+                full1DemoPath: fbFolder.fsName + "/demo_fb_brown_1photo.png",
+                bwDefaultOn: false,
+                preview1Photo: "fb_12_cream_brown_1photo.png",
+                preview4Photos: "fb_13_cream_brown_4photos.png",
+                previewGuides: null
             }
         ];
 
@@ -773,7 +804,7 @@
         logLines.push("STATUS: OK");
         writeUtf8File(logFile, logLines.join("\r\n") + "\r\n");
         if (!isSilent) {
-            alert("Hoan tat dung 2 file PSD Full-Bleed!\n" + outFolder.fsName);
+            alert("Hoan tat dung 6 file PSD Full-Bleed!\n" + outFolder.fsName);
         }
     } catch (err) {
         logLines.push("STATUS: ERROR");

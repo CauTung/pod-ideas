@@ -33,6 +33,13 @@ var FULLBLEED_MANIFEST = {
   heartWhitePos: [898, 724],
   hairlineSilverPos: [84, 796],
   heartSilverPos: [898, 724],
+  creamStubPos: [552, 10],
+  creamPhotoBasePos: [11, 10],
+  brownBackPos: [11, 654],
+  perfAntiqueGoldPos: [547, 29],
+  notchesEspressoPos: [535, 10],
+  hairlineGoldBrightPos: [84, 796],
+  heartGoldBrightPos: [898, 724],
   grid4: [
     { file: "mask_fb_4photos_tl.png", box: [11, 10, 278, 319] },
     { file: "mask_fb_4photos_tr.png", box: [284, 10, 552, 319] },
