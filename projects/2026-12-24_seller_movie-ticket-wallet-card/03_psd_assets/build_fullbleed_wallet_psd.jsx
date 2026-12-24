@@ -177,7 +177,7 @@
         }
     }
 
-    function placePhotoCoverInBox(doc, group, fileObj, layerName, boxX0, boxY0, boxX1, boxY1, clipToBase) {
+    function placePhotoCoverInBox(doc, group, fileObj, layerName, boxX0, boxY0, boxX1, boxY1, clipToBase, yBiasFrac) {
         if (!fileObj.exists) {
             throw new Error("Missing demo photo: " + fileObj.fsName);
         }
@@ -193,7 +193,7 @@
             }
             var sw = srcDoc.width.as("px");
             var sh = srcDoc.height.as("px");
-            var scale = Math.max(boxW / sw, boxH / sh) * 1.02;
+            var scale = Math.max(boxW / sw, boxH / sh) * 1.03;
             var nw = Math.max(1, Math.round(sw * scale));
             var nh = Math.max(1, Math.round(sh * scale));
             srcDoc.resizeImage(UnitValue(nw, "px"), UnitValue(nh, "px"), DPI, ResampleMethod.BICUBICAUTOMATIC);
@@ -207,7 +207,7 @@
             var curCx = (b[0].as("px") + b[2].as("px")) / 2.0;
             var curCy = (b[1].as("px") + b[3].as("px")) / 2.0;
             var tgtCx = (boxX0 + boxX1) / 2.0;
-            var tgtCy = (boxY0 + boxY1) / 2.0;
+            var tgtCy = (boxY0 + boxY1) / 2.0 + (yBiasFrac ? boxH * yBiasFrac : 0);
             dup.translate(UnitValue(tgtCx - curCx, "px"), UnitValue(tgtCy - curCy, "px"));
 
             moveToGroup(dup, group, true);
@@ -315,7 +315,7 @@
             backBgGroup.name = "BACK_BG";
             placePngAt(
                 doc, backBgGroup,
-                new File(assetsFolder.fsName + "/" + cfg.backBgFile),
+                new File(fbFolder.fsName + "/" + cfg.backBgFile),
                 cfg.backBgLayerName,
                 cfg.backBgPos[0], cfg.backBgPos[1],
                 true
@@ -361,19 +361,19 @@
             frontGroup.name = "FRONT";
             frontGroup.move(backGroup, ElementPlacement.PLACEBEFORE);
 
-            // 2a. FRONT_BG
+            // 2a. FRONT_BG (clipped strictly inside Printway purple die-cut)
             var frontBgGroup = frontGroup.layerSets.add();
             frontBgGroup.name = "FRONT_BG";
             placePngAt(
                 doc, frontBgGroup,
-                new File(assetsFolder.fsName + "/" + cfg.photoBaseFile),
+                new File(fbFolder.fsName + "/" + cfg.photoBaseFile),
                 "Photo_Zone_Base_BG",
                 cfg.photoBasePos[0], cfg.photoBasePos[1],
                 true
             );
             placePngAt(
                 doc, frontBgGroup,
-                new File(assetsFolder.fsName + "/" + cfg.stubBgFile),
+                new File(fbFolder.fsName + "/" + cfg.stubBgFile),
                 "Stub_BG_Front",
                 cfg.stubBgPos[0], cfg.stubBgPos[1],
                 true
@@ -411,7 +411,7 @@
                 doc, grid4Group,
                 new File(fbFolder.fsName + "/" + cfg.gutterFile),
                 "Grid_2x2_Gutter_BG",
-                0, 0,
+                cfg.gutterPos[0], cfg.gutterPos[1],
                 true
             );
             var slotNames = ["Slot_1_TopLeft", "Slot_2_TopRight", "Slot_3_BottomLeft", "Slot_4_BottomRight"];
@@ -435,7 +435,8 @@
                     new File(demosFolder.fsName + "/demo_brown_slot" + (i + 1) + ".png"),
                     "PHOTO_" + (i + 1) + "_IMAGE",
                     sb[0], sb[1], sb[2], sb[3],
-                    true
+                    true,
+                    0.0
                 );
             }
             grid4Group.visible = false;
@@ -458,7 +459,7 @@
             );
             placePngAt(
                 doc, perfGroup,
-                new File(assetsFolder.fsName + "/" + cfg.notchesFile),
+                new File(fbFolder.fsName + "/" + cfg.notchesFile),
                 "Ticket_Tear_Notches",
                 cfg.notchesPos[0], cfg.notchesPos[1],
                 true
@@ -612,26 +613,27 @@
             {
                 id: "FB_BROWN",
                 psdName: "MovieTicket_FullBleed_BrownGoldCream_2Sides.psd",
-                backBgFile: "bg_cream_back.png",
+                backBgFile: "bg_cream_back_fb.png",
                 backBgLayerName: "Card_BG_Back (Cream)",
-                backBgPos: TICKET_MANIFEST.bgCreamBack,
+                backBgPos: FULLBLEED_MANIFEST.creamBackPos,
                 backInk: [52, 32, 22],
                 heartFile: "heart_gold.png",
                 heartPos: TICKET_MANIFEST.heartGold,
                 hairlineFile: "back_hairline_gold.png",
                 hairlinePos: TICKET_MANIFEST.hairlineGold,
-                photoBaseFile: "bg_brown_photo_base.png",
-                photoBasePos: TICKET_MANIFEST.bgBrownPhotoBase,
-                stubBgFile: "bg_brown_stub_front.png",
-                stubBgPos: TICKET_MANIFEST.bgBrownStub,
+                photoBaseFile: "bg_brown_photo_base_fb.png",
+                photoBasePos: FULLBLEED_MANIFEST.brownPhotoBasePos,
+                stubBgFile: "bg_brown_stub_fb.png",
+                stubBgPos: FULLBLEED_MANIFEST.brownStubPos,
                 perfFile: "perforation_gold.png",
                 perfPos: TICKET_MANIFEST.perfGold,
-                notchesFile: "notches_brown.png",
-                notchesPos: TICKET_MANIFEST.notchesBrown,
+                notchesFile: "notches_brown_fb.png",
+                notchesPos: FULLBLEED_MANIFEST.notchesBrownPos,
                 labelColor: [216, 180, 108],
                 valueColor: [247, 241, 229],
                 namesColor: [247, 241, 229],
                 gutterFile: "gutter_2x2_cream.png",
+                gutterPos: FULLBLEED_MANIFEST.gutterCreamPos,
                 full1DemoPath: fbFolder.fsName + "/demo_fb_brown_1photo.png",
                 bwDefaultOn: false,
                 preview1Photo: "fb_01_brown_1photo_default.png",
@@ -641,26 +643,27 @@
             {
                 id: "FB_SILVER",
                 psdName: "MovieTicket_FullBleed_BlackWhiteSilver_2Sides.psd",
-                backBgFile: "bg_silver_back.png",
+                backBgFile: "bg_silver_back_fb.png",
                 backBgLayerName: "Card_BG_Back (Silver Brushed - OFF for Raw Blank)",
-                backBgPos: TICKET_MANIFEST.bgSilverBack,
+                backBgPos: FULLBLEED_MANIFEST.silverBackPos,
                 backInk: [20, 22, 26],
                 heartFile: "heart_black.png",
                 heartPos: TICKET_MANIFEST.heartBlack,
                 hairlineFile: "back_hairline_black.png",
                 hairlinePos: TICKET_MANIFEST.hairlineBlack,
-                photoBaseFile: "bg_silver_full_front.png",
-                photoBasePos: TICKET_MANIFEST.bgSilverFullFront,
-                stubBgFile: "bg_silver_stub_front.png",
-                stubBgPos: TICKET_MANIFEST.bgSilverStub,
+                photoBaseFile: "bg_silver_photo_base_fb.png",
+                photoBasePos: FULLBLEED_MANIFEST.silverPhotoBasePos,
+                stubBgFile: "bg_silver_stub_fb.png",
+                stubBgPos: FULLBLEED_MANIFEST.silverStubPos,
                 perfFile: "perforation_black.png",
                 perfPos: TICKET_MANIFEST.perfBlack,
-                notchesFile: "notches_silver.png",
-                notchesPos: TICKET_MANIFEST.notchesSilver,
+                notchesFile: "notches_silver_fb.png",
+                notchesPos: FULLBLEED_MANIFEST.notchesSilverPos,
                 labelColor: [85, 92, 102],
                 valueColor: [20, 22, 26],
                 namesColor: [20, 22, 26],
                 gutterFile: "gutter_2x2_silver.png",
+                gutterPos: FULLBLEED_MANIFEST.gutterSilverPos,
                 full1DemoPath: demosFolder.fsName + "/demo_silver_1photo.png",
                 bwDefaultOn: true,
                 preview1Photo: "fb_03_silver_1photo_default.png",

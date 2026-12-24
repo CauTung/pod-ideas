@@ -114,9 +114,9 @@
 
 Theo chốt mới của Seller (`"CỨ CHO ẢNH FULL PHẦN NÀY NHÉ"` — không khung phim, không viền đen, không nền mờ):
 
-- **2 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`):**
-  1. **`MovieTicket_FullBleed_BrownGoldCream_2Sides.psd`** (`10.81 MB`) — Nâu Espresso – Vàng Champagne – Kem (`Black & White` **TẮT** mặc định).
-  2. **`MovieTicket_FullBleed_BlackWhiteSilver_2Sides.psd`** (`11.66 MB`) — Đen Obsidian – Trắng – Bạc Phay (`Black & White` **BẬT** mặc định, có thể tắt nền bạc nếu in lên phôi Bạc thô Printway).
+- **2 file PSD đầu ra (`04_psd_output\` — gitignored, `1022 × 1288 px @ 300 DPI`, `58 layer / 17 group / 20 Live Text / 6 Clipping Mask`, đã cắt gọn hoàn toàn vào lòng viền tím Printway — `0 px` tràn viền, `5.32%` ngoài viền trong suốt):**
+  1. **`MovieTicket_FullBleed_BrownGoldCream_2Sides.psd`** (`10.33 MB`) — Nâu Espresso – Vàng Champagne – Kem (`Black & White` **TẮT** mặc định).
+  2. **`MovieTicket_FullBleed_BlackWhiteSilver_2Sides.psd`** (`10.31 MB`) — Đen Obsidian – Trắng – Bạc Phay (`Black & White` **BẬT** mặc định, có thể tắt nền bạc nếu in lên phôi Bạc thô Printway).
 - **Script dựng lại 1-click:** [`prepare_fullbleed_assets.py`](./prepare_fullbleed_assets.py) → [`build_fullbleed_wallet_psd.jsx`](./build_fullbleed_wallet_psd.jsx) / [`run_build_fullbleed_psd.bat`](./run_build_fullbleed_psd.bat)
 
 ### Cách làm đơn nhanh (`1_Photo_Full` ↔ `4_Photos_Full`)
