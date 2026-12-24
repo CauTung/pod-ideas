@@ -1,0 +1,67 @@
+# Spec 04 — Tách nguyên liệu PSD, Auto-PSD `.jsx` & Hợp đồng `photoshop-agent`
+
+Áp dụng cho **GĐ 2 (`approved-to-psd-assets`)**, dựa trên [`psd-layer-blueprints.md`](../../plugins/pod-idea-studio/skills/approved-to-psd-assets/references/psd-layer-blueprints.md) và [`photoshop-jsx-pitfalls.md`](../../plugins/pod-idea-studio/skills/approved-to-psd-assets/references/photoshop-jsx-pitfalls.md).
+
+---
+
+## 1. Quy trình Asset Mode & Tách nền RGBA
+
+- Đầu vào: concept đã được Seller chốt (`02_concepts/concept_XX.png`) hoặc bộ Ideal ở nhánh `Direct Productize`.
+- Tách rời thành các file trong `03_psd_assets/` (không bake chữ khách, không dính mặt mẫu, chừa Safe Zone):
+  - `01_background_fx.png` (hoặc `01_back_wings_glow.png` cho phôi Sandwich).
+  - `02_frame_border.png` (rỗng lòng cho `ORIGINAL_CLIP`) hoặc `02_front_flowers_glow.png` (tiền cảnh riêng cho Sandwich).
+  - `03_accents_character.png` (nếu có).
+  - Khi có nhiều màu (`bg1..bg9`): chỉ sinh **1 bộ Master trung tính (Silver/White)** rồi chạy `recolor_variants.py`.
+- Công cụ tách nền & tạo chữ cái:
+  - Nền trắng `#FFFFFF` → `remove_white_bg.py` (`--remove-interior`, `--preserve-box`, `--resize`, `--verify-dark`).
+  - Nền đen `#000000` (glow/cánh/lửa/khói) → `remove_black_bg.py` (Screen-to-Alpha un-premultiplication, `--black-floor`, `--gamma`, `--edge-fade`).
+  - Monogram A–Z → `generate_monogram_az.py` (pattern liền mạch, mũi khâu `--stitch`, căn topper tự động lên đỉnh từng glyph A–Z, contact sheet).
+
+---
+
+## 2. Hợp đồng PSD theo từng phôi `photoshop-agent` (`🟢 XANH`)
+
+### Quy tắc chung cho mọi phôi
+1. **Biến thể màu (`1.psd..9.psd` / `bg1.psd..bg9.psd`):** Giữ **100% cùng cấu trúc cây layer (`structural_sig`)** và khớp từng pixel.
+2. **Live Text / Smart Object `.psb`:** Tuyệt đối không gộp phẳng chữ cá nhân hoá vào artwork.
+   - Đặt tên rõ vai trò: `(Above)`, `(Below)`, `(Middle)`.
+   - Cấm đặt tên dạng số thuần (VD: `01`) cho layer chữ không phải tuổi/số.
+   - Không đặt trùng tên 2 layer ngày (đặt `Sunrise Date` & `Sunset Date` để tránh `TR-02`).
+3. **Tránh bẫy khóa chữ tĩnh (`isProtectedStaticDesignText`):** Không đặt nội dung mặc định bắt đầu bằng các cụm thiết kế tĩnh (`Forever in our hearts`, `In Loving Memory of`, `Never forgotten`, `Drive safe`, `Best Dad/Mom`) trên các layer cho phép khách nhập — luôn dùng placeholder trung tính (`Custom Text`, `Name Here`, `CUSTOM QUOTES`).
+4. **Cấm tên layer rác:** Không đặt tên trang trí kiểu `<tên>-Photoroom` + chuỗi số dài (`>= 8` chữ số), UUID (`xxxxxxxx-xxxx-...`), `DEMO`, `MẪU PREVIEW`, hoặc `REMOVEBG_`.
+5. **Amazon Custom Fields sạch:**
+   - Dùng tên rõ vai trò: `Enter Custom Text (Above)`, `Enter Nickname (Below)`, `Enter Custom Quote`, `Select Background Color`, `Select Letter`, `Upload Photo 1`..`N`.
+   - Không trộn `Shirt Color` vào `Background Color`; không đặt tên ô nhập chữ là `Note for Seller`, `Font`, hay `Orientation`.
+
+### Bảng tóm tắt 6 phôi chuẩn
+
+| Phôi | Cơ chế / Canvas mặc định | Quy ước cây layer bắt buộc |
+|---|---|---|
+| **`bootleg_shirt`** | `FREEFORM_CUTOUT`, `4500×5400 @ 300 DPI` | Group `Ảnh Khách` (hoặc `ảnh ở đây`); chữ 3D tách `.psb`/Text; khung phụ lồng mask phải là leaf group có mask thật (cấm `Vector Smart Object` rỗng / clip `0x0`). |
+| **`frame_memorial_shirt`** | `ORIGINAL_CLIP`, `4500×5400 @ 300 DPI` | Ảnh clip vào base shape kích thước thật (không ẩn base); tách tiêu đề tĩnh `Sunrise`/`Sunset` (hoặc `Born`/`Passed`) khỏi `Sunrise Date`/`Sunset Date` (`00-00-0000`); `Custom quote` live text; năm động gom group 4 chữ số (`2026`). |
+| **`frame_memorial_cutout_sandwich`** | 4 tầng Sandwich, `4500×5400 @ 300 DPI` | (1) `01_back_wings_glow` → (2) `Ảnh Khách` (có soft-fade mask đáy) → (3) `02_front_flowers_glow` (RGBA tiền cảnh đè lên đáy ảnh) → (4) nhóm Live Text. |
+| **`character_skin_variant_toggle`** | Toggle màu da, `4500×5400 @ 300 DPI` | Group rõ giới tính/vị trí (`Woman`/`Female`/`Right`, `Man`/`Male`/`Left`); **layer con chỉ dùng token thuần** (`Light`, `Medium`, `Tan`, `Dark`, `Fair` — **KHÔNG** tiền tố `Skin ` để khớp `_isKnownSkinToneToken`); cùng tư thế & bounding box; chữ bảng đáy rộng `<= 73%` canvas. |
+| **`monogram_alphabet`** | A–Z RGBA, `4500×5400 @ 300 DPI` | 26 chữ cái `A..Z` gom trong group `Alphabet` (hoặc `A-Z`, `Letters`, `Initials`); Amazon field `Select Letter`; tách dòng phụ `Since ...` / `Est. ...`. |
+| **Quà 2 mặt (`No-BG` & `Full-Bleed Die-Cut`)** | Theo template xưởng (VD: Printway `1022×1288 @ 300 DPI`) | **No-BG:** nền trong suốt mặc định; gom nền mô phỏng vào `PREVIEW_METAL_BG (HIDE BEFORE EXPORT)` & `TEMPLATE_GUIDES (HIDE BEFORE EXPORT)` (ẩn mặc định). **Full-Bleed:** cắt sạch **`0 px` tràn viền die-cut** (`combined_diecut_mask.png`), tách từng colorway thành 1 PSD giống nhau 100% cây layer, ghi chú `(OFF for Raw Blank)` cho nền có thể tắt. Cả 2 đều hỗ trợ `Black & White` Adjustment Layer clip vào `PHOTOS` và Solid Fill `#141414` clip vào group chữ/icon để đổi màu chữ 1-click. |
+
+---
+
+## 3. Bộ Auto-PSD `.jsx`, Bẫy ExtendScript ES3 300 DPI & Thư viện chung
+
+- **`generate_psd_builder.py`** sinh bộ 3 file trong `03_psd_assets/`: `psd_spec.json`, `build_psd.jsx` (thuần ES3, hỗ trợ cờ `._silent_run.tmp` để không treo `alert()`), và `run_build_psd.bat` (mặc định xuất vào `04_psd_output/`, hỗ trợ truyền đích `run_build_psd.bat "G:\SKU_NAME"`).
+- **`ps_common_es3.jsxinc`** đóng gói hàm lõi dùng chung (`POD_PS.*`):
+  - `cTID/sTID` (chỉ truyền đúng 4 ký tự vào `charIDToTypeID`).
+  - `pxToPt(px)` quy đổi `px * 72.0 / DPI` tránh phóng đại `4.167×` ở 300 DPI.
+  - `useAutoLeading = true` + `autoLeadingAmount` cho text nhiều dòng.
+  - Dùng `POINTTEXT` + `\r` rồi snap biên theo `bounds` (`createLeftText`, `createCenteredText`).
+  - Đổi màu toàn group chữ + icon bằng **Solid Fill clip** thay cho ActionManager `Color Overlay` trên `LayerSet`.
+  - Smart Object + live `Gaussian Blur` (`newPlacedLayer` + `applyGaussianBlur`).
+  - `placePngAt`, `placePhotoCoverInBox`, `addBlackAndWhiteAdjustmentClipped`, `savePng`, `savePsd`, `resolveOutputFolder`, `isSilentRun`.
+
+---
+
+## 4. Quy trình Kiểm chứng Tự động (3 cổng bắt buộc trước khi bàn giao)
+
+1. **Đọc template xưởng chỉ đọc (`inspect_vendor_template.py`):** Bóc `.tif`/`.tiff` (`Tag 37724` little-endian `MIB8`/`ryaL` lẫn big-endian `8BIM`/`Layr`), `.psd` hoặc `guides_overlay.png` → xuất `template_info.json`, `guides_overlay.png`, mặt nạ lòng die-cut (`front_diecut_mask.png`, `back_diecut_mask.png`, `combined_diecut_mask.png`) và preview 10 chất liệu.
+2. **Chạy `.jsx` ngầm & Hậu kiểm nhị phân (`run_and_verify_psd.py`):** Chuẩn hoá CRLF, chạy Photoshop COM với `._silent_run.tmp`, kiểm `build_psd.log`, kiểm size/DPI/live text/visibility, kiểm `alpha == 0`, kiểm **0 px tràn viền cắt** (`--diecut-mask ... --max-outside-pixels 0`), kiểm **đồng nhất cây layer** giữa nhiều PSD màu (`--check-same-structure [--ignore-parens]`).
+3. **Kiểm tra chéo `../photoshop-agent` (`validate_with_photoshop_agent.py`):** Gọi trực tiếp `CompatibilityTriageEngine` + `analyze_psd_readiness` + `compute_structural_signature` bằng `--spec` (dry-run trước khi mở Photoshop) và `--psd-dir` (soi file `.psd` thật) để đảm bảo **🟢 GREEN**.

@@ -1,0 +1,50 @@
+# Spec 06 — Danh mục Script tái sử dụng & Dự án mẫu (`v1.9.0`)
+
+Tổng hợp đầy đủ **14 script Python + 1 thư viện ES3 `.jsxinc`** đóng gói trong `plugins/pod-idea-studio/skills/*/scripts/` và **4 dự án thực tế** trong `projects/`.
+
+---
+
+## 1. Nhóm `seller-idea-remix/scripts/` (GĐ 1 — Ideation, Visual & Fallback)
+
+| File | Mục đích | Tham số CLI chính |
+|---|---|---|
+| `prepare_concepts_4x5.py` | Chuẩn hoá ảnh sang tỷ lệ `4:5` (mặc định) bằng `reflect` padding không sọc viền + ghép bảng so sánh có nhãn (`.jpg`/`.png`). | `--inputs`, `--input-dir`, `--glob`, `--output-dir`, `--names`, `--keep-names`, `--labels`, `--ratio`, `--target-size`, `--pad-color`, `--sheet-out`, `--sheet-title`, `--cols`, `--tile-width`, `--theme`, `--sheet-only` |
+| `build_showcase_sheet.py` | Ghép bảng showcase / so sánh đa tỷ lệ (`auto`, `4:5`, `1:1`, `1.6:1`; lưới `2×2`, `5×2`), mặc định xuất JPEG quality 91 nhẹ hơn 5–8× PNG. | `--inputs`, `--input-dir`, `--glob`, `--out`, `--labels`, `--title`, `--subtitle`, `--ratio`, `--cols`, `--tile-width`, `--theme`, `--no-badges`, `--quality` |
+| `pod_style_roulette.py` | Quay seed ngẫu nhiên mật mã (`secrets.SystemRandom`) chống mode collapse kèm cổng tương phản WCAG (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất `style_dna_seed` 4 dòng & `anti_cliche_bans`. | `--carrier`, `--mode`, `--density` (`auto\|light\|balanced\|rich`), `--surface`, `--count`, `--from-file`, `--json` |
+| `gemini_web_helper.py` | Tiện ích 100% local cho Zero-Cost Gemini Web fallback: liệt kê/copy prompt UTF-8 từ `gemini_web_prompt_pack.md`, mở thư mục phôi + tab `gemini.google.com/image?hl=vi`, và `collect` tự gom ảnh từ `Downloads`. | `list --pack`; `copy --pack\|--prompt-file\|--text --index --open-folder --open-url --dry-run`; `collect --downloads --targets --timeout --move --include-latest` |
+| `test_gemini_image_api.py` | Kiểm tra kết nối tùy chọn Gemini Image API qua `GEMINI_API_KEY` trong `.env`. | `--env-file`, `--model`, `--prompt`, `--size` (`1K\|2K\|4K`), `--thinking-level`, `--search`, `--out` |
+
+---
+
+## 2. Nhóm `approved-to-psd-assets/scripts/` (GĐ 2 — Assets, Auto-PSD & Kiểm chứng)
+
+| File | Mục đích | Tham số CLI chính |
+|---|---|---|
+| `remove_white_bg.py` | Tách nền trắng `#FFFFFF` Asset Mode thành PNG RGBA sạch viền cho DTG. | `--input`, `--output`, `--threshold`, `--remove-interior`, `--preserve-box`, `--resize`, `--verify-dark` |
+| `remove_black_bg.py` | Tách nền đen `#000000` (glow/cánh/khói/lửa) bằng Screen-to-Alpha un-premultiplication. | `--input`, `--output`, `--black-floor`, `--gamma`, `--edge-fade`, `--resize`, `--verify-dark` |
+| `generate_monogram_az.py` | Tạo bộ 26 chữ cái Monogram A–Z RGBA phủ pattern/màu trơn, viền khâu, căn topper theo đỉnh từng glyph + contact sheet. | `--output-dir`, `--input-dir`, `--font`, `--font-size`, `--pattern`, `--tile-size`, `--stitch`, `--stitch-inset`, `--topper`, `--topper-scale`, `--preview-out`, `--preview-title` |
+| `generate_psd_builder.py` | Đóng gói `psd_spec.json` + `build_psd.jsx` (ES3) + `run_build_psd.bat` cho 4 phôi áo (`4500×5400 @ 300 DPI`). | `--spec`, `--archetype`, `--assets-dir`, `--canvas`, `--dpi`, `--output-dir`, `--manifest`, `--option-config`, `--back-dir`, `--front-dir`, `--default-name`, `--hide-demo`, `--validate-only` |
+| `inspect_vendor_template.py` | Đọc chỉ đọc template xưởng `.tif`/`.tiff` (`Tag 37724` LE & BE), `.psd`, `guides_overlay.png` → JSON tọa độ, tách guides, xuất die-cut masks và preview 10 chất liệu (`black`, `silver`, `gold`, `rose_gold`, `white`, `kraft`, `burgundy_satin`, `espresso_satin`, `parchment_cream`, `matte_white`). | `--input`, `--json-out`, `--guides-out`, `--diecut-masks-out`, `--guide-band-px`, `--preview-materials`, `--preview-dir`, `--die-cut-boxes`, `--corner-radius` |
+| `run_and_verify_psd.py` | Chạy `.jsx` ngầm qua Photoshop COM (CRLF, `._silent_run.tmp`) + kiểm `build_psd.log`, size/DPI/layer/live text, `alpha == 0`, **0 px tràn viền die-cut**, **đồng nhất cây layer** và gọi chéo `validate_with_photoshop_agent.py`. | `--jsx`, `--no-crlf`, `--output-dir`, `--log`, `--verify-only`, `--psd`, `--psd-dir`, `--expect-size`, `--expect-dpi`, `--min-text-layers`, `--require-layer`, `--forbid-visible`, `--transparent-png`, `--min-transparent-pct`, `--diecut-mask`, `--max-outside-pixels`, `--check-same-structure`, `--ignore-parens`, `--validate-agent`, `--archetype`, `--json-report` |
+| `validate_with_photoshop_agent.py` | Kiểm tra chéo `--spec` hoặc `--psd-dir` trực tiếp qua `CompatibilityTriageEngine` của repo đồng cấp `../photoshop-agent`. | `--spec` / `--psd-dir`, `--agent-dir`, `--sku`, `--order-json` |
+| `ps_common_es3.jsxinc` | Thư viện ExtendScript thuần ES3 dùng chung (`POD_PS.*`): `cTID/sTID`, `pxToPt`, `buildFontMap`, `resolveFont`, `placePngAt`, `placePhotoCoverInBox`, `convertToSmartObjectAndBlur`, `addBlackAndWhiteAdjustmentClipped`, `addSolidFillClipped`, `createLeftText/createCenteredText`, `savePng`, `savePsd`, `resolveOutputFolder`, `isSilentRun`. | Nạp qua `#include ".../ps_common_es3.jsxinc"` trong `.jsx`. |
+
+---
+
+## 3. Nhóm `shirt-variant-scaler/scripts/` (GĐ 2+ — Scaling & Option Sheet)
+
+| File | Mục đích | Tham số CLI chính |
+|---|---|---|
+| `recolor_variants.py` | Recolor pixel-locked từ 1 Master trung tính sang `1_gold..9_rainbow` (Gradient Map + Rainbow đối xứng), hỗ trợ ghép Back/Front & xuất `variants_manifest.json`. | `--input`, `--output-dir`, `--presets`, `--palette-json`, `--prefix`, `--no-preserve-alpha`, `--scale`, `--offset-y`, `--combine-over`, `--combined-out`, `--combined-size`, `--combined-bg`, `--manifest-out` |
+| `build_option_sheet.py` | Render bảng `COLOR DESIGN OPTION` đánh số `①..⑨` từ 1 file JSON placeholder duy nhất. | `--config`, `--output` |
+
+---
+
+## 4. Các dự án thực tế đang lưu (`projects/`)
+
+| Thư mục dự án | Loại phôi / Carrier | Trạng thái & Đầu ra chính |
+|---|---|---|
+| `2026-12-09_seller_christmas-plaid-monogram` | `monogram_alphabet` (4:5) | Hoàn tất 4 concepts, bộ 52 PNG A–Z (Đỏ/Xanh) đã căn mũ Santa & sừng, `psd_spec.json`, `build_psd.jsx`, `run_build_psd.bat`, checklist. |
+| `2026-12-13_seller_memorial-angel-wings` | `frame_memorial_cutout_sandwich` (4:5, Direct Productize) | Hoàn tất 2 Master RGBA trung tính, 9 màu pixel-locked, `COLOR_DESIGN_OPTION.png` từ `option_sheet_config.json`, `psd_spec.json`, `build_psd.jsx`, `run_build_psd.bat`, checklist. |
+| `2026-12-22_seller_wallet-card-photo-message` | Quà 2 mặt không nền — Printway `3.35×2.1 in` (`1022×1288 @ 300 DPI`) | Hoàn tất nhiều vòng concept (Polaroid tối giản, Kinfolk Editorial, Watercolor, Retro 35mm Filmstrip, Vintage V1–V3, Mẫu 20 `bg1–bg4`) + 8 file PSD 2 mặt `NoBG` (gitignored trong `04_psd_output/`). |
+| `2026-12-24_seller_movie-ticket-wallet-card` | Quà 2 mặt Full-Bleed die-cut — Printway `3.35×2.1 in` (`1022×1288 @ 300 DPI`) | Hoàn tất GĐ 1 & GĐ 2: 5 file PSD đảo chiều Front↔Back (`01_BurgundyCream`, `02_BrownGoldCream`, `03_Black`, `04_White`, `05_Silver`) cắt gọn `0 px` tràn viền tím Printway, đồng nhất cây layer. |
