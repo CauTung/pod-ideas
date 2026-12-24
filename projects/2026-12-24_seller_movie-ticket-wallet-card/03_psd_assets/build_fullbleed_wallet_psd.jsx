@@ -5,10 +5,13 @@
  * Auto-PSD Builder (Pure ES3)
  *
  * Outputs in ../04_psd_output/:
- *   1. MovieTicket_FullBleed_BrownGoldCream_2Sides.psd
- *   2. MovieTicket_FullBleed_BlackWhiteSilver_2Sides.psd
+ *   1. MovieTicket_FullBleed_01_BurgundyCream_2Sides.psd
+ *   2. MovieTicket_FullBleed_02_BrownGoldCream_2Sides.psd
+ *   3. MovieTicket_FullBleed_03_Black_2Sides.psd
+ *   4. MovieTicket_FullBleed_04_White_2Sides.psd
+ *   5. MovieTicket_FullBleed_05_Silver_2Sides.psd
  *
- * Both PSDs share identical structural layer hierarchy on Printway 1022 x 1288 px @ 300 DPI:
+ * All 5 PSDs share identical structural layer hierarchy on Printway 1022 x 1288 px @ 300 DPI:
  *   - 1_Photo_Full (ON default) & 4_Photos_Full 2x2 grid (1-click toggle)
  *   - Clipped Black & White adjustment layer on PHOTOS (OFF in Brown, ON in Silver)
  *   - All 3 Seller headlines + all 3 Seller venue labels as LIVE editable Text layers

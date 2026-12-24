@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Prepare die-cut-clipped full-bleed assets & ES3 manifest for all 3 matched color editions.
+"""Prepare die-cut-clipped full-bleed assets & ES3 manifest for all 5 matched color editions.
 
 Extracts exact pixel-accurate FRONT & BACK purple rounded-corner interior masks directly from
 `assets/guides_overlay.png` (Printway 1022x1288 @ 300 DPI) so ZERO pixels ever overflow outside
 the template's purple die-cut boundary (area outside the rounded cards is 100% transparent).
 
-3 Matched Front <-> Back Editions:
-  1. Burgundy <-> Cream:      Front Deep Burgundy (#8E1728) stub + Cream ink  <-> Back Cream (#F6EFE2) + Burgundy (#7B1826) ink
-  2. Brown <-> Gold/Cream:    Front Espresso (#342016) stub + Gold/Cream ink  <-> Back Cream (#F5EDE0) + Espresso (#342016) ink
-  3. Black <-> Brushed Silver: Front Obsidian (#15171A) stub + Silver/White   <-> Back Brushed Silver (#E3E6EA) + Black (#14161A) ink
+5 Matched Front <-> Back Editions:
+  1. Burgundy <-> Cream:      Front Deep Burgundy (#8E1728) stub + Cream ink   <-> Back Cream (#F6EFE2) + Burgundy (#7B1826) ink
+  2. Brown <-> Gold/Cream:    Front Espresso (#342016) stub + Gold/Cream ink   <-> Back Cream (#F5EDE0) + Espresso (#342016) ink
+  3. Black <-> Silver:        Front Obsidian (#15171A) stub + Silver/White     <-> Back Brushed Silver (#E3E6EA) + Black (#14161A) ink
+  4. White <-> Black:         Front Matte White (#FAF9F6) stub + Black/Gray    <-> Back Obsidian (#15171A) + White (#F5F6F8) ink
+  5. Silver <-> Black:        Front Brushed Silver (#E3E6EA) stub + Black/Gray <-> Back Obsidian (#15171A) + Silver (#D4DBE3) ink
 """
 
 from __future__ import annotations

@@ -1,0 +1,392 @@
+/*
+ * POD Idea Studio — Shared Adobe Photoshop ExtendScript Helper Library (Pure ES3)
+ * Version: 1.9.0
+ *
+ * Usage in any project Auto-PSD .jsx script:
+ *   #include "<path-to>/ps_common_es3.jsxinc"
+ *   // or copy ps_common_es3.jsxinc into 03_psd_assets/ and `#include "ps_common_es3.jsxinc"`
+ *
+ * Strictly pure ES3 (no const/let, no arrow functions, no Array.map/forEach, no JSON).
+ * Tested on Adobe Photoshop 2023 @ 300 DPI.
+ */
+
+var POD_PS = (function () {
+    var api = {};
+
+    api.cTID = function (s) { return app.charIDToTypeID(s); };
+    api.sTID = function (s) { return app.stringIDToTypeID(s); };
+
+    api.readUtf8File = function (fileObj) {
+        if (!fileObj || !fileObj.exists) { return ""; }
+        fileObj.encoding = "UTF-8";
+        if (!fileObj.open("r")) { return ""; }
+        var content = fileObj.read();
+        fileObj.close();
+        if (content.length > 0 && content.charCodeAt(0) === 0xFEFF) {
+            content = content.slice(1);
+        }
+        return content;
+    };
+
+    api.writeUtf8File = function (fileObj, text) {
+        fileObj.encoding = "UTF-8";
+        if (fileObj.open("w")) {
+            fileObj.write(text);
+            fileObj.close();
+            return true;
+        }
+        return false;
+    };
+
+    api.trimStr = function (s) {
+        return String(s).replace(/^\s+|\s+$/g, "");
+    };
+
+    api.resolveFolder = function (baseFolder, relOrAbs) {
+        if (/^([A-Za-z]:[\/\\]|\\\\|\/)/.test(relOrAbs)) {
+            return new Folder(relOrAbs);
+        }
+        return new Folder(baseFolder.fsName + "/" + relOrAbs);
+    };
+
+    api.resolveOutputFolder = function (scriptFolder, defaultRel) {
+        var overrideFile = new File(scriptFolder.fsName + "/._output_override.tmp");
+        var overrideText = api.trimStr(api.readUtf8File(overrideFile));
+        var target = overrideText
+            ? api.resolveFolder(scriptFolder, overrideText)
+            : api.resolveFolder(scriptFolder, defaultRel || "../04_psd_output");
+        if (!target.exists) {
+            target.create();
+        }
+        return target;
+    };
+
+    api.isSilentRun = function (scriptFolder) {
+        var flag = new File(scriptFolder.fsName + "/._silent_run.tmp");
+        return flag.exists;
+    };
+
+    api.makeSolidColor = function (r, g, b) {
+        var sc = new SolidColor();
+        sc.rgb.red = r;
+        sc.rgb.green = g;
+        sc.rgb.blue = b;
+        return sc;
+    };
+
+    api.pxToPt = function (px, dpi) {
+        var d = dpi || 300;
+        return px * 72.0 / d;
+    };
+
+    api.buildFontMap = function () {
+        var map = {};
+        var i, f;
+        for (i = 0; i < app.fonts.length; i += 1) {
+            f = app.fonts[i];
+            map[f.postScriptName.toLowerCase()] = f.postScriptName;
+            if (f.name) {
+                map[f.name.toLowerCase()] = f.postScriptName;
+            }
+            if (f.family && f.style) {
+                map[(f.family + " " + f.style).toLowerCase()] = f.postScriptName;
+            }
+        }
+        return map;
+    };
+
+    api.resolveFont = function (fontMap, candidates) {
+        var i, k;
+        for (i = 0; i < candidates.length; i += 1) {
+            k = String(candidates[i]).toLowerCase();
+            if (fontMap[k]) {
+                return fontMap[k];
+            }
+        }
+        if (fontMap["georgia"]) { return fontMap["georgia"]; }
+        if (fontMap["arial-boldmt"]) { return fontMap["arial-boldmt"]; }
+        return app.fonts[0].postScriptName;
+    };
+
+    api.moveToGroup = function (layer, group, toTop) {
+        if (group.layers.length === 0) {
+            layer.move(group, ElementPlacement.INSIDE);
+        } else if (toTop) {
+            layer.move(group.layers[0], ElementPlacement.PLACEBEFORE);
+        } else {
+            layer.move(group.layers[group.layers.length - 1], ElementPlacement.PLACEAFTER);
+        }
+    };
+
+    api.clipLayerToBelow = function (doc, layer) {
+        doc.activeLayer = layer;
+        try {
+            layer.grouped = true;
+        } catch (e1) {}
+        if (!layer.grouped) {
+            try {
+                var grpDesc = new ActionDescriptor();
+                var grpRef = new ActionReference();
+                grpRef.putEnumerated(api.cTID("Lyr "), api.cTID("Ordn"), api.cTID("Trgt"));
+                grpDesc.putReference(api.cTID("null"), grpRef);
+                executeAction(api.cTID("GrpL"), grpDesc, DialogModes.NO);
+            } catch (e2) {}
+        }
+    };
+
+    api.placePngAt = function (doc, group, fileObj, layerName, targetX0, targetY0, visible) {
+        if (!fileObj.exists) {
+            throw new Error("Missing PNG asset: " + fileObj.fsName);
+        }
+        var srcDoc = app.open(fileObj);
+        try {
+            if (srcDoc.mode !== DocumentMode.RGB) {
+                srcDoc.changeMode(ChangeMode.RGB);
+            }
+            if (srcDoc.activeLayer.isBackgroundLayer) {
+                srcDoc.activeLayer.isBackgroundLayer = false;
+            }
+            var dup = srcDoc.activeLayer.duplicate(doc, ElementPlacement.PLACEATBEGINNING);
+            app.activeDocument = doc;
+            dup.name = layerName;
+            dup.visible = true;
+            var b = dup.bounds;
+            var curX0 = b[0].as("px");
+            var curY0 = b[1].as("px");
+            dup.translate(UnitValue(targetX0 - curX0, "px"), UnitValue(targetY0 - curY0, "px"));
+            api.moveToGroup(dup, group, true);
+            dup.visible = (visible !== false);
+            return dup;
+        } finally {
+            srcDoc.close(SaveOptions.DONOTSAVECHANGES);
+        }
+    };
+
+    api.placePngExact = function (doc, group, fileObj, layerName, visible) {
+        if (!fileObj.exists) {
+            throw new Error("Missing PNG asset: " + fileObj.fsName);
+        }
+        var srcDoc = app.open(fileObj);
+        try {
+            if (srcDoc.mode !== DocumentMode.RGB) {
+                srcDoc.changeMode(ChangeMode.RGB);
+            }
+            if (srcDoc.activeLayer.isBackgroundLayer) {
+                srcDoc.activeLayer.isBackgroundLayer = false;
+            }
+            var dup = srcDoc.activeLayer.duplicate(doc, ElementPlacement.PLACEATBEGINNING);
+            app.activeDocument = doc;
+            dup.name = layerName;
+            api.moveToGroup(dup, group, true);
+            dup.visible = (visible !== false);
+            return dup;
+        } finally {
+            srcDoc.close(SaveOptions.DONOTSAVECHANGES);
+        }
+    };
+
+    api.placePhotoCoverInBox = function (doc, group, fileObj, layerName, boxX0, boxY0, boxX1, boxY1, clipToBase, yBiasFrac, dpi) {
+        if (!fileObj.exists) {
+            throw new Error("Missing demo photo: " + fileObj.fsName);
+        }
+        var d = dpi || 300;
+        var boxW = boxX1 - boxX0;
+        var boxH = boxY1 - boxY0;
+        var srcDoc = app.open(fileObj);
+        try {
+            if (srcDoc.mode !== DocumentMode.RGB) {
+                srcDoc.changeMode(ChangeMode.RGB);
+            }
+            if (srcDoc.activeLayer.isBackgroundLayer) {
+                srcDoc.activeLayer.isBackgroundLayer = false;
+            }
+            var sw = srcDoc.width.as("px");
+            var sh = srcDoc.height.as("px");
+            var scale = Math.max(boxW / sw, boxH / sh) * 1.04;
+            var nw = Math.max(1, Math.round(sw * scale));
+            var nh = Math.max(1, Math.round(sh * scale));
+            srcDoc.resizeImage(UnitValue(nw, "px"), UnitValue(nh, "px"), d, ResampleMethod.BICUBICAUTOMATIC);
+
+            var dup = srcDoc.activeLayer.duplicate(doc, ElementPlacement.PLACEATBEGINNING);
+            app.activeDocument = doc;
+            dup.name = layerName;
+            dup.visible = true;
+
+            var b = dup.bounds;
+            var curCx = (b[0].as("px") + b[2].as("px")) / 2.0;
+            var curCy = (b[1].as("px") + b[3].as("px")) / 2.0;
+            var tgtCx = (boxX0 + boxX1) / 2.0;
+            var tgtCy = (boxY0 + boxY1) / 2.0 + (yBiasFrac ? boxH * yBiasFrac : 0);
+            dup.translate(UnitValue(tgtCx - curCx, "px"), UnitValue(tgtCy - curCy, "px"));
+
+            api.moveToGroup(dup, group, true);
+            if (clipToBase) {
+                api.clipLayerToBelow(doc, dup);
+            }
+            return dup;
+        } finally {
+            srcDoc.close(SaveOptions.DONOTSAVECHANGES);
+        }
+    };
+
+    api.convertToSmartObjectAndBlur = function (doc, layer, radiusPx, logLines, label) {
+        doc.activeLayer = layer;
+        try {
+            executeAction(api.sTID("newPlacedLayer"), new ActionDescriptor(), DialogModes.NO);
+            layer = doc.activeLayer;
+            layer.applyGaussianBlur(radiusPx);
+            if (logLines) {
+                logLines.push("[" + (label || "SO") + "] Smart Object Gaussian Blur (" + radiusPx + "px) applied.");
+            }
+        } catch (eSO) {
+            if (logLines) {
+                logLines.push("[" + (label || "SO") + "] Smart Filter fallback to raster blur: " + eSO.message);
+            }
+            try {
+                doc.activeLayer.applyGaussianBlur(radiusPx);
+            } catch (eR) {
+                if (logLines) {
+                    logLines.push("[" + (label || "SO") + "] Raster blur error: " + eR.message);
+                }
+            }
+        }
+        return doc.activeLayer;
+    };
+
+    api.addBlackAndWhiteAdjustmentClipped = function (doc, targetGroup, layerName, visible) {
+        doc.activeLayer = targetGroup;
+        var mkDesc = new ActionDescriptor();
+        var mkRef = new ActionReference();
+        mkRef.putClass(api.cTID("AdjL"));
+        mkDesc.putReference(api.cTID("null"), mkRef);
+
+        var adjDesc = new ActionDescriptor();
+        var bwDesc = new ActionDescriptor();
+        bwDesc.putInteger(api.cTID("Rd  "), 40);
+        bwDesc.putInteger(api.cTID("Yllw"), 60);
+        bwDesc.putInteger(api.cTID("Grn "), 40);
+        bwDesc.putInteger(api.cTID("Cyn "), 60);
+        bwDesc.putInteger(api.cTID("Bl  "), 20);
+        bwDesc.putInteger(api.cTID("Mgnt"), 80);
+        bwDesc.putBoolean(api.sTID("useTint"), false);
+        adjDesc.putObject(api.cTID("Type"), api.sTID("blackAndWhite"), bwDesc);
+        mkDesc.putObject(api.cTID("Usng"), api.cTID("AdjL"), adjDesc);
+        executeAction(api.cTID("Mk  "), mkDesc, DialogModes.NO);
+
+        var bwLayer = doc.activeLayer;
+        bwLayer.name = layerName;
+        bwLayer.move(targetGroup, ElementPlacement.PLACEBEFORE);
+        api.clipLayerToBelow(doc, bwLayer);
+        bwLayer.visible = (visible === true);
+        return bwLayer;
+    };
+
+    api.addSolidFillClipped = function (doc, targetGroup, layerName, rgb, visible) {
+        doc.activeLayer = targetGroup;
+        var mkDesc = new ActionDescriptor();
+        var mkRef = new ActionReference();
+        mkRef.putClass(api.sTID("contentLayer"));
+        mkDesc.putReference(api.cTID("null"), mkRef);
+
+        var layerDesc = new ActionDescriptor();
+        var colorDesc = new ActionDescriptor();
+        var rgbDesc = new ActionDescriptor();
+        rgbDesc.putDouble(api.cTID("Rd  "), rgb[0]);
+        rgbDesc.putDouble(api.cTID("Grn "), rgb[1]);
+        rgbDesc.putDouble(api.cTID("Bl  "), rgb[2]);
+        colorDesc.putObject(api.cTID("Clr "), api.cTID("RGBC"), rgbDesc);
+        layerDesc.putObject(api.cTID("Type"), api.sTID("solidColorLayer"), colorDesc);
+        mkDesc.putObject(api.cTID("Usng"), api.sTID("contentLayer"), layerDesc);
+        executeAction(api.cTID("Mk  "), mkDesc, DialogModes.NO);
+
+        var fillLayer = doc.activeLayer;
+        fillLayer.name = layerName;
+        fillLayer.move(targetGroup, ElementPlacement.PLACEBEFORE);
+        api.clipLayerToBelow(doc, fillLayer);
+        fillLayer.visible = (visible === true);
+        return fillLayer;
+    };
+
+    api.createLeftText = function (doc, group, layerName, text, fontPS, sizePx, tracking, xPx, topYPx, rgb, autoLeadPct, visible, dpi) {
+        var lyr = doc.artLayers.add();
+        lyr.kind = LayerKind.TEXT;
+        lyr.name = layerName;
+        api.moveToGroup(lyr, group, true);
+
+        var ti = lyr.textItem;
+        ti.kind = TextType.POINTTEXT;
+        ti.font = fontPS;
+        ti.size = api.pxToPt(sizePx, dpi);
+        ti.color = api.makeSolidColor(rgb[0], rgb[1], rgb[2]);
+        ti.antiAliasMethod = AntiAlias.SMOOTH;
+        ti.justification = Justification.LEFT;
+        if (tracking) {
+            ti.tracking = tracking;
+        }
+        if (autoLeadPct) {
+            ti.useAutoLeading = true;
+            ti.autoLeadingAmount = autoLeadPct;
+        }
+        ti.contents = text;
+        ti.position = [UnitValue(xPx, "px"), UnitValue(topYPx, "px")];
+
+        // Snap left & top bounds cleanly for exact layout consistency at 300 DPI
+        var b = lyr.bounds;
+        var curLeft = b[0].as("px");
+        var curTop = b[1].as("px");
+        lyr.translate(UnitValue(xPx - curLeft, "px"), UnitValue(topYPx - curTop, "px"));
+        lyr.visible = (visible !== false);
+        return lyr;
+    };
+
+    api.createCenteredText = function (doc, group, layerName, text, fontPS, sizePx, tracking, centerXPx, topYPx, rgb, autoLeadPct, visible, dpi) {
+        var lyr = doc.artLayers.add();
+        lyr.kind = LayerKind.TEXT;
+        lyr.name = layerName;
+        api.moveToGroup(lyr, group, true);
+
+        var ti = lyr.textItem;
+        ti.kind = TextType.POINTTEXT;
+        ti.font = fontPS;
+        ti.size = api.pxToPt(sizePx, dpi);
+        ti.color = api.makeSolidColor(rgb[0], rgb[1], rgb[2]);
+        ti.antiAliasMethod = AntiAlias.SMOOTH;
+        ti.justification = Justification.CENTER;
+        if (tracking) {
+            ti.tracking = tracking;
+        }
+        if (autoLeadPct) {
+            ti.useAutoLeading = true;
+            ti.autoLeadingAmount = autoLeadPct;
+        }
+        ti.contents = text;
+        ti.position = [UnitValue(centerXPx, "px"), UnitValue(topYPx, "px")];
+
+        // Snap horizontal center & top bounds cleanly at 300 DPI
+        var b = lyr.bounds;
+        var curCx = (b[0].as("px") + b[2].as("px")) / 2.0;
+        var curTop = b[1].as("px");
+        lyr.translate(UnitValue(centerXPx - curCx, "px"), UnitValue(topYPx - curTop, "px"));
+        lyr.visible = (visible !== false);
+        return lyr;
+    };
+
+    api.savePng = function (doc, outFile) {
+        var pngOpts = new PNGSaveOptions();
+        pngOpts.compression = 6;
+        pngOpts.interlaced = false;
+        doc.saveAs(outFile, pngOpts, true, Extension.LOWERCASE);
+    };
+
+    api.savePsd = function (doc, outFile) {
+        var psdOpts = new PhotoshopSaveOptions();
+        psdOpts.alphaChannels = true;
+        psdOpts.annotations = true;
+        psdOpts.embedColorProfile = true;
+        psdOpts.layers = true;
+        psdOpts.spotColors = true;
+        doc.saveAs(outFile, psdOpts, true, Extension.LOWERCASE);
+    };
+
+    return api;
+}());

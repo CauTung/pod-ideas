@@ -90,16 +90,20 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
    python "<plugin>/skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py" `
      --spec "03_psd_assets/psd_spec.json"
    ```
-6. **[`scripts/run_and_verify_psd.py`](./scripts/run_and_verify_psd.py)** — Gom trọn vòng chạy `.jsx` qua Photoshop COM ngầm + hậu kiểm `.psd` & PNG nền trong suốt trong 1 lệnh CLI (chuẩn hoá CRLF, ghi cờ `._silent_run.tmp`, đọc `build_psd.log`, kiểm size/DPI/cây layer/live text/`alpha == 0`, tuỳ chọn gọi luôn `--validate-agent`):
+6. **[`scripts/run_and_verify_psd.py`](./scripts/run_and_verify_psd.py)** — Gom trọn vòng chạy `.jsx` qua Photoshop COM ngầm + hậu kiểm `.psd` & PNG nền trong suốt trong 1 lệnh CLI (chuẩn hoá CRLF, ghi cờ `._silent_run.tmp`, đọc `build_psd.log`, kiểm size/DPI/cây layer/live text/`alpha == 0`, kiểm **0 px tràn viền cắt** qua `--diecut-mask` + `--max-outside-pixels 0`, kiểm **đồng nhất cây layer giữa nhiều PSD màu** qua `--check-same-structure` và tuỳ chọn `--ignore-parens`, tuỳ chọn gọi luôn `--validate-agent`):
    ```powershell
    python "<plugin>/skills/approved-to-psd-assets/scripts/run_and_verify_psd.py" `
-     --jsx "03_psd_assets/build_psd.jsx" --expect-size 4500x5400 --expect-dpi 300 `
-     --transparent-png "03_psd_assets/previews/preview_04_transparent_export.png" --validate-agent
+     --jsx "03_psd_assets/build_psd.jsx" --expect-size 1022x1288 --expect-dpi 300 `
+     --check-same-structure --ignore-parens --transparent-png "03_psd_assets/previews/fb_01.png" `
+     --diecut-mask "03_psd_assets/assets/diecut_masks/combined_diecut_mask.png" --max-outside-pixels 0
    ```
-7. **[`scripts/inspect_vendor_template.py`](./scripts/inspect_vendor_template.py)** — Đọc **chỉ đọc** file template xưởng `.tif`/`.tiff` (bóc cả `Tag 37724` little-endian `MIB8`/`ryaL` lẫn big-endian `8BIM`/`Layr`) hoặc `.psd` → xuất JSON tọa độ die-cut / safe-zone / divider / mặt trước–sau, tách `guides_overlay.png` trong suốt và tuỳ chọn sinh nền preview chất liệu (`black`, `silver`, `gold`, `rose_gold`, `white`, `kraft`):
+7. **[`scripts/inspect_vendor_template.py`](./scripts/inspect_vendor_template.py)** — Đọc **chỉ đọc** file template xưởng `.tif`/`.tiff` (bóc cả `Tag 37724` little-endian `MIB8`/`ryaL` lẫn big-endian `8BIM`/`Layr`), `.psd` hoặc `guides_overlay.png` → xuất JSON tọa độ die-cut / safe-zone / divider, tách `guides_overlay.png`, xuất **mặt nạ lòng die-cut chuẩn từng pixel (`--diecut-masks-out`)** (`front_diecut_mask.png`, `back_diecut_mask.png`, `combined_diecut_mask.png`) và sinh nền chất liệu (`black`, `silver`, `gold`, `rose_gold`, `white`, `kraft`, `burgundy_satin`, `espresso_satin`, `parchment_cream`, `matte_white`):
    ```powershell
    python "<plugin>/skills/approved-to-psd-assets/scripts/inspect_vendor_template.py" `
      --input "template_xuong.tif" --json-out "03_psd_assets/template_info.json" `
      --guides-out "03_psd_assets/assets/guides_overlay.png" `
-     --preview-materials black,silver,gold --preview-dir "03_psd_assets/assets"
+     --diecut-masks-out "03_psd_assets/assets/diecut_masks" `
+     --preview-materials black,silver,gold,burgundy_satin,espresso_satin,parchment_cream,matte_white `
+     --preview-dir "03_psd_assets/assets"
    ```
+8. **[`scripts/ps_common_es3.jsxinc`](./scripts/ps_common_es3.jsxinc)** — Thư viện hàm lõi Photoshop ExtendScript thuần ES3 dùng chung (`POD_PS.*`: `cTID/sTID`, `pxToPt`, `buildFontMap`, `resolveFont`, `placePngAt`, `placePhotoCoverInBox`, `convertToSmartObjectAndBlur`, `addBlackAndWhiteAdjustmentClipped`, `addSolidFillClipped`, `createLeftText/createCenteredText`, `savePng`, `savePsd`, `resolveOutputFolder`, `isSilentRun`) để tránh lặp ~250 dòng boilerplate trong mỗi file `.jsx` dự án.

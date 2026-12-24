@@ -8,11 +8,15 @@ Extracts:
     cyan safe-zone candidates, and front/back side labels.
   - Optional transparent RGBA `guides_overlay.png` isolating die-cut, safe-zone,
     and divider strokes while stripping vendor instruction text.
-  - Optional blank material preview PNGs (black, silver, gold, rose_gold, white, kraft)
-    aligned exactly to detected (or overridden) die-cut regions.
+  - Optional pixel-accurate interior die-cut masks (`--diecut-masks-out`) flood-filled
+    strictly inside the vendor purple/violet die-cut stroke (zero overflow outside cut line).
+  - Optional blank material preview PNGs (black, silver, gold, rose_gold, white, kraft,
+    burgundy_satin, espresso_satin, parchment_cream, matte_white) aligned exactly to
+    detected (or overridden) die-cut regions.
 """
 
 import argparse
+from collections import deque
 import json
 import re
 import struct
@@ -37,6 +41,10 @@ MATERIAL_PRESETS: Dict[str, Dict[str, Any]] = {
     "rose_gold": {"base": (198, 146, 134), "highlight": (238, 204, 194), "brushed": True, "noise": 4.2, "seed": 44},
     "white": {"base": (240, 240, 242), "highlight": (252, 252, 253), "brushed": False, "noise": 1.8, "seed": 55},
     "kraft": {"base": (176, 142, 102), "highlight": (198, 166, 126), "brushed": False, "noise": 5.5, "seed": 66},
+    "burgundy_satin": {"base": (128, 20, 36), "highlight": (158, 30, 48), "brushed": True, "noise": 2.8, "seed": 77},
+    "espresso_satin": {"base": (44, 26, 17), "highlight": (66, 42, 29), "brushed": True, "noise": 2.8, "seed": 88},
+    "parchment_cream": {"base": (240, 231, 217), "highlight": (249, 243, 232), "brushed": False, "noise": 2.0, "seed": 99},
+    "matte_white": {"base": (245, 244, 240), "highlight": (253, 252, 250), "brushed": False, "noise": 1.6, "seed": 105},
 }
 
 
@@ -506,6 +514,153 @@ def extract_guides_overlay(
     return nonzero
 
 
+def _detect_violet_barrier(img_arr: np.ndarray) -> np.ndarray:
+    """Return boolean mask of purple/violet die-cut stroke pixels from RGB or RGBA array."""
+    arr = img_arr.astype(np.int16)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+    is_violet = (b - g > 20) & (r - g > 12) & (g < 130) & (b > 95) & (r > 80)
+    if img_arr.shape[2] >= 4:
+        is_violet = is_violet & (img_arr[:, :, 3] > 100)
+    return is_violet
+
+
+def _flood_fill_interior(barrier: np.ndarray, y0: int, y1: int, seed_xy: Tuple[int, int]) -> np.ndarray:
+    """BFS flood-fill strictly inside barrier within [y0:y1]. Raises RuntimeError on edge leak."""
+    sub = barrier[y0:y1]
+    sh, sw = sub.shape
+    sx = max(0, min(sw - 1, seed_xy[0]))
+    sy = max(0, min(sh - 1, seed_xy[1] - y0))
+    if sub[sy, sx]:
+        # Nudge slightly if seed landed on a stroke pixel
+        found = False
+        for dy in range(-12, 13, 3):
+            for dx in range(-12, 13, 3):
+                ny, nx = sy + dy, sx + dx
+                if 0 <= ny < sh and 0 <= nx < sw and not sub[ny, nx]:
+                    sy, sx = ny, nx
+                    found = True
+                    break
+            if found:
+                break
+        if not found:
+            raise RuntimeError(f"Die-cut flood-fill seed ({seed_xy[0]}, {seed_xy[1]}) landed on barrier.")
+
+    visited = np.zeros((sh, sw), dtype=bool)
+    q: deque[Tuple[int, int]] = deque([(sy, sx)])
+    visited[sy, sx] = True
+    while q:
+        cy, cx = q.popleft()
+        if cy > 0 and not visited[cy - 1, cx] and not sub[cy - 1, cx]:
+            visited[cy - 1, cx] = True
+            q.append((cy - 1, cx))
+        if cy + 1 < sh and not visited[cy + 1, cx] and not sub[cy + 1, cx]:
+            visited[cy + 1, cx] = True
+            q.append((cy + 1, cx))
+        if cx > 0 and not visited[cy, cx - 1] and not sub[cy, cx - 1]:
+            visited[cy, cx - 1] = True
+            q.append((cy, cx - 1))
+        if cx + 1 < sw and not visited[cy, cx + 1] and not sub[cy, cx + 1]:
+            visited[cy, cx + 1] = True
+            q.append((cy, cx + 1))
+
+    if visited[0, :].any() or visited[-1, :].any() or visited[:, 0].any() or visited[:, -1].any():
+        raise RuntimeError(f"Die-cut flood-fill leaked to canvas edge in band y={y0}..{y1}.")
+
+    full_mask = np.zeros(barrier.shape, dtype=np.uint8)
+    full_mask[y0:y1] = visited.astype(np.uint8) * 255
+    return full_mask
+
+
+def extract_diecut_interior_masks(
+    source_arr: np.ndarray,
+    die_cut_boxes: List[List[int]],
+    out_dir: Path,
+    corner_radius: int = 16,
+) -> Dict[str, Any]:
+    """Extract pixel-accurate interior masks strictly inside die-cut strokes (fallback to rounded boxes).
+
+    Writes per-region L-mode PNG masks (front_diecut_mask.png / back_diecut_mask.png for 2 stacked
+    sides, or region_01_diecut_mask.png...) plus `combined_diecut_mask.png` for full-canvas audits.
+    """
+    h, w = source_arr.shape[:2]
+    barrier = _detect_violet_barrier(source_arr)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    boxes = sorted(die_cut_boxes, key=lambda b: (b[1], b[0])) if die_cut_boxes else []
+    if not boxes:
+        # Auto-infer 1 or 2 vertical halves if barrier exists in top/bottom halves
+        half = h // 2
+        if barrier[:half].sum() > 200 and barrier[half:].sum() > 200:
+            boxes = [[0, 0, w, half], [0, half, w, h]]
+        else:
+            boxes = [[0, 0, w, h]]
+
+    is_two_sided_vertical = (
+        len(boxes) == 2
+        and abs(boxes[0][0] - boxes[1][0]) < max(30, w * 0.1)
+        and boxes[0][3] <= boxes[1][1] + 20
+    )
+
+    combined = np.zeros((h, w), dtype=np.uint8)
+    saved_entries: List[Dict[str, Any]] = []
+
+    for idx, (x0, y0, x1, y1) in enumerate(boxes):
+        pad_y0 = max(0, y0 - 8)
+        pad_y1 = min(h, y1 + 8)
+        seed_xy = ((x0 + x1) // 2, (y0 + y1) // 2)
+        method = "flood_fill"
+        try:
+            mask = _flood_fill_interior(barrier, pad_y0, pad_y1, seed_xy)
+        except RuntimeError:
+            # Safe fallback to supersampled rounded rectangle inside the die-cut box
+            method = "rounded_box_fallback"
+            cw, ch = max(1, x1 - x0), max(1, y1 - y0)
+            ss = 4
+            rad = max(0, min(corner_radius, min(cw, ch) // 2))
+            box_im = Image.new("L", (cw * ss, ch * ss), 0)
+            ImageDraw.Draw(box_im).rounded_rectangle(
+                (0, 0, cw * ss - 1, ch * ss - 1), radius=rad * ss, fill=255
+            )
+            box_arr = np.array(box_im.resize((cw, ch), Image.LANCZOS), dtype=np.uint8)
+            mask = np.zeros((h, w), dtype=np.uint8)
+            mask[y0:y1, x0:x1] = np.where(box_arr >= 128, 255, 0).astype(np.uint8)
+
+        combined = np.maximum(combined, mask)
+        ys, xs = np.where(mask > 0)
+        bbox = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1] if xs.size else [0, 0, 0, 0]
+
+        if is_two_sided_vertical:
+            fname = "front_diecut_mask.png" if idx == 0 else "back_diecut_mask.png"
+        else:
+            fname = f"region_{idx + 1:02d}_diecut_mask.png"
+        fpath = out_dir / fname
+        Image.fromarray(mask, mode="L").save(fpath, "PNG", optimize=True)
+        entry = {
+            "name": fname,
+            "path": str(fpath),
+            "method": method,
+            "interior_bbox": bbox,
+            "interior_pixels": int((mask > 0).sum()),
+        }
+        saved_entries.append(entry)
+        print(f"[DIECUT] Saved {fpath.name} ({method}, bbox={bbox}, px={entry['interior_pixels']})")
+
+    combined_path = out_dir / "combined_diecut_mask.png"
+    Image.fromarray(combined, mode="L").save(combined_path, "PNG", optimize=True)
+    inside_pct = float((combined > 0).sum()) / float(w * h) * 100.0
+    outside_pct = 100.0 - inside_pct
+    print(
+        f"[DIECUT] Saved {combined_path.name} (inside={inside_pct:.2f}%, outside_transparent={outside_pct:.2f}%)"
+    )
+    return {
+        "combined_path": str(combined_path),
+        "combined_mask": combined,
+        "regions": saved_entries,
+        "inside_pct": round(inside_pct, 2),
+        "outside_pct": round(outside_pct, 2),
+    }
+
+
 def generate_material_preview(
     width: int,
     height: int,
@@ -513,8 +668,9 @@ def generate_material_preview(
     material_name: str,
     corner_radius: int,
     out_path: Path,
+    exact_mask: Optional[np.ndarray] = None,
 ) -> None:
-    """Render blank rounded-rect material preview cards matching die-cut boxes on RGBA."""
+    """Render blank rounded-rect (or exact die-cut masked) material preview cards on RGBA."""
     preset = MATERIAL_PRESETS[material_name]
     base_rgb = preset["base"]
     hi_rgb = preset["highlight"]
@@ -541,14 +697,18 @@ def generate_material_preview(
             rgb[:, :, ch_idx] = np.clip(col, 0, 255)
         card = Image.fromarray(rgb.astype(np.uint8), mode="RGB").convert("RGBA")
 
-        # 4x supersampled anti-aliased rounded mask
-        ss = 4
-        rad = max(0, min(corner_radius, min(cw, ch) // 2))
-        mask = Image.new("L", (cw * ss, ch * ss), 0)
-        md = ImageDraw.Draw(mask)
-        md.rounded_rectangle((0, 0, cw * ss - 1, ch * ss - 1), radius=rad * ss, fill=255)
-        mask = mask.resize((cw, ch), Image.LANCZOS)
-        card.putalpha(mask)
+        if exact_mask is not None:
+            sub_m = exact_mask[y0:y1, x0:x1]
+            card.putalpha(Image.fromarray(sub_m, mode="L"))
+        else:
+            # 4x supersampled anti-aliased rounded mask
+            ss = 4
+            rad = max(0, min(corner_radius, min(cw, ch) // 2))
+            mask = Image.new("L", (cw * ss, ch * ss), 0)
+            md = ImageDraw.Draw(mask)
+            md.rounded_rectangle((0, 0, cw * ss - 1, ch * ss - 1), radius=rad * ss, fill=255)
+            mask = mask.resize((cw, ch), Image.LANCZOS)
+            card.putalpha(mask)
         canvas.paste(card, (x0, y0), card)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -558,11 +718,15 @@ def generate_material_preview(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Read-only inspector for vendor .tif/.tiff (Tag 37724) and .psd print templates."
+        description="Read-only inspector for vendor .tif/.tiff (Tag 37724), .psd, or guides .png print templates."
     )
-    parser.add_argument("--input", required=True, help="Path to vendor template (.tif, .tiff, or .psd).")
+    parser.add_argument("--input", required=True, help="Path to vendor template (.tif, .tiff, .psd, or guides .png).")
     parser.add_argument("--json-out", help="Optional output path for structured JSON inspection report.")
     parser.add_argument("--guides-out", help="Optional output path for transparent RGBA guides_overlay.png.")
+    parser.add_argument(
+        "--diecut-masks-out",
+        help="Optional output directory for pixel-accurate die-cut interior masks (front/back + combined).",
+    )
     parser.add_argument(
         "--guide-band-px",
         type=int,
@@ -593,31 +757,49 @@ def main() -> int:
         return 1
 
     ext = in_path.suffix.lower()
+    raw_source_arr: Optional[np.ndarray] = None
+    rgb_arr: Optional[np.ndarray] = None
+
     if ext in (".tif", ".tiff"):
         info = inspect_tiff(in_path)
-    elif ext == ".psd":
-        info = inspect_psd(in_path)
-    else:
-        print(f"Unsupported template extension '{ext}' (expected .tif, .tiff, or .psd).", file=sys.stderr)
-        return 2
-
-    # Load composite RGB image if needed for safe-zone detection or guides overlay
-    rgb_arr: Optional[np.ndarray] = None
-    if ext in (".tif", ".tiff"):
         try:
             with Image.open(in_path) as cim:
                 rgb_arr = np.array(cim.convert("RGB"))
+                raw_source_arr = rgb_arr
         except Exception:
             rgb_arr = None
-    elif ext == ".psd" and args.guides_out:
-        try:
-            from psd_tools import PSDImage  # type: ignore
+    elif ext == ".psd":
+        info = inspect_psd(in_path)
+        if args.guides_out or args.diecut_masks_out:
+            try:
+                from psd_tools import PSDImage  # type: ignore
 
-            comp = PSDImage.open(str(in_path)).composite()
-            if comp is not None:
-                rgb_arr = np.array(comp.convert("RGB"))
-        except Exception:
-            rgb_arr = None
+                comp = PSDImage.open(str(in_path)).composite()
+                if comp is not None:
+                    rgb_arr = np.array(comp.convert("RGB"))
+                    raw_source_arr = rgb_arr
+            except Exception:
+                rgb_arr = None
+    elif ext == ".png":
+        with Image.open(in_path) as pim:
+            w, h = pim.size
+            dpi = pim.info.get("dpi", (300, 300))
+            raw_source_arr = np.array(pim.convert("RGBA"))
+            rgb_arr = raw_source_arr[:, :, :3]
+            info = {
+                "file": str(in_path),
+                "format": "PNG_GUIDES",
+                "width": w,
+                "height": h,
+                "dpi_x": round(float(dpi[0]), 2) if dpi else 300.0,
+                "dpi_y": round(float(dpi[1]), 2) if dpi else 300.0,
+                "color_mode": pim.mode,
+                "bit_depth": 8,
+                "layers": [],
+            }
+    else:
+        print(f"Unsupported template extension '{ext}' (expected .tif, .tiff, .psd, or .png).", file=sys.stderr)
+        return 2
 
     regions = detect_regions(info, rgb_arr)
     info["detected_regions"] = regions
@@ -637,12 +819,6 @@ def main() -> int:
     print(f"  Safe-zone boxes ({len(regions['safe_zone_candidates'])}): {[s['bbox'] for s in regions['safe_zone_candidates']]}")
     print(f"  Side labels ({len(regions['side_labels'])}): {[s['name'] for s in regions['side_labels']]}")
 
-    if args.json_out:
-        jp = Path(args.json_out).resolve()
-        jp.parent.mkdir(parents=True, exist_ok=True)
-        jp.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"[JSON] Saved {jp}")
-
     if args.guides_out:
         if rgb_arr is None:
             print("[GUIDES] ERROR: Could not load composite RGB image for guide extraction.", file=sys.stderr)
@@ -656,6 +832,35 @@ def main() -> int:
             guide_band_px=args.guide_band_px,
         )
 
+    exact_combined_mask: Optional[np.ndarray] = None
+    extracted_region_boxes: List[List[int]] = []
+    if args.diecut_masks_out:
+        if raw_source_arr is None:
+            print("[DIECUT] ERROR: Could not load source pixels for die-cut interior mask extraction.", file=sys.stderr)
+            return 1
+        dc_res = extract_diecut_interior_masks(
+            source_arr=raw_source_arr,
+            die_cut_boxes=die_cut_boxes,
+            out_dir=Path(args.diecut_masks_out).resolve(),
+            corner_radius=args.corner_radius,
+        )
+        exact_combined_mask = dc_res["combined_mask"]
+        extracted_region_boxes = [
+            r["interior_bbox"] for r in dc_res["regions"] if r["interior_bbox"][2] > r["interior_bbox"][0]
+        ]
+        info["diecut_interior_masks"] = {
+            "combined_path": dc_res["combined_path"],
+            "inside_pct": dc_res["inside_pct"],
+            "outside_pct": dc_res["outside_pct"],
+            "regions": dc_res["regions"],
+        }
+
+    if args.json_out:
+        jp = Path(args.json_out).resolve()
+        jp.parent.mkdir(parents=True, exist_ok=True)
+        jp.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[JSON] Saved {jp}")
+
     if args.preview_materials:
         if not args.preview_dir:
             print("--preview-materials requires --preview-dir.", file=sys.stderr)
@@ -665,7 +870,11 @@ def main() -> int:
         if unknown:
             print(f"Unknown material preset(s): {unknown}. Supported: {list(MATERIAL_PRESETS.keys())}", file=sys.stderr)
             return 2
-        preview_boxes = die_cut_boxes if die_cut_boxes else [[8, 8, info["width"] - 8, info["height"] - 8]]
+        preview_boxes = (
+            die_cut_boxes
+            if die_cut_boxes
+            else (extracted_region_boxes if extracted_region_boxes else [[8, 8, info["width"] - 8, info["height"] - 8]])
+        )
         pdir = Path(args.preview_dir).resolve()
         for mat in materials:
             generate_material_preview(
@@ -675,6 +884,7 @@ def main() -> int:
                 material_name=mat,
                 corner_radius=args.corner_radius,
                 out_path=pdir / f"preview_{mat}.png",
+                exact_mask=exact_combined_mask,
             )
 
     return 0

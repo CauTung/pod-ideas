@@ -2,7 +2,7 @@
 
 - **Dự án:** `projects/2026-12-24_seller_movie-ticket-wallet-card/`
 - **Ảnh tham khảo Seller:** [`seller_reference.png`](./seller_reference.png)
-- **Giai đoạn hiện tại:** **GĐ 1 — Concept Mode (`seller-idea-remix`)** — chỉ xuất ảnh Concept duyệt mắt trước khi tách nguyên liệu hay dựng file PSD.
+- **Giai đoạn hiện tại:** **Hoàn tất GĐ 1 & GĐ 2** — đã chốt Full-Bleed và dựng xong bộ **5 file PSD 2 mặt tách riêng** (`01_BurgundyCream`, `02_BrownGoldCream`, `03_Black`, `04_White`, `05_Silver`) cắt gọn `0 px` tràn viền trong `04_psd_output\` (xem [`03_psd_assets/psd-handoff-checklist.md`](../03_psd_assets/psd-handoff-checklist.md)).
 
 ---
 

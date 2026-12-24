@@ -311,8 +311,18 @@ def build_comparison_sheet(
         draw.text((cx + card_w - card_pad - (bb[2] - bb[0]) - 6, ly + 6), badge_txt, font=meta_font, fill=sub_col)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    canvas.save(out_path, "PNG", optimize=True)
-    print(f"[SHEET] Saved {out_path} ({sheet_w}x{sheet_h}, {n} tile(s), {n_cols}x{n_rows})")
+    ext = out_path.suffix.lower()
+    if ext in (".jpg", ".jpeg"):
+        canvas.save(out_path, "JPEG", quality=91, optimize=True, progressive=True, subsampling=0)
+        fmt_tag = "JPEG(q=91)"
+    elif ext == ".webp":
+        canvas.save(out_path, "WEBP", quality=91, method=6)
+        fmt_tag = "WEBP(q=91)"
+    else:
+        canvas.save(out_path, "PNG", optimize=True)
+        fmt_tag = "PNG"
+    size_kb = out_path.stat().st_size / 1024.0
+    print(f"[SHEET] Saved {out_path} ({sheet_w}x{sheet_h}, {n} tile(s), {n_cols}x{n_rows}, {fmt_tag}, {size_kb:.1f} KB)")
 
 
 def collect_inputs(explicit: List[str], input_dir: Optional[str], glob_pattern: str) -> List[Path]:

@@ -13,6 +13,7 @@ Combines the repetitive GĐ 2 build-and-audit loop into one CLI command:
 
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -388,6 +389,14 @@ def verify_psd_file(
     flat_layers: List[Dict[str, Any]] = []
     walk_psd_layers(psd, 0, report["stats"], tree_lines, flat_layers)
 
+    # Visibility-agnostic structural skeleton (for --check-same-structure across multi-edition PSDs)
+    skeleton = [
+        f"{item['depth']}|{item['kind']}|{int(item['clipping'])}|{item['name']}"
+        for item in flat_layers
+    ]
+    report["structure_sig"] = hashlib.sha256("\n".join(skeleton).encode("utf-8")).hexdigest()[:16]
+    report["_skeleton"] = skeleton
+
     dpi_disp = f"{h_dpi:g}" if h_dpi is not None else "unknown"
     size_mb = psd_path.stat().st_size / (1024 * 1024)
     st = report["stats"]
@@ -430,8 +439,13 @@ def verify_psd_file(
     return report
 
 
-def verify_transparent_png(png_path: Path, min_transparent_pct: float) -> Dict[str, Any]:
-    """Audit a PNG export for true alpha==0 transparency."""
+def verify_transparent_png(
+    png_path: Path,
+    min_transparent_pct: float,
+    diecut_mask_path: Optional[Path] = None,
+    max_outside_pixels: int = 0,
+) -> Dict[str, Any]:
+    """Audit a PNG export for true alpha==0 transparency and optional 0px die-cut overflow."""
     report: Dict[str, Any] = {
         "path": str(png_path),
         "exists": png_path.is_file(),
@@ -441,6 +455,8 @@ def verify_transparent_png(png_path: Path, min_transparent_pct: float) -> Dict[s
         "transparent_pct": 0.0,
         "opaque_pct": 0.0,
         "content_bbox": None,
+        "diecut_outside_pixels": None,
+        "diecut_outside_bbox": None,
         "failures": [],
         "ok": True,
     }
@@ -482,15 +498,109 @@ def verify_transparent_png(png_path: Path, min_transparent_pct: float) -> Dict[s
                 f"Transparent pixels {trans_pct:.2f}% < min required {min_transparent_pct:.2f}%"
             )
 
+        if diecut_mask_path is not None:
+            if not diecut_mask_path.is_file():
+                report["failures"].append(f"Die-cut mask not found: {diecut_mask_path}")
+            else:
+                with Image.open(diecut_mask_path) as mim:
+                    if mim.size != im.size:
+                        report["failures"].append(
+                            f"Die-cut mask size {mim.width}x{mim.height} != PNG size {im.width}x{im.height}"
+                        )
+                    else:
+                        if mim.mode in ("RGBA", "LA"):
+                            m_arr = np.array(mim.convert("RGBA"))[:, :, 3] > 0
+                        else:
+                            m_arr = np.array(mim.convert("L")) > 0
+                        outside_mask = nonzero_mask & (~m_arr)
+                        out_cnt = int(outside_mask.sum())
+                        report["diecut_outside_pixels"] = out_cnt
+                        if out_cnt > 0:
+                            oys, oxs = np.where(outside_mask)
+                            report["diecut_outside_bbox"] = [
+                                int(oxs.min()), int(oys.min()), int(oxs.max()) + 1, int(oys.max()) + 1
+                            ]
+                        if out_cnt > max_outside_pixels:
+                            report["failures"].append(
+                                f"Die-cut overflow: {out_cnt} opaque pixel(s) outside mask "
+                                f"(max allowed={max_outside_pixels}, bbox={report['diecut_outside_bbox']})"
+                            )
+
         report["ok"] = len(report["failures"]) == 0
         status = "PASS" if report["ok"] else "FAIL"
+        dc_note = (
+            f" | outside_diecut: {report['diecut_outside_pixels']} px"
+            if report["diecut_outside_pixels"] is not None
+            else ""
+        )
         print(
             f"\n[PNG] {png_path.name} ({im.width}x{im.height}, {im.mode}): {status} | "
-            f"alpha==0: {trans_pct:.2f}% | alpha>0: {opaque_pct:.2f}% | bbox: {report['content_bbox']}"
+            f"alpha==0: {trans_pct:.2f}% | alpha>0: {opaque_pct:.2f}% | bbox: {report['content_bbox']}{dc_note}"
         )
         for fail in report["failures"]:
             print(f"    - FAIL: {fail}")
     return report
+
+
+def _normalize_skel_entry(entry: str, ignore_parens: bool) -> str:
+    if not ignore_parens:
+        return entry
+    parts = entry.split("|", 3)
+    if len(parts) == 4:
+        parts[3] = re.sub(r"\s*\([^)]*\)\s*$", "", parts[3]).strip()
+        return "|".join(parts)
+    return entry
+
+
+def check_same_psd_structure(psd_checks: List[Dict[str, Any]], ignore_parens: bool = False) -> Dict[str, Any]:
+    """Verify all inspected PSDs share the exact same layer hierarchy (visibility-agnostic)."""
+    valid = [c for c in psd_checks if c.get("exists") and "_skeleton" in c]
+    res: Dict[str, Any] = {
+        "checked": len(valid),
+        "ignore_parens": ignore_parens,
+        "reference": None,
+        "reference_sig": None,
+        "mismatches": [],
+        "ok": True,
+    }
+    if len(valid) < 2:
+        return res
+
+    ref = valid[0]
+    ref_name = Path(ref["path"]).name
+    ref_skel = [_normalize_skel_entry(e, ignore_parens) for e in ref["_skeleton"]]
+    ref_sig = hashlib.sha256("\n".join(ref_skel).encode("utf-8")).hexdigest()[:16]
+    res["reference"] = ref_name
+    res["reference_sig"] = ref_sig
+
+    for item in valid[1:]:
+        cur_name = Path(item["path"]).name
+        cur_skel = [_normalize_skel_entry(e, ignore_parens) for e in item["_skeleton"]]
+        cur_sig = hashlib.sha256("\n".join(cur_skel).encode("utf-8")).hexdigest()[:16]
+        if cur_skel != ref_skel:
+            diff_detail = f"count {len(cur_skel)} vs {len(ref_skel)}"
+            for i, (a, b) in enumerate(zip(ref_skel, cur_skel)):
+                if a != b:
+                    diff_detail = f"first diff at index {i}: '{b}' != '{a}'"
+                    break
+            res["mismatches"].append({
+                "file": cur_name,
+                "sig": cur_sig,
+                "detail": diff_detail,
+            })
+
+    res["ok"] = len(res["mismatches"]) == 0
+    mode_tag = " (ignoring trailing '(...)' notes)" if ignore_parens else ""
+    if res["ok"]:
+        print(
+            f"\n[STRUCT] PASS — All {len(valid)} PSDs share identical layer structure{mode_tag} "
+            f"(sig={ref_sig}, layers={len(ref_skel)})"
+        )
+    else:
+        print(f"\n[STRUCT] FAIL — Structure mismatch vs reference {ref_name} (sig={ref_sig}){mode_tag}:")
+        for m in res["mismatches"]:
+            print(f"    - {m['file']} (sig={m['sig']}): {m['detail']}")
+    return res
 
 
 def run_photoshop_agent_validator(psd_dir: Path, archetype: Optional[str]) -> Dict[str, Any]:
@@ -530,6 +640,26 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--forbid-visible", action="append", default=[], help="Layer/group that must be hidden (repeatable).")
     parser.add_argument("--transparent-png", action="append", default=[], help="PNG export to verify alpha==0 (repeatable).")
     parser.add_argument("--min-transparent-pct", type=float, default=5.0, help="Min %% alpha==0 pixels for PNG PASS.")
+    parser.add_argument(
+        "--diecut-mask",
+        help="Optional L/RGBA mask PNG (white=inside die-cut) to verify 0px artwork overflow outside cut line.",
+    )
+    parser.add_argument(
+        "--max-outside-pixels",
+        type=int,
+        default=0,
+        help="Max allowed opaque pixels outside --diecut-mask (default: 0).",
+    )
+    parser.add_argument(
+        "--check-same-structure",
+        action="store_true",
+        help="Assert all verified PSDs share identical visibility-agnostic layer tree structure.",
+    )
+    parser.add_argument(
+        "--ignore-parens",
+        action="store_true",
+        help="With --check-same-structure, ignore trailing '(...)' color/note annotations on layer names.",
+    )
     parser.add_argument("--validate-agent", action="store_true", help="Also run validate_with_photoshop_agent.py.")
     parser.add_argument("--archetype", help="Archetype forwarded to validate_with_photoshop_agent.py.")
     parser.add_argument("--json-report", help="Optional path to save structured JSON report.")
@@ -603,12 +733,29 @@ def main() -> int:
         for fail in res["failures"]:
             overall_failures.append(f"{psd_p.name}: {fail}")
 
+    diecut_mask_p = Path(args.diecut_mask).resolve() if args.diecut_mask else None
     for png_raw in args.transparent_png:
         png_p = Path(png_raw).resolve()
-        res = verify_transparent_png(png_p, min_transparent_pct=args.min_transparent_pct)
+        res = verify_transparent_png(
+            png_p,
+            min_transparent_pct=args.min_transparent_pct,
+            diecut_mask_path=diecut_mask_p,
+            max_outside_pixels=args.max_outside_pixels,
+        )
         report["png_checks"].append(res)
         for fail in res["failures"]:
             overall_failures.append(f"{png_p.name}: {fail}")
+
+    if args.check_same_structure and len(report["psd_checks"]) >= 2:
+        struct_res = check_same_psd_structure(report["psd_checks"], ignore_parens=args.ignore_parens)
+        report["structure_check"] = struct_res
+        if not struct_res["ok"]:
+            for m in struct_res["mismatches"]:
+                overall_failures.append(f"Structure mismatch in {m['file']}: {m['detail']}")
+
+    # Strip internal _skeleton arrays before optional JSON dump
+    for item in report["psd_checks"]:
+        item.pop("_skeleton", None)
 
     if args.validate_agent:
         target_agent_dir = psd_dir or (psd_targets[0].parent if psd_targets else None)

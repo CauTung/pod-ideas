@@ -171,3 +171,18 @@ Dùng khi xưởng có sẵn nhiều phôi màu (`Black` / `Silver` / `Gold`) v�
 - **Tùy chọn Ảnh Màu / Đen Trắng:** Đặt 1 Adjustment Layer `Black & White` (`visible = false` mặc định) **clip trực tiếp** vào group `PHOTOS` để chỉ đổi ảnh khách, không ảnh hưởng nền hay chữ.
 - **Đổi màu chữ 1-click giữa phôi Đen / Bạc / Vàng:** Đặt 1 layer Solid Fill `#141414` **clip trực tiếp** vào từng group chữ (`BLACK_TEXT_FRONT`, `BLACK_TEXT_BACK`, `visible = false` mặc định = chữ Trắng; bật mắt = chữ Đen, đổi cả icon PNG RGBA bên trong).
 - **Tách biến thể xưng hô / giới tính:** Tách các lời nhắn có từ thay đổi (VD: `11a_AUNTIE` & `11b_UNCLE`) thành các layer Live Text riêng để tránh sửa tay sót chữ.
+
+---
+
+## 5B. Phôi 2 Mặt Full-Bleed Cắt Gọn Die-Cut (`Matched Front↔Back Editions`)
+
+Dùng khi sản phẩm 2 mặt (VD: thẻ ví vé xem phim Printway `1022 × 1288 px @ 300 DPI`) in tràn nền có phối màu Front ↔ Back đảo chiều khớp bộ (VD: Đỏ đô↔Kem, Nâu-Vàng↔Kem, Đen↔Bạc, Trắng↔Đen, Bạc↔Đen) và tách **mỗi colorway thành 1 file PSD riêng**.
+
+### Quy ước bắt buộc
+- **Cắt sạch `0 px` tràn ngoài viền cắt xưởng:** Dùng `inspect_vendor_template.py --diecut-masks-out` tách đúng mặt nạ lòng viền tím (`front_diecut_mask.png`, `back_diecut_mask.png`, `combined_diecut_mask.png`). Toàn bộ nền, mask ảnh và đường rãnh đều cắt gọn bên trong mặt nạ; kiểm chứng lại bằng `run_and_verify_psd.py --diecut-mask combined_diecut_mask.png --max-outside-pixels 0`.
+- **Đồng nhất cây layer 100% giữa tất cả các file màu:** Mọi file colorway (`01_BurgundyCream`..`05_Silver`) giữ cùng cấu trúc group/layer/clipping (`run_and_verify_psd.py --check-same-structure` PASS); chỉ khác mặc định bật/tắt layer `Black & White` hoặc màu nền/mực.
+- **Linh hoạt khi xưởng in lên phôi thô:** Đặt tên layer nền mặt sau/mặt trước rõ ghi chú tắt mắt khi in thẳng lên phôi kim loại có sẵn (VD: `Card_BG_Back (Silver Brushed - OFF for Raw Blank)`).
+- **Tách tùy chọn tiêu đề & bố cục ảnh 1-click:**
+  - Gom bố cục ảnh `1_Photo_Full` và `4_Photos_Full` (lưới 2×2 rãnh `6 px`, mỗi ô có cặp `PHOTO_N_MASK` + `PHOTO_N_IMAGE` clip sẵn) trong group `PHOTOS`, kèm 1 Adjustment Layer `Black & White` clip trực tiếp vào `PHOTOS`.
+  - Các option chữ chọn sẵn của Seller (`Headline`, `Venue Label`) tách thành các sub-layer Live Text chọn 1 trong N để không phải gõ lại.
+  - Khi mẫu có trường lặp lại giữa 2 mặt (như `Anniversary Date (Front)` và `Couple Names & Since Date (Back)`), đặt tên rõ vai trò và ghi chú đồng bộ trong `psd-handoff-checklist.md`.
