@@ -55,6 +55,103 @@ def shift_image(im: Image.Image, dx: int, dy: int) -> Image.Image:
     return canvas
 
 
+def _bottom_rim_mask(m_u8: np.ndarray, band_px: int, text_safe_side: str | None = None, text_safe_px: int = 34) -> np.ndarray:
+    """Restrict extraction strictly to each card's bottom rim band.
+
+    Zeros out the top edge and upper vertical edges so 1-2px alignment shifts never
+    create thin dark sliver artifacts on card borders.
+    """
+    h, w = m_u8.shape
+    opaque = m_u8 > 128
+    col_has = opaque.any(axis=0)
+    if not col_has.any():
+        return np.zeros((h, w), dtype=np.float32)
+
+    xs_valid = np.where(col_has)[0]
+    x_min, x_max = int(xs_valid[0]), int(xs_valid[-1])
+    x_mid = (x_min + x_max) * 0.5
+
+    rev_idx = h - 1 - np.argmax(opaque[::-1, :], axis=0)
+    bottom_y = np.where(col_has, rev_idx, -1)
+
+    ys = np.arange(h)[:, None]
+    xs = np.arange(w)[None, :]
+    by = bottom_y[None, :]
+
+    # Per-column max height from the bottom edge
+    max_h = np.full((1, w), float(band_px), dtype=np.float32)
+    if text_safe_side == "right":
+        # Protect lower-right couple names on Front card
+        max_h = np.where(xs > x_mid, float(text_safe_px), max_h)
+    elif text_safe_side == "left":
+        # Protect lower-left "since 06.21.2019" on Back card
+        max_h = np.where(xs < x_mid, float(text_safe_px), max_h)
+
+    # Also taper slightly near far left/right corners (avoid vertical side slivers)
+    edge_dist = np.minimum(xs - x_min, x_max - xs).astype(np.float32)
+    corner_taper = np.clip(edge_dist / 24.0, 0.0, 1.0)
+    allowed_h = max_h * corner_taper
+
+    in_band = (
+        (by >= 0)
+        & (ys >= by - allowed_h)
+        & (ys <= by + 10)
+        & (edge_dist >= 6)
+    )
+    mask = in_band.astype(np.float32)
+    # Feather top boundary gently while keeping bottom anchored
+    m_img = Image.fromarray((mask * 255.0).astype(np.uint8), mode="L").filter(ImageFilter.GaussianBlur(2.0))
+    return np.asarray(m_img, dtype=np.float32) / 255.0
+
+
+def _clean_alpha_speckles(a_np: np.ndarray) -> np.ndarray:
+    """Drop isolated 1-2px lines/dots using morphological opening while preserving real fur tufts."""
+    u8 = np.clip(a_np * 255.0, 0, 255).astype(np.uint8)
+    support = (u8 > 55).astype(np.uint8) * 255
+    s_img = Image.fromarray(support, mode="L")
+    opened = s_img.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(9))
+    keep = np.asarray(opened.filter(ImageFilter.GaussianBlur(1.0)), dtype=np.float32) / 255.0
+    return a_np * keep
+
+
+def clean_existing_overlay(
+    overlay_path: Path,
+    front_mask_path: Path,
+    back_mask_path: Path,
+    out_overlay_path: Path,
+    rim_band_px: int = 125,
+    back_only: bool = False,
+) -> None:
+    """Re-clamp an existing RGBA fur overlay strictly to bottom rim bands and drop edge slivers."""
+    ov = Image.open(overlay_path).convert("RGBA").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
+    mf = np.asarray(Image.open(front_mask_path).convert("L").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS))
+    mb = np.asarray(Image.open(back_mask_path).convert("L").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS))
+
+    rim_b = _bottom_rim_mask(mb, rim_band_px, text_safe_side="left", text_safe_px=34)
+    if back_only:
+        search_zone = rim_b
+        keep_union = mb
+    else:
+        rim_f = _bottom_rim_mask(mf, rim_band_px, text_safe_side="right", text_safe_px=34)
+        # Prevent front-card band from overwriting overlapping back card
+        rim_f = rim_f * (1.0 - (mb > 128).astype(np.float32))
+        search_zone = np.clip(np.maximum(rim_f, rim_b), 0.0, 1.0)
+        keep_union = np.maximum(mf, mb)
+
+    arr = np.asarray(ov, dtype=np.float32)
+    a_np = (arr[..., 3] / 255.0) * search_zone
+    a_np = _clean_alpha_speckles(a_np)
+    keep_zone = np.asarray(Image.fromarray(keep_union, mode="L").filter(ImageFilter.MaxFilter(11)), dtype=np.float32) / 255.0
+    a_np *= keep_zone
+
+    arr[..., 3] = np.clip(a_np * 255.0, 0, 255)
+    out = Image.fromarray(arr.astype(np.uint8), mode="RGBA")
+    out_overlay_path.parent.mkdir(parents=True, exist_ok=True)
+    out.save(out_overlay_path, "PNG", optimize=True)
+    cov_pct = 100.0 * float((a_np > 0.25).sum()) / a_np.size
+    print(f"[CLEAN] Saved {out_overlay_path.name} (coverage={cov_pct:.2f}%)")
+
+
 def extract_overlay(
     clean_path: Path,
     edited_path: Path,
@@ -64,12 +161,13 @@ def extract_overlay(
     kind: str = "pink_fur",
     rim_band_px: int = 125,
     replace_backdrop_path: Path | None = None,
+    back_only: bool = False,
 ) -> None:
     clean_im = Image.open(clean_path).convert("RGB").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
     edited_im = Image.open(edited_path).convert("RGB").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
     mf = np.asarray(Image.open(front_mask_path).convert("L").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS))
     mb = np.asarray(Image.open(back_mask_path).convert("L").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS))
-    card_union = np.maximum(mf, mb)
+    card_union = mb if back_only else np.maximum(mf, mb)
 
     clean_np = np.asarray(clean_im, dtype=np.float32)
     edited_np = np.asarray(edited_im, dtype=np.float32)
@@ -80,28 +178,14 @@ def extract_overlay(
         edited_im = shift_image(edited_im, dx, dy)
         edited_np = np.asarray(edited_im, dtype=np.float32)
 
-    # Restrict extraction strictly to the OUTER RIM BAND around BOTH cards (keeps text/faces 100% untouched!)
-    card_bin = (card_union > 128).astype(np.float32)
-    # Build per-card safe rim band: pixels within `rim_band_px` of card outer boundary
-    def rim_mask_for(m_u8: np.ndarray, band_px: int) -> np.ndarray:
-        m_img = Image.fromarray(m_u8, mode="L")
-        # Distance-like inward erosion using MinFilter iterations
-        eroded = m_img
-        # fast approximate erosion
-        steps = max(1, band_px // 12)
-        for _ in range(steps):
-            eroded = eroded.filter(ImageFilter.MinFilter(25))
-        inner = np.asarray(eroded, dtype=np.float32) / 255.0
-        outer = np.asarray(m_img, dtype=np.float32) / 255.0
-        rim = np.clip(outer - inner, 0.0, 1.0)
-        return rim
-
-    rim_f = rim_mask_for(mf, rim_band_px)
-    rim_b = rim_mask_for(mb, rim_band_px)
-    # Also keep a small outer zone (12 px) outside card border so fur roots merge seamlessly into blanket
-    outer_dil = np.asarray(Image.fromarray(card_union, mode="L").filter(ImageFilter.MaxFilter(25)), dtype=np.float32) / 255.0
-    outer_ring = np.clip(outer_dil - card_bin, 0.0, 1.0)
-    search_zone = np.clip(np.maximum(np.maximum(rim_f, rim_b), outer_ring), 0.0, 1.0)
+    # Restrict extraction strictly to each card's BOTTOM rim band (prevents top/side 2px edge slivers!)
+    rim_b = _bottom_rim_mask(mb, rim_band_px, text_safe_side="left", text_safe_px=34)
+    if back_only:
+        search_zone = rim_b
+    else:
+        rim_f = _bottom_rim_mask(mf, rim_band_px, text_safe_side="right", text_safe_px=34)
+        rim_f = rim_f * (1.0 - (mb > 128).astype(np.float32))
+        search_zone = np.clip(np.maximum(rim_f, rim_b), 0.0, 1.0)
 
     # Pixel difference between edited and clean inside search zone
     diff = np.linalg.norm(edited_np - clean_np, axis=2)
@@ -115,45 +199,23 @@ def extract_overlay(
         is_fur = (r > b + 16.0) & (r > g + 6.0) & (r > 70.0) & (diff > 20.0)
         is_glow = (lum > 205.0) & (r > b + 20.0) & (diff > 28.0)
         raw_alpha = np.clip((diff - 18.0) / 48.0, 0.0, 1.0) * (is_fur | is_glow).astype(np.float32)
-        # Extra clean check: ignore faint differences on cream/silver back card where diff is low
         on_light = (clean_np.mean(axis=2) > 195.0)
         raw_alpha = np.where(on_light & (diff < 28.0), 0.0, raw_alpha)
-        # Ignore photo-zone skin tones on Front card unless strong coral shift / near bottom edge
-        ys = np.arange(OUT_SIZE)[:, None]
-        # Keep only bottom/left/right rim of front card, exclude upper half of front card
-        mf_ys = np.where(mf > 128)[0]
-        front_safe_y = int(mf_ys.min() + (mf_ys.max() - mf_ys.min()) * 0.58)
-        front_lower_only = (ys >= front_safe_y) | (mf == 0)
-        raw_alpha = np.where(front_lower_only | (mb > 128), raw_alpha, 0.0)
-        # Specifically prevent any fur bleed onto the exact top card text box ("JAMES & SOPHIA" etc.)
-        # Right half of front card (x > 550) should only allow very bottom 35 px edge + right corner wires
-        rim_f_tight = rim_mask_for(mf, 42)
-        xs = np.arange(OUT_SIZE)[None, :]
-        # Only restrict right-stub region inside front card (not back card!)
-        in_front_stub = (mf > 128) & (mb == 0) & (xs > 540)
-        raw_alpha = np.where(in_front_stub, raw_alpha * rim_f_tight, raw_alpha)
     else:
-        # sage_fleece: muted sage green-grey curly tufts (g >= r - 6, g >= b - 4) + warm fairy bulbs
-        is_sage = (g >= r - 10.0) & (g >= b - 4.0) & (np.abs(r - b) < 42.0) & (diff > 22.0)
+        # sage_fleece: muted sage green-grey curly/wavy plush tufts + warm fairy bulbs
+        is_sage = (g >= r - 12.0) & (g >= b - 6.0) & (np.abs(r - b) < 46.0) & (diff > 20.0)
         is_glow = (lum > 205.0) & (r > b + 20.0) & (diff > 28.0)
-        raw_alpha = np.clip((diff - 20.0) / 48.0, 0.0, 1.0) * (is_sage | is_glow).astype(np.float32)
-        ys = np.arange(OUT_SIZE)[:, None]
-        mf_ys = np.where(mf > 128)[0]
-        front_safe_y = int(mf_ys.min() + (mf_ys.max() - mf_ys.min()) * 0.62)
-        raw_alpha = np.where((ys >= front_safe_y) | (mf == 0) | (mb > 128), raw_alpha, 0.0)
+        raw_alpha = np.clip((diff - 18.0) / 46.0, 0.0, 1.0) * (is_sage | is_glow).astype(np.float32)
 
-    # Combine with search zone and gently smooth speckles
+    # Combine with bottom rim search zone and remove speckles / thin edge slivers
     alpha_f = raw_alpha * search_zone
-    # Keep outer ring seamless where edited backdrop might sit directly behind card border
     alpha_img = Image.fromarray(np.clip(alpha_f * 255.0, 0, 255).astype(np.uint8), mode="L")
-    # Remove tiny 1px noise, soften edges slightly for seamless photo merge
     alpha_clean = alpha_img.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
 
-    # Boost opacity slightly in solid fur core so tufts cover card edge cleanly (no ghost transparency)
     a_np = np.asarray(alpha_clean, dtype=np.float32) / 255.0
     a_np = np.clip((a_np - 0.14) / 0.62, 0.0, 1.0)
-    # Only keep pixels genuinely inside card union (or within 6px root) so we don't overwrite unrelated bg
-    keep_zone = np.asarray(Image.fromarray(card_union, mode="L").filter(ImageFilter.MaxFilter(13)), dtype=np.float32) / 255.0
+    a_np = _clean_alpha_speckles(a_np)
+    keep_zone = np.asarray(Image.fromarray(card_union, mode="L").filter(ImageFilter.MaxFilter(11)), dtype=np.float32) / 255.0
     a_np *= keep_zone
 
     rgba = edited_im.convert("RGBA")
@@ -164,27 +226,38 @@ def extract_overlay(
     print(f"[OK] Saved {out_overlay_path.name} (coverage={cov_pct:.2f}%)")
 
     if replace_backdrop_path is not None:
-        # Build clean updated backdrop strictly outside the cards (keeping original backdrop inside cards just in case)
         bg_keep = 1.0 - np.asarray(Image.fromarray(card_union, mode="L").filter(ImageFilter.GaussianBlur(4.0)), dtype=np.float32) / 255.0
-        # Load existing base backdrop to preserve interior shadow/texture
         base_bg = np.asarray(Image.open(replace_backdrop_path).convert("RGB").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS), dtype=np.float32)
         blended = edited_np * bg_keep[..., None] + base_bg * (1.0 - bg_keep[..., None])
-        # Save as PNG/JPG next to target
         Image.fromarray(np.clip(blended, 0, 255).astype(np.uint8), mode="RGB").save(replace_backdrop_path, quality=95)
         print(f"[BG] Updated outer backdrop {replace_backdrop_path.name}")
 
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--clean", type=Path, required=True)
-    p.add_argument("--edited", type=Path, required=True)
+    p.add_argument("--clean", type=Path, default=None)
+    p.add_argument("--edited", type=Path, default=None)
+    p.add_argument("--clean-existing", type=Path, default=None)
     p.add_argument("--front-mask", type=Path, required=True)
     p.add_argument("--back-mask", type=Path, required=True)
     p.add_argument("--out-overlay", type=Path, required=True)
-    p.add_argument("--kind", choices=("pink_fur", "sage_fleece"), required=True)
+    p.add_argument("--kind", choices=("pink_fur", "sage_fleece"), default="sage_fleece")
     p.add_argument("--rim-band", type=int, default=125)
     p.add_argument("--replace-backdrop", type=Path, default=None)
+    p.add_argument("--back-only", action="store_true")
     args = p.parse_args()
+    if args.clean_existing is not None:
+        clean_existing_overlay(
+            args.clean_existing,
+            args.front_mask,
+            args.back_mask,
+            args.out_overlay,
+            rim_band_px=args.rim_band,
+            back_only=args.back_only,
+        )
+        return
+    if args.clean is None or args.edited is None:
+        p.error("--clean and --edited are required unless --clean-existing is specified")
     extract_overlay(
         args.clean,
         args.edited,
@@ -194,6 +267,7 @@ def main() -> None:
         kind=args.kind,
         rim_band_px=args.rim_band,
         replace_backdrop_path=args.replace_backdrop,
+        back_only=args.back_only,
     )
 
 

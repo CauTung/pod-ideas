@@ -34,8 +34,8 @@ EXTS = (".png", ".jpg", ".jpeg", ".webp")
 SCENE_SPECS = [
     ("01_sage_stars", "scene_01_sage_stars", "01 Sage Stars"),
     ("02_pink_fur", "scene_02_pink_fur", "02 Pink Fur"),
-    ("03_sage_wallet", "scene_03_sage_wallet", "03 Sage Wallet"),
-    ("04_sage_cozy", "scene_04_sage_cozy", "04 Sage Cozy"),
+    ("03_sage_cozy", "scene_03_sage_cozy", "03 Sage Cozy"),
+    ("04_sage_wallet", "scene_04_sage_wallet", "04 Sage Wallet"),
 ]
 
 
@@ -259,228 +259,6 @@ def paste_card_with_deep_shadow(
     return (px, py, rotated)
 
 
-def apply_spiky_fur_overlap(
-    canvas: Image.Image,
-    backdrop_rgb: Image.Image,
-    card_pos: Tuple[int, int],
-    rotated_card: Image.Image,
-    tuft_profile_fn,
-    kind: str = "long_fur",
-    seed: int = 37,
-) -> None:
-    """Physically realistic organic fur/fleece overlap ON TOP of the lower card edge.
-
-    - For `long_fur`: renders 2x-supersampled curved, fanned silky hair clumps sampled from
-      the actual backdrop fur colors directly below the card edge (2–3 natural uneven tufts,
-      NOT a repetitive sawtooth fence), plus subtle root micro-shadows on the card.
-    - For `sherpa`: extracts genuine rounded curly fleece clumps via 2D luminance-thresholded
-      organic blobs pressing softly up over 2–3 contact spots along the card edge.
-    """
-    px, py = card_pos
-    rw, rh = rotated_card.size
-    a = np.asarray(rotated_card.split()[3], dtype=np.float32) / 255.0
-    opaque = a > 0.35
-
-    col_has = opaque.any(axis=0)
-    if not col_has.any():
-        return
-    xs_valid = np.where(col_has)[0]
-    x_min_c, x_max_c = int(xs_valid[0]), int(xs_valid[-1])
-    rev_idx = rh - 1 - np.argmax(opaque[::-1, :], axis=0)
-    bottom_y = np.where(col_has, rev_idx, -1)
-
-    bd_np = np.asarray(backdrop_rgb, dtype=np.float32)
-    rng = np.random.default_rng(seed)
-
-    # Full-card-area RGBA overlay (drawn at 1x or 2x supersampled)
-    if kind == "long_fur":
-        ss = 2
-        ow, oh = rw * ss, rh * ss
-        ov = Image.new("RGBA", (ow, oh), (0, 0, 0, 0))
-        dr = ImageDraw.Draw(ov)
-
-        span_w = max(1, x_max_c - x_min_c)
-        # Define 2-3 natural bushy clump centers based on tuft_profile_fn peaks
-        ts = np.linspace(0.05, 0.95, 60)
-        vals = np.array([float(tuft_profile_fn(float(t))) for t in ts])
-        # Find local busy zones (skip flat low areas so the card edge stays cleanly visible!)
-        clump_centers = []
-        for idx_c in range(len(ts)):
-            if vals[idx_c] > 42.0:
-                if not clump_centers or abs(ts[idx_c] - clump_centers[-1][0]) > 0.22:
-                    clump_centers.append((float(ts[idx_c]), float(vals[idx_c])))
-                elif vals[idx_c] > clump_centers[-1][1]:
-                    clump_centers[-1] = (float(ts[idx_c]), float(vals[idx_c]))
-
-        if not clump_centers:
-            clump_centers = [(0.25, 75.0), (0.76, 85.0)]
-
-        # Also scatter tiny wispy individual edge hairs softly near bottom rim
-        for center_t, max_len in clump_centers:
-            cx_local = int(round(x_min_c + center_t * span_w))
-            clump_spread = int(round(span_w * rng.uniform(0.085, 0.135)))
-            # Draw 2 layers: under-clump (denser, darker rosy base) + top wispy silky hairs (brighter flash-lit tips)
-            for layer_i in range(2):
-                n_strands = int(round(clump_spread * (2.6 if layer_i == 0 else 1.9)))
-                # Dominant natural sweep angle of this clump (like fur pushed sideways by card)
-                base_lean = float(rng.uniform(-0.42, 0.42))
-                for _ in range(n_strands):
-                    dx = float(rng.normal(0.0, clump_spread * 0.48))
-                    x0 = int(round(cx_local + dx))
-                    if x0 < x_min_c + 8 or x0 > x_max_c - 8:
-                        continue
-                    by = int(bottom_y[x0])
-                    if by < 0:
-                        continue
-                    # Distance falloff from clump center for soft mound shape
-                    dist_f = math.exp(-((dx / max(1.0, clump_spread * 0.65)) ** 2))
-                    if dist_f < 0.08:
-                        continue
-                    # Start slightly BELOW the card edge so root grows seamlessly from the blanket!
-                    start_y = by + int(round(rng.uniform(2, 18)))
-                    # Sample real backdrop fur pixel right beneath the card edge!
-                    sx = max(0, min(OUT_SIZE - 1, px + x0 + int(rng.integers(-12, 13))))
-                    sy = max(0, min(OUT_SIZE - 1, py + by + int(rng.integers(4, 34))))
-                    base_rgb = bd_np[sy, sx].copy()
-
-                    if layer_i == 0:
-                        # Deeper shadowed base tuft for volume
-                        base_rgb *= float(rng.uniform(0.76, 0.96))
-                        length = max_len * dist_f * float(rng.uniform(0.45, 0.92))
-                        lw_px = float(rng.uniform(2.8, 5.2))
-                        peak_alpha = int(round(rng.uniform(185, 240)))
-                    else:
-                        # Silky flash-lit individual top hairs shooting outward in natural curves
-                        base_rgb = base_rgb * float(rng.uniform(1.04, 1.24)) + float(rng.uniform(6, 18))
-                        length = max_len * dist_f * float(rng.uniform(0.65, 1.32))
-                        lw_px = float(rng.uniform(1.2, 2.5))
-                        peak_alpha = int(round(rng.uniform(155, 225)))
-
-                    col = tuple(int(np.clip(c, 0, 255)) for c in base_rgb)
-                    # Fan outward from center of clump with gentle organic curl
-                    fan = (dx / max(1.0, clump_spread)) * 0.55
-                    ang = base_lean + fan + float(rng.uniform(-0.34, 0.34))
-                    curve = float(rng.uniform(-0.26, 0.26)) * length
-
-                    # Quadratic bezier points sampled into tapered segments
-                    n_seg = 6
-                    pts = []
-                    for k in range(n_seg + 1):
-                        u = k / n_seg
-                        # Curve gracefully upward & sideways
-                        vx = math.sin(ang) * length * u + curve * (u * u)
-                        vy = -math.cos(ang) * length * u
-                        pts.append(((x0 + vx) * ss, (start_y + vy) * ss))
-
-                    for k in range(n_seg):
-                        u = k / n_seg
-                        seg_w = max(1, int(round(lw_px * ss * (1.0 - 0.80 * u))))
-                        seg_a = int(round(peak_alpha * (1.0 - 0.55 * (u ** 1.8))))
-                        dr.line([pts[k], pts[k + 1]], fill=(*col, seg_a), width=seg_w)
-
-        ov_ds = ov.resize((rw, rh), Image.LANCZOS)
-        # Clip softly inside card (+ tiny 6px overflow below root so it merges into blanket)
-        a_dil = np.asarray(rotated_card.split()[3].filter(ImageFilter.MaxFilter(11)), dtype=np.float32) / 255.0
-        ov_arr = np.asarray(ov_ds, dtype=np.float32)
-        ov_arr[..., 3] *= a_dil
-        fur_layer = Image.fromarray(np.clip(ov_arr, 0, 255).astype(np.uint8), mode="RGBA")
-
-        # Soft micro-shadow cast by the fur clumps onto the metal card surface
-        sh_a = (np.asarray(fur_layer.split()[3].filter(ImageFilter.GaussianBlur(7.5)), dtype=np.float32) * 0.48 * a).astype(np.uint8)
-        sh_layer = Image.new("RGBA", (rw, rh), (32, 10, 12, 255))
-        sh_layer.putalpha(Image.fromarray(sh_a, mode="L"))
-        canvas.alpha_composite(sh_layer, (px, py - 5))
-        canvas.alpha_composite(fur_layer, (px, py))
-        return
-
-    # kind == "sherpa": genuine soft rounded curly-fleece clumps at 2-3 contact zones
-    # (NO sawtooth fence!)
-    span_w = max(1, x_max_c - x_min_c)
-    mask_2d = np.zeros((rh, rw), dtype=np.float32)
-    yy, xx = np.mgrid[0:rh, 0:rw].astype(np.float32)
-
-    # Pick 3-4 irregular organic fleece puff clusters along lower edge
-    puff_centers = [(0.17, 26.0, 52.0), (0.39, 18.0, 44.0), (0.74, 28.0, 62.0), (0.89, 16.0, 38.0)]
-    for t_c, height_c, rad_x in puff_centers:
-        cx_l = x_min_c + (t_c + float(rng.uniform(-0.025, 0.025))) * span_w
-        ix = max(0, min(rw - 1, int(round(cx_l))))
-        by = int(bottom_y[ix])
-        if by < 0:
-            continue
-        # Cluster of 5-7 overlapping small round curly sherpa tufts
-        for _ in range(7):
-            ox = cx_l + float(rng.normal(0.0, rad_x * 0.48))
-            oy = by - float(rng.uniform(0.0, height_c * 0.65))
-            rx = float(rng.uniform(9.0, 18.0))
-            ry = float(rng.uniform(8.0, 16.0))
-            dist2 = ((xx - ox) / rx) ** 2 + ((yy - oy) / ry) ** 2
-            blob = np.clip(1.0 - dist2, 0.0, 1.0) ** 0.7
-            mask_2d = np.maximum(mask_2d, blob)
-
-    # Multiply by real high-frequency curly fleece luminance pattern from just below the card edge
-    bx0, by0 = max(0, px), max(0, py)
-    bx1, by1 = min(OUT_SIZE, px + rw), min(OUT_SIZE, py + rh)
-    if bx1 <= bx0 or by1 <= by0:
-        return
-    full_patch = np.zeros((rh, rw, 3), dtype=np.float32)
-    full_patch[by0 - py : by1 - py, bx0 - px : bx1 - px] = bd_np[by0:by1, bx0:bx1]
-    patch_img = Image.fromarray(np.clip(full_patch, 0, 255).astype(np.uint8), mode="RGB")
-
-    # Use slightly shifted source texture right underneath edge so it genuinely shows real sage fleece curls
-    src_y0 = min(OUT_SIZE - 80, py + int(np.median(bottom_y[bottom_y > 0])))
-    curl_strip = backdrop_rgb.crop((max(0, px), max(0, src_y0 - 20), min(OUT_SIZE, px + rw), min(OUT_SIZE, src_y0 + 75)))
-    curl_np = np.asarray(curl_strip.resize((rw, rh), Image.LANCZOS), dtype=np.float32)
-    # Blend real edge patch with curly strip luminance
-    lum_c = curl_np[..., 0] * 0.3 + curl_np[..., 1] * 0.55 + curl_np[..., 2] * 0.15
-    tex_gate = np.clip((lum_c - np.percentile(lum_c, 22)) / max(1.0, (np.percentile(lum_c, 88) - np.percentile(lum_c, 22))), 0.35, 1.0)
-    final_m = np.clip(mask_2d * tex_gate * 1.15, 0.0, 1.0) * a
-    m_img = Image.fromarray(np.clip(final_m * 255.0, 0, 255).astype(np.uint8), mode="L").filter(ImageFilter.GaussianBlur(0.8))
-
-    out_patch = ImageEnhance.Contrast(patch_img).enhance(1.12).convert("RGBA")
-    out_patch.putalpha(m_img)
-
-    # Soft micro-shadow cast by curly fleece clumps onto metal card
-    sh_a = (np.asarray(m_img.filter(ImageFilter.GaussianBlur(5.0)), dtype=np.float32) * 0.42 * a).astype(np.uint8)
-    sh_layer = Image.new("RGBA", (rw, rh), (14, 20, 18, 255))
-    sh_layer.putalpha(Image.fromarray(sh_a, mode="L"))
-    canvas.alpha_composite(sh_layer, (px, py - 4))
-    canvas.alpha_composite(out_patch, (px, py))
-
-
-# Safe horizontal height profiles along card bottom (t=0 left corner -> t=1 right corner)
-def front_profile_pink(t: float) -> float:
-    # Tall spiky pink fur on lower-left/mid-left photo edge; gentle trim under couple names on right
-    left_clump = 92.0 * math.exp(-((t - 0.19) / 0.16) ** 2)
-    mid_clump = 68.0 * math.exp(-((t - 0.47) / 0.13) ** 2)
-    right_trim = 34.0 * math.exp(-((t - 0.78) / 0.22) ** 2)
-    edge_base = 16.0 * (1.0 - 0.35 * abs(t - 0.5))
-    return max(14.0, left_clump + mid_clump + right_trim + edge_base)
-
-
-def back_profile_pink(t: float) -> float:
-    # Keep "since 06.21.2019" (left half, t=0.08..0.52) crisp; big lush fur tufts on empty right half!
-    left_trim = 24.0 * math.exp(-((t - 0.22) / 0.22) ** 2)
-    right_big = 112.0 * math.exp(-((t - 0.74) / 0.18) ** 2)
-    far_right = 66.0 * math.exp(-((t - 0.92) / 0.12) ** 2)
-    edge_base = 14.0
-    return max(14.0, left_trim + right_big + far_right + edge_base)
-
-
-def front_profile_sage(t: float) -> float:
-    # Curly sherpa tufts slightly lower than long pink fur, still visibly nestled over the rim
-    left_clump = 46.0 * math.exp(-((t - 0.18) / 0.17) ** 2)
-    mid_clump = 36.0 * math.exp(-((t - 0.48) / 0.14) ** 2)
-    right_trim = 22.0 * math.exp(-((t - 0.78) / 0.22) ** 2)
-    return max(10.0, left_clump + mid_clump + right_trim + 10.0)
-
-
-def back_profile_sage(t: float) -> float:
-    left_trim = 18.0 * math.exp(-((t - 0.24) / 0.22) ** 2)
-    right_big = 54.0 * math.exp(-((t - 0.74) / 0.18) ** 2)
-    far_right = 34.0 * math.exp(-((t - 0.92) / 0.12) ** 2)
-    return max(10.0, left_trim + right_big + far_right + 9.0)
-
-
 def composite_optional_overlay(canvas: Image.Image, overlay_path: Optional[Path]) -> None:
     """Composite a real photographed foreground fur/fleece RGBA overlay on top of cards."""
     if overlay_path is None or not overlay_path.exists():
@@ -549,27 +327,7 @@ def render_scene_02_pink_fur(backdrop: Image.Image, front: Image.Image, back: Im
     return canvas
 
 
-def render_scene_03_sage_wallet(backdrop: Image.Image, front: Image.Image, back: Image.Image, bg_seed: int, save_masks: bool = False) -> Image.Image:
-    canvas = backdrop.convert("RGBA")
-    f_card = apply_realistic_metal_optics(
-        front, target_w=850, ambient_tint=(228, 224, 218), flash_strength=1.0, grain_sigma=2.1, seed=bg_seed * 10 + 9
-    )
-    b_card = apply_realistic_metal_optics(
-        back, target_w=850, ambient_tint=(228, 224, 218), flash_strength=1.0, grain_sigma=2.1, seed=bg_seed * 10 + 10
-    )
-    paste_card_with_deep_shadow(
-        canvas, b_card, center_xy=(520, 1110), angle_deg=-4.5,
-        shadow_tint=(12, 18, 16), shadow_dx=16, shadow_dy=21, shadow_strength=1.08,
-    )
-    paste_card_with_deep_shadow(
-        canvas, f_card, center_xy=(760, 535), angle_deg=2.5,
-        shadow_tint=(12, 18, 16), shadow_dx=17, shadow_dy=22, shadow_strength=1.08,
-    )
-    composite_optional_overlay(canvas, SCENES_DIR / "overlay_03_sage_wallet.png")
-    return canvas
-
-
-def render_scene_04_sage_cozy(backdrop: Image.Image, front: Image.Image, back: Image.Image, bg_seed: int, save_masks: bool = False) -> Image.Image:
+def render_scene_03_sage_cozy(backdrop: Image.Image, front: Image.Image, back: Image.Image, bg_seed: int, save_masks: bool = False) -> Image.Image:
     canvas = backdrop.convert("RGBA")
     f_card = apply_realistic_metal_optics(
         front, target_w=950, ambient_tint=(220, 228, 220), flash_strength=1.1,
@@ -579,23 +337,57 @@ def render_scene_04_sage_cozy(backdrop: Image.Image, front: Image.Image, back: I
         back, target_w=950, ambient_tint=(220, 228, 220), flash_strength=1.1,
         perspective_shift=(-3.0, 5.0, 2.0, 4.0), grain_sigma=2.2, seed=bg_seed * 10 + 13,
     )
-    paste_card_with_deep_shadow(
+    bx, by, brot = paste_card_with_deep_shadow(
         canvas, b_card, center_xy=(990, 1105), angle_deg=7.5,
         shadow_tint=(12, 18, 16), shadow_dx=18, shadow_dy=23, shadow_strength=1.14,
     )
-    paste_card_with_deep_shadow(
+    fx, fy, frot = paste_card_with_deep_shadow(
         canvas, f_card, center_xy=(615, 500), angle_deg=-8.0,
         shadow_tint=(12, 18, 16), shadow_dx=20, shadow_dy=25, shadow_strength=1.18,
     )
-    composite_optional_overlay(canvas, SCENES_DIR / "overlay_04_sage_cozy.png")
+    if save_masks:
+        m_f = Image.new("L", (OUT_SIZE, OUT_SIZE), 0)
+        m_f.paste(frot.split()[3], (fx, fy))
+        m_f.save(SCENES_DIR / "_mask_03_front.png")
+        m_b = Image.new("L", (OUT_SIZE, OUT_SIZE), 0)
+        m_b.paste(brot.split()[3], (bx, by))
+        m_b.save(SCENES_DIR / "_mask_03_back.png")
+    composite_optional_overlay(canvas, SCENES_DIR / "overlay_03_sage_cozy.png")
+    return canvas
+
+
+def render_scene_04_sage_wallet(backdrop: Image.Image, front: Image.Image, back: Image.Image, bg_seed: int, save_masks: bool = False) -> Image.Image:
+    canvas = backdrop.convert("RGBA")
+    f_card = apply_realistic_metal_optics(
+        front, target_w=850, ambient_tint=(228, 224, 218), flash_strength=1.0, grain_sigma=2.1, seed=bg_seed * 10 + 9
+    )
+    b_card = apply_realistic_metal_optics(
+        back, target_w=850, ambient_tint=(228, 224, 218), flash_strength=1.0, grain_sigma=2.1, seed=bg_seed * 10 + 10
+    )
+    bx, by, brot = paste_card_with_deep_shadow(
+        canvas, b_card, center_xy=(520, 1110), angle_deg=-4.5,
+        shadow_tint=(12, 18, 16), shadow_dx=16, shadow_dy=21, shadow_strength=1.08,
+    )
+    fx, fy, frot = paste_card_with_deep_shadow(
+        canvas, f_card, center_xy=(760, 535), angle_deg=2.5,
+        shadow_tint=(12, 18, 16), shadow_dx=17, shadow_dy=22, shadow_strength=1.08,
+    )
+    if save_masks:
+        m_f = Image.new("L", (OUT_SIZE, OUT_SIZE), 0)
+        m_f.paste(frot.split()[3], (fx, fy))
+        m_f.save(SCENES_DIR / "_mask_04_front.png")
+        m_b = Image.new("L", (OUT_SIZE, OUT_SIZE), 0)
+        m_b.paste(brot.split()[3], (bx, by))
+        m_b.save(SCENES_DIR / "_mask_04_back.png")
+    composite_optional_overlay(canvas, SCENES_DIR / "overlay_04_sage_wallet.png")
     return canvas
 
 
 RENDERERS = {
     "01_sage_stars": render_scene_01_sage_stars,
     "02_pink_fur": render_scene_02_pink_fur,
-    "03_sage_wallet": render_scene_03_sage_wallet,
-    "04_sage_cozy": render_scene_04_sage_cozy,
+    "03_sage_cozy": render_scene_03_sage_cozy,
+    "04_sage_wallet": render_scene_04_sage_wallet,
 }
 
 
