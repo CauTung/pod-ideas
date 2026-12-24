@@ -284,9 +284,9 @@ def apply_plush_bottom_wisps(
 
         rim_proximity = np.clip(1.0 - dist_from_out / local_band, 0.0, 1.0)
         # Gate tightly to REAL raised tufts in the underlying photograph!
-        tuft_peaks = np.clip((fur_relief - 0.42) / 0.32, 0.0, 1.0)
-        # Slightly thicker right at the outer 4 px crease so card seats physically in plush
-        base_lip = np.clip(1.0 - dist_from_out / 5.5, 0.0, 1.0) * 0.85
+        tuft_peaks = np.clip((fur_relief - 0.48) / 0.30, 0.0, 1.0)
+        # Lighter base lip so cream/white cards get airy plush tips without a muddy grey rim
+        base_lip = np.clip(1.0 - dist_from_out / 5.5, 0.0, 1.0) * 0.50
 
         wisp_a = np.maximum(rim_proximity * tuft_peaks, rim_proximity * base_lip) * bottom_face * card_mask
         wisp_a = cv2.GaussianBlur(np.clip(wisp_a, 0.0, 0.96).astype(np.float32), (0, 0), sigmaX=0.6, sigmaY=0.6)
@@ -295,7 +295,7 @@ def apply_plush_bottom_wisps(
         # Cast subtle Multiply shadow right behind the raised plush edge onto the card
         w_sh = shift_and_blur(wisp_a, dx=-1.0, dy=-3.5, sigma=3.5) * card_mask
         canvas_rgb = apply_multiply_shadow(
-            canvas_rgb, w_sh, tint_factor=fur_shadow_tint, strength=0.45, fur_relief=fur_relief, valley_mod=False
+            canvas_rgb, w_sh, tint_factor=fur_shadow_tint, strength=0.28, fur_relief=fur_relief, valley_mod=False
         )
 
         # Overlay real photographed plush pixels from clean_bg seamlessly

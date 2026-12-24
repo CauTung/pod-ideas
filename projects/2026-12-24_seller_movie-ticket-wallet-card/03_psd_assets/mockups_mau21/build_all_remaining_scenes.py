@@ -58,8 +58,8 @@ def load_crop_cards(bg_path: Path) -> Tuple[Image.Image, Image.Image]:
 
 
 def polish_sage_01_bg() -> Image.Image:
-    """Load polished Pass-3 Scene 01 sage backdrop (residual peach smudge removed)."""
-    return Image.open(ORIG_DIR / "orig_01_sage_clean_bg_v3.png").convert("RGB")
+    """Load spotless v4 Scene 01 sage backdrop (seamless real-photo pure fur)."""
+    return Image.open(ORIG_DIR / "orig_01_sage_clean_bg_v4.png").convert("RGB")
 
 
 def render_sage_scene(
@@ -120,26 +120,31 @@ def render_scene_04_wallet(
     bounce_leather = (224.0, 192.0, 184.0)
 
     # Front card tucked parallel to measured pocket slit (-27.57 deg CW)
-    f_card = apply_flash_metal_optics(front, target_w=695, tilt_side="right", bounce_rgb=bounce_leather, seed=bg_seed * 10 + 1)
+    f_card = apply_flash_metal_optics(front, target_w=710, tilt_side="right", bounce_rgb=bounce_leather, seed=bg_seed * 10 + 1)
     # Back card resting on lower-left sage plush
-    b_card = apply_flash_metal_optics(back, target_w=680, tilt_side="left", bounce_rgb=bounce_sage, seed=bg_seed * 10 + 2)
+    b_card = apply_flash_metal_optics(back, target_w=665, tilt_side="left", bounce_rgb=bounce_sage, seed=bg_seed * 10 + 2)
 
     canvas = bg_rgb.copy()
-    # Place Right Front card first (tucking its rightmost ~60 px empty margin snugly beneath the wallet flap!)
+    # Place Right Front card first (tucked snugly between clasp tab & lower stitched corner!)
     canvas, a_front = place_card_with_multiply_shadows(
-        canvas, f_card, center_xy=(1050, 663), angle_deg=-27.57,
+        canvas, f_card, center_xy=(988, 782), angle_deg=-27.57,
         shadow_tiers=SAGE_TIERS, fur_relief=fur_relief, disp_x=disp_x, disp_y=disp_y, grid_x=grid_x, grid_y=grid_y,
     )
-    # Place Left Back card cleanly below/left of Front card (134 px gap!)
+    # Place Left Back card cleanly below/left of Front card
     canvas, a_back = place_card_with_multiply_shadows(
-        canvas, b_card, center_xy=(415, 1130), angle_deg=6.5,
+        canvas, b_card, center_xy=(390, 1190), angle_deg=5.8,
         shadow_tiers=SAGE_TIERS, fur_relief=fur_relief, disp_x=disp_x, disp_y=disp_y, grid_x=grid_x, grid_y=grid_y,
     )
 
-    # Subtle real sage plush bottom wisps ONLY on the lower-left Back card
+    # Measure & log exact pixel clearance between Front and Back cards
+    dt_front = cv2.distanceTransform((a_front <= 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+    min_gap = float(dt_front[a_back > 0.5].min())
+    print(f"    [Scene 04] Front-to-Back clearance: {min_gap:.1f} px")
+
+    # Subtle airy real sage plush bottom wisps ONLY on the lower-left Back card
     canvas = apply_plush_bottom_wisps(
         canvas, bg_rgb, a_back, fur_relief, fur_shadow_tint=(0.24, 0.32, 0.29),
-        band_px=18, seed=bg_seed * 17 + 3,
+        band_px=13, seed=bg_seed * 17 + 3,
     )
 
     # Cast realistic 2-tier Multiply pocket-lip shadow from the real leather wallet flap
@@ -246,8 +251,8 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     bg_01 = polish_sage_01_bg()
-    bg_03 = Image.open(ORIG_DIR / "orig_03_sage_cozy_clean_bg_v2.png").convert("RGB")
-    bg_04 = Image.open(ORIG_DIR / "orig_04_sage_wallet_clean_bg_v3.png").convert("RGB")
+    bg_03 = Image.open(ORIG_DIR / "orig_03_sage_cozy_clean_bg_v4.png").convert("RGB")
+    bg_04 = Image.open(ORIG_DIR / "orig_04_sage_wallet_clean_bg_v4.png").convert("RGB")
     flap_04 = Image.open(ORIG_DIR / "orig_04_wallet_flap.png").convert("RGBA")
 
     bulbs_01 = [(640.0, 390.0, 82.0), (912.0, 330.0, 82.0), (1280.0, 335.0, 78.0), (1380.0, 1185.0, 78.0), (380.0, 1480.0, 65.0)]
