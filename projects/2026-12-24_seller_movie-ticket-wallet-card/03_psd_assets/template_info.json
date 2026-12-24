@@ -1,0 +1,771 @@
+{
+  "file": "D:\\Dương Minh Hiếu\\Template_3.35x2.1in_Wallet Insert Card_2 sides.tif",
+  "format": "TIFF",
+  "width": 1022,
+  "height": 1288,
+  "dpi_x": 300.0,
+  "dpi_y": 300.0,
+  "color_mode": "RGB",
+  "bit_depth": 8,
+  "layer_source": {
+    "has_tag_37724": true,
+    "byteorder": "<",
+    "block_tag": "ryaL",
+    "block_length": 2610334,
+    "layer_count_raw": 38
+  },
+  "layers": [
+    {
+      "index": 0,
+      "name": "Background",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        0,
+        1022,
+        1288
+      ],
+      "width": 1022,
+      "height": 1288,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 1,
+      "name": "Layer 5",
+      "kind": "pixel",
+      "bbox": [
+        43,
+        40,
+        974,
+        1248
+      ],
+      "width": 931,
+      "height": 1208,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 2,
+      "name": "</Layer group>",
+      "kind": "group_divider",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 3,
+      "name": "Background copy",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        0,
+        1022,
+        1289
+      ],
+      "width": 1022,
+      "height": 1289,
+      "visible": true,
+      "clipping": false,
+      "opacity": 230,
+      "blend_key": "mron"
+    },
+    {
+      "index": 4,
+      "name": "</Layer group>",
+      "kind": "group_divider",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 5,
+      "name": "PRODUCT: Wallet Insert Card",
+      "kind": "type",
+      "bbox": [
+        233,
+        86,
+        697,
+        108
+      ],
+      "width": 464,
+      "height": 22,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 6,
+      "name": "Note: - Ensure all important elements of your design are within",
+      "kind": "type",
+      "bbox": [
+        109,
+        750,
+        861,
+        922
+      ],
+      "width": 752,
+      "height": 172,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 7,
+      "name": "ChÚ Ý: - Không thiết kế các chi tiết quan trọng tràn ra khỏi vù",
+      "kind": "type",
+      "bbox": [
+        108,
+        967,
+        914,
+        1179
+      ],
+      "width": 806,
+      "height": 212,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 8,
+      "name": "overall template size: 8.65x10.91 cm                           ",
+      "kind": "type",
+      "bbox": [
+        232,
+        130,
+        770,
+        266
+      ],
+      "width": 538,
+      "height": 136,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 9,
+      "name": "</Layer group>",
+      "kind": "group_divider",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 10,
+      "name": "        DIE-CUT: 8.5x5.3cm Violet line is approximate shape of ",
+      "kind": "type",
+      "bbox": [
+        88,
+        303,
+        366,
+        405
+      ],
+      "width": 278,
+      "height": 102,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 11,
+      "name": "Rectangle 1 copy 4",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 12,
+      "name": "Group 4",
+      "kind": "group",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 13,
+      "name": "</Layer group>",
+      "kind": "group_divider",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 14,
+      "name": "        ĐƯỜNG CẮT: 8.5x5.3cm Đường màu tím là hình dạng gần đún",
+      "kind": "type",
+      "bbox": [
+        636,
+        301,
+        933,
+        409
+      ],
+      "width": 297,
+      "height": 108,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 15,
+      "name": "Rectangle 1 copy 5",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 16,
+      "name": "Group 5",
+      "kind": "group",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 17,
+      "name": "</Layer group>",
+      "kind": "group_divider",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 18,
+      "name": "        SAFE ZONE: Keep any part of your design you don't want ",
+      "kind": "type",
+      "bbox": [
+        89,
+        460,
+        320,
+        558
+      ],
+      "width": 231,
+      "height": 98,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 19,
+      "name": "Rectangle 1 copy 6",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 20,
+      "name": "Group 3",
+      "kind": "group",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 21,
+      "name": "</Layer group>",
+      "kind": "group_divider",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 22,
+      "name": "          Vùng an toàn: Giữ bất kỳ phần nào của thiết kế mà bạn",
+      "kind": "type",
+      "bbox": [
+        638,
+        456,
+        914,
+        564
+      ],
+      "width": 276,
+      "height": 108,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 23,
+      "name": "Rectangle 1 copy 6",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 24,
+      "name": "Group 2",
+      "kind": "group",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 25,
+      "name": "Note",
+      "kind": "group",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 26,
+      "name": "</Layer group>",
+      "kind": "group_divider",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 27,
+      "name": "Rectangle 1 copy 3",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        0,
+        1022,
+        644
+      ],
+      "width": 1022,
+      "height": 644,
+      "visible": false,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 28,
+      "name": "Rectangle 1 copy",
+      "kind": "pixel",
+      "bbox": [
+        8,
+        7,
+        1013,
+        637
+      ],
+      "width": 1005,
+      "height": 630,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 29,
+      "name": "line",
+      "kind": "group",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 30,
+      "name": "</Layer group>",
+      "kind": "group_divider",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 31,
+      "name": "Rectangle 1 copy 3",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        644,
+        1022,
+        1288
+      ],
+      "width": 1022,
+      "height": 644,
+      "visible": false,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 32,
+      "name": "Rectangle 1 copy",
+      "kind": "pixel",
+      "bbox": [
+        8,
+        651,
+        1013,
+        1281
+      ],
+      "width": 1005,
+      "height": 630,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 33,
+      "name": "line copy",
+      "kind": "group",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 34,
+      "name": "Layer 1",
+      "kind": "pixel",
+      "bbox": [
+        0,
+        643,
+        1022,
+        645
+      ],
+      "width": 1022,
+      "height": 2,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 35,
+      "name": "back",
+      "kind": "type",
+      "bbox": [
+        424,
+        933,
+        600,
+        985
+      ],
+      "width": 176,
+      "height": 52,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 36,
+      "name": "front",
+      "kind": "type",
+      "bbox": [
+        419,
+        394,
+        574,
+        431
+      ],
+      "width": 155,
+      "height": 37,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    },
+    {
+      "index": 37,
+      "name": "instruction",
+      "kind": "group",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "width": 0,
+      "height": 0,
+      "visible": true,
+      "clipping": false,
+      "opacity": 255,
+      "blend_key": "mron"
+    }
+  ],
+  "detected_regions": {
+    "divider_lines": [
+      {
+        "orientation": "horizontal",
+        "name": "Layer 1",
+        "bbox": [
+          0,
+          643,
+          1022,
+          645
+        ]
+      }
+    ],
+    "die_cut_candidates": [
+      {
+        "name": "Rectangle 1 copy",
+        "bbox": [
+          8,
+          7,
+          1013,
+          637
+        ],
+        "width": 1005,
+        "height": 630
+      },
+      {
+        "name": "Rectangle 1 copy",
+        "bbox": [
+          8,
+          651,
+          1013,
+          1281
+        ],
+        "width": 1005,
+        "height": 630
+      }
+    ],
+    "safe_zone_candidates": [
+      {
+        "region_index": 0,
+        "bbox": [
+          43,
+          42,
+          979,
+          602
+        ],
+        "width": 936,
+        "height": 560
+      },
+      {
+        "region_index": 1,
+        "bbox": [
+          43,
+          686,
+          979,
+          1246
+        ],
+        "width": 936,
+        "height": 560
+      }
+    ],
+    "safe_zone_layers": [
+      {
+        "name": "SAFE ZONE: Keep any part of your design you don't want",
+        "bbox": [
+          89,
+          460,
+          320,
+          558
+        ],
+        "visible": true
+      },
+      {
+        "name": "Vùng an toàn: Giữ bất kỳ phần nào của thiết kế mà bạn",
+        "bbox": [
+          638,
+          456,
+          914,
+          564
+        ],
+        "visible": true
+      }
+    ],
+    "side_labels": [
+      {
+        "name": "back",
+        "bbox": [
+          424,
+          933,
+          600,
+          985
+        ],
+        "visible": true
+      },
+      {
+        "name": "front",
+        "bbox": [
+          419,
+          394,
+          574,
+          431
+        ],
+        "visible": true
+      }
+    ]
+  }
+}
