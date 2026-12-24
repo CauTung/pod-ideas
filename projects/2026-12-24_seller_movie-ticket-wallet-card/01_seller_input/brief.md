@@ -122,3 +122,19 @@ Avoid:     Mismatched front/back dates, cramped tiny 6pt metadata unreadable at 
 - **Structural rule:** ≈52% borderless full-height candid couple photo in clean monochrome/soft neutral tone meeting a sharp black vertical dashed perforation & edge notches; ≈48% raw brushed silver stub & matching silver back card.
 - **Color direction:** Ground `#DDE1E6` (front & back), primary ink `#14161A`, muted `#555C66`, crisp white notch accent `#F7F7F5`.
 - **Copy demo:** `A Lifetime With You` · `VENUE · OUR HOME` · `DATE 06.21.2019` · `since 06.21.2019`.
+
+---
+
+## 8. Bổ sung vòng 2 — Khung phim đen 120 Analog (`film_frame_reference.png`) cho `1 ảnh` & `4 ảnh`
+
+- **Ảnh mẫu viền khung do người dùng gửi:** [`film_frame_reference.png`](./film_frame_reference.png)
+- **Đặc trưng viền khung cần giữ đúng (IP-safe, không tên hãng Kodak/Fuji/Ilford):**
+  - Viền phim âm bản đen tuyền `#0D0D0F` kiểu film 120.
+  - Góc trong bo tròn mềm kèm **khấc nhỏ film-gate registration notches** đặc trưng trên viền đen.
+  - Thanh viền trái: chữ xoay dọc tracking thoáng màu vàng đồng nhạt (`#C8A464` cho bản Nâu – Vàng – Kem) hoặc bạc nhạt (`#C8CCD2` cho bản Đen – Trắng – Bạc) ghi tên cặp đôi `"JAKE & EMILY"`.
+  - Thanh viền phải: ký hiệu mũi tên nhỏ `"▲"` và số frame (`1`, `▲ 1` / `▲ 2`) tối giản.
+- **2 bố cục bắt buộc (trên cả 2 phối màu → 4 bản mẫu trong `02_concepts/film_frame_v2/`):**
+  1. `film_01_1photo_brown.png` — **1 Ảnh · Nâu – Vàng – Kem** (mặt trước Kem, mặt sau Nâu Espresso)
+  2. `film_02_4photos_brown.png` — **4 Ảnh (lưới 2×2 film contact frame) · Nâu – Vàng – Kem**
+  3. `film_03_1photo_silver.png` — **1 Ảnh · Đen – Trắng – Bạc** (phôi Bạc phay 2 mặt)
+  4. `film_04_4photos_silver.png` — **4 Ảnh (lưới 2×2 film contact frame) · Đen – Trắng – Bạc**
