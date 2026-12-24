@@ -144,11 +144,12 @@ Avoid:     Mismatched front/back dates, cramped tiny 6pt metadata unreadable at 
 ## 9. Bổ sung vòng 3 — Cuộn phim 35mm chạy chéo + Ảnh nền to làm mờ bằng Brush (`diagonal_film_reference.jpg`)
 
 - **Ảnh mẫu do người dùng gửi:** [`diagonal_film_reference.jpg`](./diagonal_film_reference.jpg)
+- **Làm rõ từ người dùng (cập nhật):** **Không tính ảnh to nền** vào số lượng `1` / `4` ảnh trong khung phim.
 - **Cấu trúc 2 trường hợp (trên cả 2 phối màu → 4 bản mẫu trong `02_concepts/diagonal_film_v3/`, chưa dựng file PSD):**
-  - **Trường hợp `1 ảnh`:** 1 ảnh cặp đôi to làm nền phía sau được **làm mờ mềm bằng cọ (soft-brush blur & feathered fade)** + 1 đoạn phim 35mm đen nghiêng nhẹ (`~8–10°`, có lỗ răng cưa trắng sắc nét) ở tiền cảnh chứa chính ảnh cặp đôi đó rõ nét.
-  - **Trường hợp `4 ảnh` (`1 nền mờ + 3 ảnh cuộn phim chéo`):** Khớp trực tiếp ảnh tham khảo `diagonal_film_reference.jpg` — 1 ảnh cặp đôi to làm nền phía sau làm mờ mềm bằng brush (**ảnh #1**) + 1 dải phim 35mm đen chạy chéo (`~12°`, có 2 hàng lỗ răng cưa trắng dọc mép) đè sắc nét lên phía phải vùng ảnh chứa **3 ảnh cặp đôi rõ nét xếp dọc** (**ảnh #2, #3, #4**).
+  - **Trường hợp `1 ảnh` (khung phim):** 1 ảnh cặp đôi to làm nền phía sau được **làm mờ rõ bằng soft-brush Gaussian blur & feathered fade** (không tính vào số lượng khung phim) + **đúng 1 ảnh rõ nét** nằm trong đoạn khung phim 35mm đen nghiêng nhẹ (`~10°`, lỗ răng cưa trắng sắc nét, không dư khung phụ cắt cụt).
+  - **Trường hợp `4 ảnh` (khung phim):** 1 ảnh cặp đôi to làm nền phía sau được **làm mờ rõ bằng soft-brush Gaussian blur & feathered fade** (không tính vào số lượng khung phim) + **đúng 4 ảnh rõ nét hoàn chỉnh** (khung ngang `~16:10` xếp dọc rõ ràng từ trên xuống dưới, không cắt cụt, không dư khung thứ 5) nằm trong dải phim 35mm đen chạy chéo (`~14°`, có 2 hàng lỗ răng cưa trắng dọc mép).
 - **Danh sách file xuất:**
-  1. `diagonal_01_1photo_brown.png` — **1 Ảnh · Nâu – Vàng – Kem**
-  2. `diagonal_02_4photos_brown.png` — **4 Ảnh · Nâu – Vàng – Kem**
-  3. `diagonal_03_1photo_silver.png` — **1 Ảnh · Đen – Trắng – Bạc**
-  4. `diagonal_04_4photos_silver.png` — **4 Ảnh · Đen – Trắng – Bạc**
+  1. `diagonal_01_1photo_brown.png` — **1 Ảnh Phim + Nền Mờ · Nâu – Vàng – Kem**
+  2. `diagonal_02_4photos_brown.png` — **4 Ảnh Phim + Nền Mờ · Nâu – Vàng – Kem**
+  3. `diagonal_03_1photo_silver.png` — **1 Ảnh Phim + Nền Mờ · Đen – Trắng – Bạc**
+  4. `diagonal_04_4photos_silver.png` — **4 Ảnh Phim + Nền Mờ · Đen – Trắng – Bạc**
