@@ -153,3 +153,15 @@ Avoid:     Mismatched front/back dates, cramped tiny 6pt metadata unreadable at 
   2. `diagonal_02_4photos_brown.png` — **4 Ảnh Phim + Nền Mờ · Nâu – Vàng – Kem**
   3. `diagonal_03_1photo_silver.png` — **1 Ảnh Phim + Nền Mờ · Đen – Trắng – Bạc**
   4. `diagonal_04_4photos_silver.png` — **4 Ảnh Phim + Nền Mờ · Đen – Trắng – Bạc**
+
+---
+
+## 10. Bổ sung vòng 4 — Ảnh Full Tràn Viền (`1 Ảnh` & `4 Ảnh 2×2`) theo chốt Seller (`seller_fullbleed_feedback.png`)
+
+- **Phản hồi mới từ Seller:** [`seller_fullbleed_feedback.png`](./seller_fullbleed_feedback.png) — Seller khoanh đỏ toàn bộ nửa trái mặt trước và nhắn rõ: **`"CỨ CHO ẢNH FULL PHẦN NÀY NHÉ"`** (không đóng viền đen, không khung phim 35mm, không lớp nền mờ chồng phía sau).
+- **Trạng thái:** Chỉ xuất **bản mẫu Concept duyệt mắt** trong `02_concepts/full_bleed_v4/` (chưa chỉnh/dựng lại PSD cho tới khi Seller duyệt mẫu).
+- **2 trường hợp × 2 phối màu (0 lượt Banana — dựng từ `concept_01.png`, `concept_04.png` và ảnh demo cặp đôi thật):**
+  1. `full_01_1photo_brown.png` — **1 Ảnh Full · Nâu – Vàng – Kem**
+  2. `full_02_4photos_brown.png` — **4 Ảnh Full (lưới 2×2 sát mép) · Nâu – Vàng – Kem**
+  3. `full_03_1photo_silver.png` — **1 Ảnh Full · Đen – Trắng – Bạc**
+  4. `full_04_4photos_silver.png` — **4 Ảnh Full (lưới 2×2 sát mép) · Đen – Trắng – Bạc**
