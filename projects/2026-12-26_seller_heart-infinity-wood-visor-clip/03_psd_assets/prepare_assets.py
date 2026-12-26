@@ -1,28 +1,23 @@
 #!/usr/bin/env python3
-"""Prepare modular 300 DPI real-wood assets & 6 pixel-locked wood colorways
-for Heart & Infinity Wooden Car Visor Photo Clip matching D:\\Phương\\car visor.psd
-(1800 x 1800 px @ 300 DPI, SAFE ZONE 76..1724).
+"""Extract real 3D-relief calligraphic walnut wood plaque from approved
+concept_v3_walnut_3d_relief.png (upscaled via Photoshop Preserve Details 2.0
+to _tmp_v3_2048.png) and generate 6 pixel-locked dual-zone wood colorways
+matching D:\\Phương\\car visor.psd (1800 x 1800 px @ 300 DPI, SAFE ZONE 76..1724).
 
-Generates:
-  - assets/template_khung.png & template_preview.png (read-only from D:\\Phương\\car visor.psd)
-  - assets/plaque_diecut_mask.png    (closed smooth Heart + Infinity cut-out silhouette)
-  - assets/heart_photo_mask.png      (inner heart photo cutout mask)
-  - assets/wood_body_01..06.png      (real wood-grain plaque body minus heart cutout)
-  - assets/wood_trim_01..06.png      (unbroken closed 2-layer heart + infinity inner trim)
-  - assets/wood_bevel_shading.png    (subtle laser-cut bevel & inner recessed shadow)
-  - assets/heart_accents_01..06.png  (toggleable decorative engraved hearts inside ∞ loops)
-  - sample_photos/couple_hero.png    (clean sample couple portrait from approved Concept 01)
+Unicode-safe: uses PIL for all reads/writes (never cv2.imread/imwrite).
+No Code-Faked Art: preserves the real approved 3D multi-layered walnut bevels
+and tapered calligraphic birch inlay ribbon directly from the concept.
 """
 
 from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 from psd_tools import PSDImage
 
 HERE = Path(__file__).resolve().parent
@@ -30,21 +25,28 @@ PROJ = HERE.parent
 ASSETS = HERE / "assets"
 SAMPLES = HERE / "sample_photos"
 VENDOR_PSD = Path(r"D:\Phương\car visor.psd")
-CONCEPT_01 = PROJ / "02_concepts" / "concept_01_birch_walnut_polish.png"
-SCRATCH = Path(r"C:\Users\ADMIN\.gemini\antigravity\brain\e9f45b3b-a5ca-4897-8dc0-5a9e0b92c003\scratch")
+SRC_2048 = HERE / "_tmp_v3_2048.png"
 
-SIZE = 1800
-SC = 2  # 3600x3600 supersampling -> crisp Lanczos 1800x1800
+OUT_SIZE = 1800
+TARGET_PLAQUE_W = 1510.0  # X ≈ 145..1655 inside SAFE ZONE 76..1724
 
-# 6 Pixel-Locked Wood Colorways: (slug, label, body_hex, trim_hex, is_dark_wood)
+# 6 Pixel-Locked v3 3D-Relief Colorways:
+# (slug, label, body_hex, ribbon_hex, text_hex, is_recessed_text, preserve_original)
 COLORWAYS = [
-    ("01_Birch_Walnut",          "01 Birch & Walnut",         "#E8CBA9", "#5A3219", False),
-    ("02_HoneyOak_Espresso",     "02 Honey Oak & Espresso",   "#D49A5E", "#3B1E0D", False),
-    ("03_RichWalnut_Ivory",      "03 Rich Walnut & Ivory",    "#583621", "#F4E8D4", True),
-    ("04_RusticCherry_Mahogany", "04 Rustic Cherry",          "#D49982", "#572118", False),
-    ("05_DriftwoodSage_Charcoal","05 Driftwood Sage",         "#B7C0B5", "#2A2E2B", False),
-    ("06_CharcoalAsh_Gold",      "06 Charcoal Ash & Gold",    "#272524", "#E3C07D", True),
+    ("01_RichWalnut_Birch",    "01 Rich Walnut & Birch",   "#6B3C22", "#ECDBC0", "#F6EAD5", False, True),
+    ("02_Birch_Walnut",        "02 Birch & Walnut",        "#E6C6A0", "#522B14", "#4E2812", True,  False),
+    ("03_HoneyOak_Cream",      "03 Honey Oak & Cream",     "#C48244", "#F8EEDD", "#FAF1E2", False, False),
+    ("04_RusticCherry_Cream",  "04 Rustic Cherry & Cream", "#8A3F2E", "#F6E8DC", "#F8ECE2", False, False),
+    ("05_DriftwoodSage_Ivory", "05 Driftwood Sage",        "#5E6B5E", "#F2ECE0", "#F4EFE4", False, False),
+    ("06_CharcoalAsh_Gold",    "06 Charcoal Ash & Gold",   "#2B2827", "#E3BE76", "#E8C680", False, False),
 ]
+
+
+def hex_to_lab_cv(h: str) -> np.ndarray:
+    h = h.lstrip("#")
+    rgb = np.uint8([[[int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)]]])
+    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    return cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
 
 
 def hex_to_rgb(h: str) -> Tuple[int, int, int]:
@@ -52,32 +54,12 @@ def hex_to_rgb(h: str) -> Tuple[int, int, int]:
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
-def heart_points(cx: float, cy: float, sx: float, sy: float, n: int = 360) -> List[Tuple[float, float]]:
-    pts = []
-    for i in range(n):
-        t = (i / float(n)) * 2.0 * math.pi
-        hx = 16.0 * (math.sin(t) ** 3)
-        hy = -(13.0 * math.cos(t) - 5.0 * math.cos(2 * t) - 2.0 * math.cos(3 * t) - math.cos(4 * t))
-        pts.append((cx + hx * sx, cy + hy * sy))
-    return pts
-
-
-def infinity_points(cx: float, cy: float, rx: float, ry: float, n: int = 480) -> List[Tuple[float, float]]:
-    """Broad, symmetrical, unbroken figure-8 infinity curve ideal for engraving text inside both loops."""
-    pts = []
-    for i in range(n):
-        t = (i / float(n)) * 2.0 * math.pi
-        st = math.sin(t)
-        ct = math.cos(t)
-        # Slightly fuller outer lobes than pure Bernoulli lemniscate
-        denom = 1.0 + 0.30 * (st * st)
-        ix = cx + rx * ct / denom
-        iy = cy + ry * (math.sin(2.0 * t)) / (1.0 + 0.12 * (ct * ct))
-        pts.append((ix, iy))
-    return pts
-
-
-def extract_vendor_guides() -> None:
+def ensure_vendor_guides() -> None:
+    k_path = ASSETS / "template_khung.png"
+    p_path = ASSETS / "template_preview.png"
+    if k_path.exists() and p_path.exists():
+        return
+    ASSETS.mkdir(parents=True, exist_ok=True)
     psd = PSDImage.open(VENDOR_PSD)
     for lyr in psd.descendants():
         if lyr.kind == "pixel" and lyr.name in ("Khung", "Preview"):
@@ -85,282 +67,471 @@ def extract_vendor_guides() -> None:
             im.save(ASSETS / f"template_{lyr.name.lower()}.png", "PNG")
 
 
-def build_geometry_masks() -> Tuple[Image.Image, Image.Image, Image.Image, Image.Image]:
-    """Return (plaque_outer_L, heart_photo_L, trim_band_L, heart_accents_L) at 1800x1800."""
-    hi = SIZE * SC
+def extract_outer_plaque_mask(rgb: np.ndarray, lab: np.ndarray, hsv: np.ndarray) -> np.ndarray:
+    """Isolate outer walnut plaque silhouette excluding taupe visor and top silver clip."""
+    H, W = rgb.shape[:2]
+    a, b = lab[:, :, 1], lab[:, :, 2]
+    S = hsv[:, :, 1]
 
-    # Heart parameters (centered horizontally at x=900)
-    h_cx, h_cy = 900.0 * SC, 608.0 * SC
-    # Inner photo cutout (~1090 x 895 px, huge bright focal window)
-    h_inner = heart_points(h_cx, h_cy, 34.4 * SC, 30.8 * SC)
-    # Outer wooden heart rim (~146 px thick upper arch for curved "Noah & Chloe"!)
-    h_outer = heart_points(h_cx, h_cy - 10.0 * SC, 43.8 * SC, 39.8 * SC)
+    warm = ((a >= 134.5) & (b >= 141.0) & (S >= 78.0)) | ((a >= 137.0) & (S >= 60.0))
+    m_warm = warm.astype(np.uint8) * 255
+    m_warm = cv2.morphologyEx(m_warm, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)), iterations=2)
+    m_warm = cv2.morphologyEx(m_warm, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)), iterations=1)
 
-    # Infinity parameters (broad unbroken closed ribbon snugly tucked below heart!)
-    i_cx, i_cy = 900.0 * SC, 1308.0 * SC
-    i_trim_pts = infinity_points(i_cx, i_cy, 628.0 * SC, 212.0 * SC)
+    num, labels, stats, _ = cv2.connectedComponentsWithStats(m_warm)
+    largest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    m_wood_cc = (labels == largest).astype(np.uint8) * 255
 
-    # 1. Inner heart photo cutout
-    m_heart_in = Image.new("L", (hi, hi), 0)
-    ImageDraw.Draw(m_heart_in).polygon(h_inner, fill=255)
+    ff = m_wood_cc.copy()
+    cv2.floodFill(ff, np.zeros((H + 2, W + 2), np.uint8), (0, 0), 128)
+    m_plaque = (ff != 128).astype(np.uint8) * 255
 
-    # 2. Inner infinity filled lobes (dilated smoothly to create uniform lush outer wood border!)
-    m_inf_fill = Image.new("L", (hi, hi), 0)
-    dr_if = ImageDraw.Draw(m_inf_fill)
-    dr_if.polygon(i_trim_pts, fill=255)
-    # Also draw thick line along crossing so zero pinch hole exists before dilation
-    dr_if.line(i_trim_pts + [i_trim_pts[0]], fill=255, width=18 * SC, joint="curve")
-    m_inf_np = np.asarray(m_inf_fill, dtype=np.uint8)
-    # Dilate by 104 px (@1800) for lush thick wooden rim around both infinity lobes
-    dil_r = 104 * SC
-    k_dil = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dil_r * 2 + 1, dil_r * 2 + 1))
-    m_inf_out = cv2.dilate(m_inf_np, k_dil)
-
-    # 3. Outer heart fill
-    m_heart_out = Image.new("L", (hi, hi), 0)
-    ImageDraw.Draw(m_heart_out).polygon(h_outer, fill=255)
-    m_heart_np = np.asarray(m_heart_out, dtype=np.uint8)
-
-    # Union + gentle morphological closing to blend heart-to-infinity waist smoothly!
-    plaque_raw = np.maximum(m_heart_np, m_inf_out)
-    # Smooth fillet closing at waist junctions
-    k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (38 * SC + 1, 38 * SC + 1))
-    plaque_smooth = cv2.morphologyEx(plaque_raw, cv2.MORPH_CLOSE, k_close)
-    # Slight Gaussian round-off + threshold keeps edges silky smooth
-    plaque_hi = (cv2.GaussianBlur(plaque_smooth.astype(np.float32), (0, 0), 3.0 * SC) > 127.0).astype(np.uint8) * 255
-
-    # 4. Closed unbroken 2-layer trim ring (inner heart border + continuous infinity ribbon)
-    m_trim = Image.new("L", (hi, hi), 0)
-    dr_tr = ImageDraw.Draw(m_trim)
-    # Heart inner walnut ring (22 px solid stroke cleanly hugging heart cutout, outside photo window)
-    h_trim_pts = heart_points(h_cx, h_cy, 34.8 * SC, 32.0 * SC)
-    dr_tr.line(h_trim_pts + [h_trim_pts[0]], fill=255, width=22 * SC, joint="curve")
-    # Continuous unbroken infinity ribbon band (22 px solid closed stroke, crossing cleanly at (900, 1348))
-    dr_tr.line(i_trim_pts + [i_trim_pts[0]], fill=255, width=22 * SC, joint="curve")
-    m_trim_np = np.asarray(m_trim, dtype=np.uint8).copy()
-    # Clip trim strictly outside photo cutout AND strictly inside plaque silhouette
-    m_heart_in_np = np.asarray(m_heart_in, dtype=np.uint8)
-    m_trim_np[m_heart_in_np > 127] = 0
-    m_trim_np[plaque_hi < 128] = 0
-    # Slight extra guard so inner heart trim never drops below bottom crossing of infinity
-    # (keep crisp continuous figure-8 crossing!)
-
-    # 5. Decorative tiny hearts inside left & right infinity loops (generous clearance inside curves!)
-    m_acc = Image.new("L", (hi, hi), 0)
-    dr_ac = ImageDraw.Draw(m_acc)
-    for (hx, hy, hs, outline_only) in [
-        (378, 1362, 24, False),  # left outer small solid heart
-        (724, 1304, 21, False),  # left inner small solid heart
-        (1076, 1304, 21, False), # right inner small solid heart
-        (1426, 1302, 22, False), # right outer lower solid heart
-        (1422, 1236, 19, True),  # right outer upper tiny outline heart
-    ]:
-        hpts = heart_points(hx * SC, hy * SC, hs * SC / 16.0, hs * SC / 16.0, n=72)
-        if outline_only:
-            dr_ac.line(hpts + [hpts[0]], fill=255, width=4 * SC, joint="curve")
-        else:
-            dr_ac.polygon(hpts, fill=255)
-
-    # Downsample cleanly with Lanczos to exact 1800x1800
-    plaque_L = Image.fromarray(plaque_hi, mode="L").resize((SIZE, SIZE), Image.LANCZOS)
-    heart_in_L = m_heart_in.resize((SIZE, SIZE), Image.LANCZOS)
-    trim_L = Image.fromarray(m_trim_np, mode="L").resize((SIZE, SIZE), Image.LANCZOS)
-    acc_L = m_acc.resize((SIZE, SIZE), Image.LANCZOS)
-
-    # Verify SAFE ZONE (76..1724) compliance programmatically!
-    ys, xs = np.where(np.asarray(plaque_L) > 10)
-    print(f"[GEOM] Plaque bbox: ({xs.min()}, {ys.min()}) -> ({xs.max()+1}, {ys.max()+1})  (SAFE ZONE: 76..1724)")
-    ys2, xs2 = np.where(np.asarray(heart_in_L) > 10)
-    print(f"[GEOM] Heart cutout bbox: ({xs2.min()}, {ys2.min()}) -> ({xs2.max()+1}, {ys2.max()+1})")
-
-    # Save plaque_diecut_mask.png (RGBA white-on-transparent for run_and_verify_psd.py)
-    p_rgba = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
-    p_rgba.putalpha(plaque_L)
-    p_rgba.save(ASSETS / "plaque_diecut_mask.png", "PNG")
-
-    h_rgba = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
-    h_rgba.putalpha(heart_in_L)
-    h_rgba.save(ASSETS / "heart_photo_mask.png", "PNG")
-
-    return plaque_L, heart_in_L, trim_L, acc_L
+    # Trim ~1.5 px inward to eliminate any faint taupe visor bounce lip
+    m_plaque = cv2.erode(m_plaque, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)), iterations=1)
+    return m_plaque
 
 
-def synthesize_wood_grain_map() -> np.ndarray:
-    """Harvest 100% pure spotless flat horizontal birch wood-grain fibers (zero trim/shadow edges)
-    and synthesize a seamless 1800x1800 natural horizontal plywood luminance multiplier.
-    """
-    src = np.asarray(Image.open(CONCEPT_01).convert("RGB"), dtype=np.float32)
-    # Tightly cropped interior-only flat horizontal wood bands (zero bevel/trim!)
-    strip_boxes = [
-        (668, 568, 765, 594),
-        (192, 622, 282, 646),
-        (736, 616, 822, 640),
-        (456, 824, 558, 846),
-        (268, 862, 355, 882),
-        (668, 862, 755, 882),
-    ]
-    rows_bank = []
-    for x0, y0, x1, y1 in strip_boxes:
-        crop = src[y0:y1, x0:x1]
-        lum = 0.299 * crop[..., 0] + 0.587 * crop[..., 1] + 0.114 * crop[..., 2]
-        # High-pass vertically, smooth gently horizontally -> pure horizontal board grain!
-        lf_row = lum.mean(axis=1, keepdims=True)
-        rel_row = lf_row - lf_row.mean()
-        # Resample 1D vertical grain profile softly to natural board thickness
-        profile = cv2.resize(rel_row, (1, 110), interpolation=cv2.INTER_CUBIC)[:, 0]
-        rows_bank.append(profile)
+def extract_ribbon_and_heart_opening(
+    m_plaque: np.ndarray, lab: np.ndarray
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Return (ribbon_core_mask_u8, heart_photo_opening_mask_u8) at 2048x2048."""
+    H, W = m_plaque.shape
+    L, a, b = lab[:, :, 0], lab[:, :, 1], lab[:, :, 2]
 
-    # Assemble long organic horizontal wood grain across 1800 rows with gentle natural wave
-    rng = np.random.default_rng(42)
-    y_profile = np.zeros(SIZE + 80, dtype=np.float32)
-    pos = 0
-    while pos < len(y_profile):
-        prof = rows_bank[int(rng.integers(0, len(rows_bank)))]
-        if rng.random() > 0.5:
-            prof = prof[::-1]
-        ln = len(prof)
-        end = min(len(y_profile), pos + ln)
-        y_profile[pos:end] = prof[: end - pos]
-        pos += ln
+    # Broad bright-wood candidate (captures tapered birch ribbon cleanly)
+    bright_wood = (m_plaque > 0) & (L >= 165.0) & (a <= 137.8) & (b >= 134.0) & (b <= 156.5)
+    bw_u8 = bright_wood.astype(np.uint8) * 255
 
-    y_profile = cv2.GaussianBlur(y_profile[:, None], (1, 5), 1.2)[:, 0]
-    y_profile = (y_profile / (y_profile.std() + 1e-5))
+    # Main connected component = complete calligraphic heart + infinity ribbon!
+    num, labels, stats, _ = cv2.connectedComponentsWithStats(bw_u8)
+    largest_id = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    ribbon_seed = (labels == largest_id).astype(np.uint8) * 255
 
-    # Add gentle organic longitudinal grain wave (like real sliced rotary birch veneer!)
-    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
-    wave = (
-        7.5 * np.sin(xx * 0.0038 + 0.7)
-        + 4.2 * np.sin(xx * 0.0091 + 2.1 + yy * 0.0018)
-        + 2.4 * np.cos(xx * 0.0175 + 1.4)
+    # Close the ~55px gap at the bottom-right V tip of the heart (verified on diag_heart_bottom_gap.jpg)
+    # with a thin barrier centered cleanly inside the dark-walnut bevel wall behind the tapered ribbon tip.
+    barrier = cv2.dilate(ribbon_seed, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    cv2.line(barrier, (900, 1394), (1140, 1308), 255, 6)
+    # Also ensure outer plaque boundary is solid so nothing can ever escape
+    outer_ring = cv2.subtract(
+        cv2.dilate(m_plaque, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))),
+        cv2.erode(m_plaque, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))),
     )
-    y_idx = np.clip(np.round(yy + 40.0 + wave).astype(np.int32), 0, len(y_profile) - 1)
-    grain_2d = y_profile[y_idx]
+    barrier = cv2.bitwise_or(barrier, outer_ring)
 
-    # Add subtle real fine wood pore micro-variation strictly along horizontal direction
-    pores = rng.normal(0.0, 1.0, size=(SIZE, SIZE)).astype(np.float32)
-    pores = cv2.GaussianBlur(pores, (0, 0), sigmaX=14.0, sigmaY=0.7)
-    pores = pores / (pores.std() + 1e-5)
+    # First find rough heart interior bounded by birch ribbon + bottom V walnut bevel
+    ff = barrier.copy()
+    cv2.floodFill(ff, np.zeros((H + 2, W + 2), np.uint8), (1010, 920), 128)
+    if ff[0, 0] == 128:
+        raise RuntimeError("Heart interior flood-fill unexpectedly leaked outside plaque!")
+    heart_rough = (ff == 128).astype(np.uint8) * 255
 
-    combined = 0.72 * grain_2d + 0.28 * pores
-    grain_mult = np.clip(1.0 + combined * 0.052, 0.82, 1.15).astype(np.float32)
-    return grain_mult
+    # Keep only largest connected component & fill tiny interior holes
+    num_h, lab_h, st_h, _ = cv2.connectedComponentsWithStats(heart_rough)
+    lh = 1 + int(np.argmax(st_h[1:, cv2.CC_STAT_AREA]))
+    heart_rough = (lab_h == lh).astype(np.uint8) * 255
 
+    # Trim the inner dark-walnut laser bevel right along the edge of heart_rough
+    # so the photo cutout stops cleanly INSIDE the inner walnut lip (not over the wood wall)!
+    dist_to_bar = cv2.distanceTransform(heart_rough, cv2.DIST_L2, 5)
+    is_dark_walnut = (L <= 112.0) & (a >= 137.5) & (b >= 141.0)
+    # Only peel dark walnut connected to the outer rim of heart_rough (within 34 px)
+    rim_zone = (heart_rough > 0) & (dist_to_bar <= 34.0)
+    walnut_rim = (rim_zone & is_dark_walnut).astype(np.uint8) * 255
+    walnut_rim = cv2.morphologyEx(walnut_rim, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    heart_trim = cv2.bitwise_and(heart_rough, cv2.bitwise_not(walnut_rim))
+    # Re-keep main photo interior connected component & fill any isolated hair/shirt holes
+    nh2, lh2, sh2, _ = cv2.connectedComponentsWithStats(heart_trim)
+    main_id = 1 + int(np.argmax(sh2[1:, cv2.CC_STAT_AREA]))
+    heart_open = (lh2 == main_id).astype(np.uint8) * 255
+    heart_open = cv2.morphologyEx(heart_open, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    ff2 = heart_open.copy()
+    cv2.floodFill(ff2, np.zeros((H + 2, W + 2), np.uint8), (0, 0), 128)
+    heart_open = (ff2 != 128).astype(np.uint8) * 255
 
-def build_wood_bevel_shading(plaque_L: Image.Image, heart_in_L: Image.Image) -> None:
-    """Silky-smooth Gaussian laser-cut outer bevel + recessed heart edge (zero polygon facets)."""
-    p_a = np.asarray(plaque_L, dtype=np.float32) / 255.0
-    h_a = np.asarray(heart_in_L, dtype=np.float32) / 255.0
-    frame_a = np.clip(p_a * (1.0 - h_a), 0.0, 1.0)
+    # Recover softer anti-aliased edge + thin tapered tails of the real birch ribbon
+    # (NEVER inside heart_open or inside the 3 text pockets!)
+    near_ring = cv2.dilate(ribbon_seed, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33)))
+    text_exclusion = np.zeros((H, W), np.uint8)
+    cv2.rectangle(text_exclusion, (375, 395), (815, 650), 255, -1)    # Noah & Chloe
+    cv2.rectangle(text_exclusion, (430, 1380), (945, 1665), 255, -1)  # Drive Safe + hearts
+    cv2.rectangle(text_exclusion, (1125, 1365), (1685, 1665), 255, -1) # I Love You + hearts
 
-    # Smooth inverted-blur outer edge darken
-    outer_soft = cv2.GaussianBlur(p_a, (0, 0), sigmaX=9.0, sigmaY=9.0)
-    outer_burn = np.clip((1.0 - outer_soft) * 1.35, 0.0, 1.0) * 0.36
-
-    # Smooth inner heart edge shadow
-    inner_soft = cv2.GaussianBlur(h_a, (0, 0), sigmaX=7.0, sigmaY=7.0)
-    inner_edge = np.clip(inner_soft * 1.25, 0.0, 1.0) * 0.28
-
-    # Gentle diagonal warm cabin lighting falloff
-    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
-    diag = (xx / SIZE * 0.55 + yy / SIZE * 0.45)
-    dark_a = np.clip(outer_burn + inner_edge + diag * 0.07, 0.0, 0.52) * frame_a
-
-    sh = np.zeros((SIZE, SIZE, 4), dtype=np.uint8)
-    sh[..., 0] = 28
-    sh[..., 1] = 16
-    sh[..., 2] = 8
-    sh[..., 3] = np.clip(dark_a * 255.0, 0, 255).astype(np.uint8)
-    Image.fromarray(sh, mode="RGBA").save(ASSETS / "wood_bevel_shading.png", "PNG")
-
-
-def build_colorway_assets(
-    grain_mult: np.ndarray,
-    plaque_L: Image.Image,
-    heart_in_L: Image.Image,
-    trim_L: Image.Image,
-    acc_L: Image.Image,
-) -> None:
-    p_a = np.asarray(plaque_L, dtype=np.float32) / 255.0
-    h_a = np.asarray(heart_in_L, dtype=np.float32) / 255.0
-    frame_a = np.clip(p_a * (1.0 - h_a), 0.0, 1.0)
-    trim_a = np.asarray(trim_L, dtype=np.float32) / 255.0
-    acc_a = np.asarray(acc_L, dtype=np.float32) / 255.0
-
-    # Subtle secondary grain variance for laser-cut trim layer
-    trim_grain = np.clip(0.92 + (grain_mult - 1.0) * 1.45, 0.72, 1.18)
-
-    for slug, _, body_hex, trim_hex, is_dark in COLORWAYS:
-        b_rgb = np.array(hex_to_rgb(body_hex), dtype=np.float32)[None, None, :]
-        t_rgb = np.array(hex_to_rgb(trim_hex), dtype=np.float32)[None, None, :]
-
-        # Dark woods keep visible lighter wood-grain streaks without going crushed flat black
-        gm = np.clip(1.0 + (grain_mult - 1.0) * (2.2 if is_dark else 1.05), 0.65, 1.42)[..., None]
-        body_col = np.clip(b_rgb * gm, 0, 255).astype(np.uint8)
-        body_rgba = np.dstack([body_col, np.clip(frame_a * 255.0, 0, 255).astype(np.uint8)])
-        Image.fromarray(body_rgba, mode="RGBA").save(ASSETS / f"wood_body_{slug}.png", "PNG")
-
-        t_gm = trim_grain[..., None] if not is_dark else np.clip(1.0 + (grain_mult - 1.0) * 0.45, 0.90, 1.08)[..., None]
-        trim_col = np.clip(t_rgb * t_gm, 0, 255).astype(np.uint8)
-        trim_rgba = np.dstack([trim_col, np.clip(trim_a * 255.0, 0, 255).astype(np.uint8)])
-        Image.fromarray(trim_rgba, mode="RGBA").save(ASSETS / f"wood_trim_{slug}.png", "PNG")
-
-        acc_rgba = np.dstack([trim_col, np.clip(acc_a * 255.0, 0, 255).astype(np.uint8)])
-        Image.fromarray(acc_rgba, mode="RGBA").save(ASSETS / f"heart_accents_{slug}.png", "PNG")
+    ribbon_cand = (
+        (m_plaque > 0)
+        & (near_ring > 0)
+        & (heart_open == 0)
+        & (text_exclusion == 0)
+        & (L >= 134.0)
+        & (a <= 139.5)
+        & (b >= 132.0)
+        & (b <= 159.0)
+    )
+    r_u8 = (ribbon_cand | ((ribbon_seed > 0) & (heart_open == 0))).astype(np.uint8) * 255
+    r_u8 = cv2.morphologyEx(r_u8, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    nr, lr, sr, _ = cv2.connectedComponentsWithStats(r_u8)
+    r_clean = np.zeros_like(r_u8)
+    for i in range(1, nr):
+        if sr[i, cv2.CC_STAT_AREA] >= 40:
+            r_clean[lr == i] = 255
+    return r_clean, heart_open
 
 
-def crop_sample_couple() -> None:
-    src = Image.open(CONCEPT_01).convert("RGB")
-    # Clean interior crop of couple smiling portrait inside heart window (no wood edges)
-    crop = src.crop((242, 224, 784, 650))
-    crop.save(SAMPLES / "couple_hero.png", "PNG", optimize=True)
+def find_pure_walnut_strip(
+    rgb: np.ndarray,
+    lab: np.ndarray,
+    valid_walnut: np.ndarray,
+    strip_w: int = 120,
+    strip_h: int = 24,
+) -> np.ndarray:
+    """Auto-select a guaranteed 100% pure horizontal dark-walnut grain strip
+    (zero ribbon, zero text, zero heart photo, zero outer edge bevel) and mirror-tile seamlessly."""
+    H, W = lab.shape[:2]
+    L, a = lab[:, :, 0], lab[:, :, 1]
+    pure = valid_walnut & (L >= 48.0) & (L <= 104.0) & (a >= 140.0)
+    # Use integral image to locate windows that are 100% pure walnut!
+    integ = cv2.integral(pure.astype(np.uint8))
+    area = strip_w * strip_h
+    best_score = -1.0
+    best_xy = None
+    # Search right/left/bottom walnut flanks with stride 8 for speed
+    for y in range(360, H - 300 - strip_h, 8):
+        for x in range(260, W - 260 - strip_w, 8):
+            s = integ[y + strip_h, x + strip_w] - integ[y, x + strip_w] - integ[y + strip_h, x] + integ[y, x]
+            if s == area:
+                roi_L = L[y:y + strip_h, x:x + strip_w]
+                std_L = float(roi_L.std())
+                # Prefer natural wood-grain texture (not totally flat, not extreme shadow)
+                if 2.5 <= std_L <= 14.0:
+                    score = 14.0 - abs(std_L - 7.5)
+                    if score > best_score:
+                        best_score = score
+                        best_xy = (x, y)
+    if best_xy is None:
+        raise RuntimeError("Could not find a pure dark-walnut grain strip inside plaque!")
+    bx, by = best_xy
+    print(f"  Auto-selected pure walnut grain strip: ({bx},{by}) {strip_w}x{strip_h} (score={best_score:.2f})")
+    return rgb[by:by + strip_h, bx:bx + strip_w].copy()
 
 
-def save_geom_diagnostic(plaque_L: Image.Image, heart_in_L: Image.Image, trim_L: Image.Image, acc_L: Image.Image) -> None:
-    SCRATCH.mkdir(parents=True, exist_ok=True)
-    # Composite preview on dark slate with SAFE ZONE guides + sample photo + Birch & Walnut
-    bg = Image.new("RGBA", (SIZE, SIZE), (44, 48, 56, 255))
-    khung = Image.open(ASSETS / "template_khung.png").convert("RGBA")
-    body = Image.open(ASSETS / "wood_body_01_Birch_Walnut.png").convert("RGBA")
-    trim = Image.open(ASSETS / "wood_trim_01_Birch_Walnut.png").convert("RGBA")
-    bevel = Image.open(ASSETS / "wood_bevel_shading.png").convert("RGBA")
-    acc = Image.open(ASSETS / "heart_accents_01_Birch_Walnut.png").convert("RGBA")
-    photo = Image.open(SAMPLES / "couple_hero.png").convert("RGBA")
-    # Scale photo to cover heart bbox
-    px0, py0, px1, py1 = 355, 260, 1445, 1170
-    pw, ph = px1 - px0, py1 - py0
-    sc = max(pw / photo.width, ph / photo.height) * 1.04
-    pr = photo.resize((int(photo.width * sc), int(photo.height * sc)), Image.LANCZOS)
-    p_layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    p_layer.paste(pr, (px0 + (pw - pr.width) // 2, py0 + (ph - pr.height) // 2))
-    p_layer.putalpha(heart_in_L)
+def tile_seamless_grain(crop: np.ndarray, target_h: int, target_w: int) -> np.ndarray:
+    """Mirror-tile a verified pure horizontal wood-grain strip to cover (target_h, target_w)."""
+    tile_x = np.concatenate([crop, np.fliplr(crop)], axis=1)
+    tile_xy = np.concatenate([tile_x, np.flipud(tile_x)], axis=0)
+    reps_y = int(math.ceil(target_h / float(tile_xy.shape[0]))) + 1
+    reps_x = int(math.ceil(target_w / float(tile_xy.shape[1]))) + 1
+    tiled = np.tile(tile_xy, (reps_y, reps_x, 1))
+    return tiled[:target_h, :target_w].copy()
 
-    comp = bg
-    comp = Image.alpha_composite(comp, p_layer)
-    comp = Image.alpha_composite(comp, body)
-    comp = Image.alpha_composite(comp, trim)
-    comp = Image.alpha_composite(comp, bevel)
-    comp = Image.alpha_composite(comp, acc)
-    # Overlay faint SAFE ZONE rectangle (76..1724)
-    ov = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    dr = ImageDraw.Draw(ov)
-    dr.rectangle([76, 76, 1724, 1724], outline=(255, 196, 0, 220), width=6)
-    comp = Image.alpha_composite(comp, ov)
-    out = comp.convert("RGB").resize((900, 900), Image.LANCZOS)
-    out.save(SCRATCH / "heart_inf_geom_check.jpg", "JPEG", quality=91)
-    print("[DIAG] Saved", SCRATCH / "heart_inf_geom_check.jpg")
+
+def erase_text_pockets(
+    rgb: np.ndarray,
+    lab: np.ndarray,
+    m_plaque: np.ndarray,
+    ribbon_mask: np.ndarray,
+    heart_open: np.ndarray,
+) -> np.ndarray:
+    """Erase ONLY baked-in cream letters & tiny hearts inside the 3 dark-walnut pockets
+    using a verified 100% pure horizontal dark-walnut grain strip harvested from the same plaque.
+    Strictly protects the pale-birch calligraphic ribbon, heart opening, and outer bevels."""
+    out = rgb.copy()
+    L, a = lab[:, :, 0], lab[:, :, 1]
+
+    ribbon_guard = cv2.dilate(ribbon_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    heart_guard = cv2.dilate(heart_open, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    outer_inner = cv2.erode(m_plaque, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23)))
+    outer_edge_guard = (m_plaque > 0) & (outer_inner == 0)
+
+    # First mark all 3 text zones so our pure-walnut strip NEVER touches any baked-in letter/shadow
+    text_zones = np.zeros(m_plaque.shape, np.uint8)
+    cv2.rectangle(text_zones, (360, 385), (840, 665), 255, -1)
+    cv2.rectangle(text_zones, (420, 1365), (955, 1680), 255, -1)
+    cv2.rectangle(text_zones, (1135, 1350), (1690, 1680), 255, -1)
+
+    valid_walnut_donor = (
+        (m_plaque > 0)
+        & (ribbon_guard == 0)
+        & (heart_guard == 0)
+        & (~outer_edge_guard)
+        & (text_zones == 0)
+    )
+    donor_strip = find_pure_walnut_strip(rgb, lab, valid_walnut_donor, strip_w=120, strip_h=22)
+
+    pockets = [
+        ("top_names", (360, 385, 840, 665), 118.0, 9),
+        ("left_inf",  (420, 1365, 955, 1680), 118.0, 10),
+        ("right_inf", (1135, 1350, 1690, 1680), 118.0, 10),
+    ]
+
+    for idx_p, (name, (x0, y0, x1, y1), l_thr, dil_px) in enumerate(pockets):
+        roi_L = L[y0:y1, x0:x1]
+        roi_a = a[y0:y1, x0:x1]
+        roi_rgb = out[y0:y1, x0:x1]
+        roi_rib_guard = ribbon_guard[y0:y1, x0:x1]
+        roi_heart_guard = heart_guard[y0:y1, x0:x1]
+        roi_plaque = m_plaque[y0:y1, x0:x1]
+
+        if name == "top_names":
+            roi_edge_local = ((m_plaque > 0) & (cv2.erode(m_plaque, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) == 0))[y0:y1, x0:x1]
+            allow = (roi_plaque > 0) & (roi_heart_guard == 0) & (roi_rib_guard == 0) & (~roi_edge_local)
+        else:
+            roi_edge = outer_edge_guard[y0:y1, x0:x1]
+            allow = (roi_plaque > 0) & (roi_heart_guard == 0) & (roi_rib_guard == 0) & (~roi_edge)
+
+        text_raw = allow & ((roi_L >= l_thr) | ((roi_L >= 98.0) & (roi_a <= 140.0)))
+        t_u8 = text_raw.astype(np.uint8) * 255
+        t_u8 = cv2.morphologyEx(t_u8, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+        k_d = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dil_px * 2 + 1, dil_px * 2 + 1))
+        t_dil = cv2.dilate(t_u8, k_d)
+        t_dil[~allow] = 0
+
+        ph, pw = y1 - y0, x1 - x0
+        # Shift strip slightly per pocket so pockets don't share identical repeating grain
+        strip_use = np.roll(donor_strip, shift=idx_p * 37, axis=1)
+        patch_rgb = tile_seamless_grain(strip_use, ph, pw)
+
+        clean_px = allow & (t_dil == 0) & (roi_L >= 42.0) & (roi_L <= 110.0) & (roi_a >= 139.0)
+        if np.count_nonzero(clean_px) >= 400:
+            roi_lab = cv2.cvtColor(cv2.cvtColor(roi_rgb, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2LAB).astype(np.float32)
+            patch_lab = cv2.cvtColor(cv2.cvtColor(patch_rgb, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2LAB).astype(np.float32)
+            w_f = clean_px.astype(np.float32)
+            sigma = 38.0
+            blur_w = cv2.GaussianBlur(w_f, (0, 0), sigma) + 1e-4
+            target_L = cv2.GaussianBlur(roi_lab[:, :, 0] * w_f, (0, 0), sigma) / blur_w
+            target_a = cv2.GaussianBlur(roi_lab[:, :, 1] * w_f, (0, 0), sigma) / blur_w
+            target_b = cv2.GaussianBlur(roi_lab[:, :, 2] * w_f, (0, 0), sigma) / blur_w
+
+            p_mean_L = float(patch_lab[:, :, 0].mean())
+            p_mean_a = float(patch_lab[:, :, 1].mean())
+            p_mean_b = float(patch_lab[:, :, 2].mean())
+            out_lab = np.empty_like(patch_lab)
+            out_lab[:, :, 0] = np.clip(target_L + (patch_lab[:, :, 0] - p_mean_L) * 0.90, 0, 255)
+            out_lab[:, :, 1] = np.clip(target_a + (patch_lab[:, :, 1] - p_mean_a) * 0.65, 0, 255)
+            out_lab[:, :, 2] = np.clip(target_b + (patch_lab[:, :, 2] - p_mean_b) * 0.65, 0, 255)
+            patch_rgb = cv2.cvtColor(cv2.cvtColor(out_lab.astype(np.uint8), cv2.COLOR_LAB2BGR), cv2.COLOR_BGR2RGB)
+
+        alpha = cv2.GaussianBlur(t_dil.astype(np.float32) / 255.0, (0, 0), 3.4)
+        alpha = np.clip(alpha * 1.18, 0.0, 1.0)
+        alpha[~allow] = 0.0
+        a3 = alpha[:, :, None]
+        out[y0:y1, x0:x1] = np.clip(roi_rgb.astype(np.float32) * (1.0 - a3) + patch_rgb.astype(np.float32) * a3, 0, 255).astype(np.uint8)
+        print(f"  Erased pocket '{name}': {int(np.count_nonzero(t_dil))} px replaced (ribbon strictly protected)")
+
+    return out
+
+
+def recolor_dual_zone(
+    base_rgb: np.ndarray,
+    plaque_alpha: np.ndarray,
+    ribbon_soft: np.ndarray,
+    body_hex: str,
+    ribbon_hex: str,
+    preserve_original: bool,
+) -> np.ndarray:
+    """Apply pixel-locked dual-zone CIELAB wood-grain recoloring while keeping
+    every real grain line, laser-burned bevel shadow, and 3D depth highlight intact."""
+    if preserve_original:
+        rgba = np.dstack([base_rgb, plaque_alpha])
+        return rgba
+
+    lab = cv2.cvtColor(cv2.cvtColor(base_rgb, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2LAB).astype(np.float32)
+    valid = plaque_alpha > 128
+
+    # Measure original baseline stats for body (walnut) & ribbon (birch)
+    body_sample = valid & (ribbon_soft < 0.08) & (lab[:, :, 0] > 42.0) & (lab[:, :, 0] < 120.0)
+    rib_sample = valid & (ribbon_soft > 0.85) & (lab[:, :, 0] > 180.0)
+
+    b0 = np.median(lab[body_sample], axis=0) if np.any(body_sample) else np.array([75.0, 146.0, 153.0], np.float32)
+    r0 = np.median(lab[rib_sample], axis=0) if np.any(rib_sample) else np.array([222.0, 130.0, 145.0], np.float32)
+
+    bt = hex_to_lab_cv(body_hex)
+    rt = hex_to_lab_cv(ribbon_hex)
+
+    # Dynamic luminance gain so dark-to-light (Birch) keeps crisp bevel shadows without blowing out,
+    # and dark-to-dark (Charcoal Ash) keeps subtle grain sheen!
+    l_diff_b = bt[0] - b0[0]
+    body_l_gain = 0.82 if bt[0] > 165.0 else (0.72 if bt[0] < 60.0 else 0.90)
+    body_ab_gain = 0.45 if bt[0] < 60.0 or (abs(bt[1] - 128.0) < 8 and abs(bt[2] - 128.0) < 10) else 0.65
+
+    body_lab = np.empty_like(lab)
+    body_lab[:, :, 0] = np.clip(bt[0] + (lab[:, :, 0] - b0[0]) * body_l_gain, 6, 250)
+    body_lab[:, :, 1] = np.clip(bt[1] + (lab[:, :, 1] - b0[1]) * body_ab_gain, 0, 255)
+    body_lab[:, :, 2] = np.clip(bt[2] + (lab[:, :, 2] - b0[2]) * body_ab_gain, 0, 255)
+
+    rib_l_gain = 0.92 if rt[0] > 165.0 else 0.88
+    rib_ab_gain = 0.55 if abs(rt[1] - 128.0) < 8 else 0.72
+    rib_lab = np.empty_like(lab)
+    rib_lab[:, :, 0] = np.clip(rt[0] + (lab[:, :, 0] - r0[0]) * rib_l_gain, 6, 252)
+    rib_lab[:, :, 1] = np.clip(rt[1] + (lab[:, :, 1] - r0[1]) * rib_ab_gain, 0, 255)
+    rib_lab[:, :, 2] = np.clip(rt[2] + (lab[:, :, 2] - r0[2]) * rib_ab_gain, 0, 255)
+
+    # Preserve laser-burned dark crevice halo immediately around the pale ribbon in ALL colorways!
+    # In the original photo, crevice pixels just outside ribbon have L < 48 — keep them darker!
+    w3 = ribbon_soft[:, :, None]
+    out_lab = body_lab * (1.0 - w3) + rib_lab * w3
+    out_bgr = cv2.cvtColor(np.clip(out_lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    out_rgb = cv2.cvtColor(out_bgr, cv2.COLOR_BGR2RGB)
+    return np.dstack([out_rgb, plaque_alpha])
+
+
+def draw_heart_path(cx: float, cy: float, s: float, n: int = 80) -> List[Tuple[float, float]]:
+    pts = []
+    for i in range(n):
+        t = (i / float(n)) * 2.0 * math.pi
+        hx = 16.0 * (math.sin(t) ** 3)
+        hy = -(13.0 * math.cos(t) - 5.0 * math.cos(2 * t) - 2.0 * math.cos(3 * t) - math.cos(4 * t))
+        pts.append((cx + hx * s, cy + hy * s))
+    return pts
+
+
+def build_heart_accents_1800(rgb_color: Tuple[int, int, int]) -> Image.Image:
+    """4x supersampled crisp toggleable decorative tiny hearts matching concept_v3 placement."""
+    sc = 2
+    hi = OUT_SIZE * sc
+    layer = Image.new("RGBA", (hi, hi), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(layer)
+    # Balanced charming placement strictly INSIDE the dark-walnut infinity pockets (zero ribbon overlap!)
+    # (cx, cy, scale, filled)
+    hearts = [
+        # Left loop around "Drive Safe" (centered x≈528, y≈1244..1430)
+        (356, 1368, 1.32, False),
+        (696, 1368, 1.15, True),
+        (764, 1326, 1.40, True),
+        # Right loop around "I Love You" (centered x≈1278, y≈1252..1422)
+        (1038, 1334, 1.36, True),
+        (1118, 1386, 1.10, True),
+        (1322, 1218, 1.18, False),
+        (1466, 1272, 1.24, True),
+        (1426, 1388, 1.24, False),
+    ]
+    col = (*rgb_color, 255)
+    for cx, cy, s, filled in hearts:
+        pts = draw_heart_path(cx * sc, cy * sc, s * sc)
+        if filled:
+            dr.polygon(pts, fill=col)
+        else:
+            dr.line(pts + [pts[0]], fill=col, width=int(round(6.5 * sc)), joint="curve")
+    return layer.resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
+
+
+def build_inner_recess_shadow(heart_mask_1800: np.ndarray) -> Image.Image:
+    """Subtle top-down realistic wood-thickness shadow clipped inside the heart photo window."""
+    # Shift heart mask downward/right slightly so dark walnut lip casts shadow onto the photo top & left edges
+    M = np.float32([[1, 0, 12], [0, 1, 18]])
+    shifted = cv2.warpAffine(heart_mask_1800, M, (OUT_SIZE, OUT_SIZE), borderValue=0)
+    # Shadow appears where heart_mask is inside, but shifted is outside (i.e. along top/left inner rim)
+    edge_band = ((heart_mask_1800 > 0) & (shifted == 0)).astype(np.float32)
+    soft = cv2.GaussianBlur(edge_band, (0, 0), 14.0)
+    # Also gentle all-around ambient occlusion right along inner rim
+    er = cv2.erode(heart_mask_1800, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23)))
+    ao = ((heart_mask_1800 > 0) & (er == 0)).astype(np.float32)
+    ao_soft = cv2.GaussianBlur(ao, (0, 0), 8.0)
+    alpha = np.clip((soft * 0.50 + ao_soft * 0.28) * (heart_mask_1800.astype(np.float32) / 255.0), 0.0, 0.62)
+    rgba = np.zeros((OUT_SIZE, OUT_SIZE, 4), dtype=np.uint8)
+    rgba[:, :, 0] = 28
+    rgba[:, :, 1] = 16
+    rgba[:, :, 2] = 8
+    rgba[:, :, 3] = (alpha * 255.0).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
 
 
 def main() -> None:
     ASSETS.mkdir(parents=True, exist_ok=True)
     SAMPLES.mkdir(parents=True, exist_ok=True)
-    extract_vendor_guides()
-    plaque_L, heart_in_L, trim_L, acc_L = build_geometry_masks()
-    grain_mult = synthesize_wood_grain_map()
-    build_wood_bevel_shading(plaque_L, heart_in_L)
-    build_colorway_assets(grain_mult, plaque_L, heart_in_L, trim_L, acc_L)
-    crop_sample_couple()
-    save_geom_diagnostic(plaque_L, heart_in_L, trim_L, acc_L)
-    print("[OK] Prepared all Heart+Infinity wood assets & 6 pixel-locked colorways!")
+    ensure_vendor_guides()
+
+    if not SRC_2048.exists():
+        raise FileNotFoundError(f"Missing upscaled concept: {SRC_2048}")
+
+    rgb = np.asarray(Image.open(SRC_2048).convert("RGB")).copy()
+    H, W = rgb.shape[:2]
+    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
+
+    print("1) Extracting outer plaque silhouette...")
+    m_plaque = extract_outer_plaque_mask(rgb, lab, hsv)
+
+    print("2) Extracting calligraphic birch ribbon & inner heart photo opening...")
+    ribbon_mask, heart_open = extract_ribbon_and_heart_opening(m_plaque, lab)
+
+    # Save clean sample couple photo crop directly from approved concept_v3 before erasing wood!
+    hy, hx = np.where(heart_open > 0)
+    px0, py0, px1, py1 = max(0, hx.min() - 12), max(0, hy.min() - 12), min(W, hx.max() + 12), min(H, hy.max() + 12)
+    couple_crop = rgb[py0:py1, px0:px1].copy()
+    Image.fromarray(couple_crop).save(SAMPLES / "couple_hero.png", "PNG")
+    print(f"  Saved sample_photos/couple_hero.png ({couple_crop.shape[1]}x{couple_crop.shape[0]})")
+
+    print("3) Erasing baked-in cream text & tiny hearts in the 3 dark-walnut pockets...")
+    clean_rgb = erase_text_pockets(rgb, lab, m_plaque, ribbon_mask, heart_open)
+
+    # Compute uniform transform: raw 2048 plaque -> 1800x1800 centered inside SAFE ZONE 76..1724
+    pys, pxs = np.where(m_plaque > 0)
+    ox0, oy0, ox1, oy1 = int(pxs.min()), int(pys.min()), int(pxs.max()), int(pys.max())
+    raw_w = ox1 - ox0
+    raw_h = oy1 - oy0
+    scale = TARGET_PLAQUE_W / float(raw_w)
+    new_w = int(round(raw_w * scale))
+    new_h = int(round(raw_h * scale))
+    dst_x = (OUT_SIZE - new_w) // 2
+    dst_y = (OUT_SIZE - new_h) // 2
+    print(f"4) Uniform placement into 1800x1800: scale={scale:.4f}, size={new_w}x{new_h}, pos=({dst_x},{dst_y})")
+
+    def place_on_1800(arr: np.ndarray, is_mask: bool = False) -> np.ndarray:
+        crop = arr[oy0:oy1, ox0:ox1]
+        interp = cv2.INTER_AREA if scale < 1.0 else cv2.INTER_CUBIC
+        resized = cv2.resize(crop, (new_w, new_h), interpolation=interp)
+        if arr.ndim == 2:
+            canvas = np.zeros((OUT_SIZE, OUT_SIZE), dtype=arr.dtype)
+        else:
+            canvas = np.zeros((OUT_SIZE, OUT_SIZE, arr.shape[2]), dtype=arr.dtype)
+        canvas[dst_y:dst_y + new_h, dst_x:dst_x + new_w] = resized
+        return canvas
+
+    plaque_1800 = place_on_1800(m_plaque, is_mask=True)
+    # Feather outer edge very slightly (0.8 px AA) for smooth print-ready die-cut!
+    plaque_aa = np.clip(cv2.GaussianBlur(plaque_1800.astype(np.float32), (0, 0), 0.75), 0, 255).astype(np.uint8)
+
+    heart_open_1800 = place_on_1800(heart_open, is_mask=True)
+    # Expand heart photo mask +3 px under the wooden inner rim so zero gap/fringe ever appears!
+    heart_photo_mask_1800 = cv2.dilate(heart_open_1800, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    heart_photo_aa = np.clip(cv2.GaussianBlur(heart_photo_mask_1800.astype(np.float32), (0, 0), 0.6), 0, 255).astype(np.uint8)
+
+    # Frame alpha = outer plaque MINUS inner heart photo opening (keep inner wood edge razor-clean!)
+    heart_cut_inner = cv2.GaussianBlur(heart_open_1800.astype(np.float32), (0, 0), 0.7) / 255.0
+    frame_alpha = np.clip(plaque_aa.astype(np.float32) * (1.0 - heart_cut_inner), 0, 255).astype(np.uint8)
+
+    clean_rgb_1800 = place_on_1800(clean_rgb)
+    ribbon_1800 = place_on_1800(ribbon_mask, is_mask=True)
+    ribbon_soft = np.clip(cv2.GaussianBlur(ribbon_1800.astype(np.float32) / 255.0, (0, 0), 0.9), 0.0, 1.0)
+
+    # Save die-cut mask & heart photo mask & heart inner recess shadow
+    diecut_rgba = np.zeros((OUT_SIZE, OUT_SIZE, 4), dtype=np.uint8)
+    diecut_rgba[:, :, :3] = 255
+    diecut_rgba[:, :, 3] = plaque_aa
+    Image.fromarray(diecut_rgba, "RGBA").save(ASSETS / "plaque_diecut_mask.png", "PNG")
+
+    hmask_rgba = np.zeros((OUT_SIZE, OUT_SIZE, 4), dtype=np.uint8)
+    hmask_rgba[:, :, :3] = 255
+    hmask_rgba[:, :, 3] = heart_photo_aa
+    Image.fromarray(hmask_rgba, "RGBA").save(ASSETS / "heart_photo_mask.png", "PNG")
+
+    recess_im = build_inner_recess_shadow(heart_photo_mask_1800)
+    recess_im.save(ASSETS / "heart_inner_recess_shadow.png", "PNG")
+
+    # Compute exact heart opening bounding box in 1800x1800 for Photoshop demo photo placement
+    hys, hxs = np.where(heart_photo_mask_1800 > 128)
+    print(f"  HEART_PHOTO_BOX (1800px): x0={hxs.min()}, y0={hys.min()}, x1={hxs.max()}, y1={hys.max()}")
+    print(f"  PLAQUE_OUTER_BOX (1800px): x0={dst_x}, y0={dst_y}, x1={dst_x+new_w}, y1={dst_y+new_h}")
+
+    print("5) Generating 6 pixel-locked 3D-relief colorways + toggleable heart accents...")
+    for slug, label, body_hex, ribbon_hex, text_hex, is_recessed, preserve_orig in COLORWAYS:
+        frame_rgba = recolor_dual_zone(clean_rgb_1800, frame_alpha, ribbon_soft, body_hex, ribbon_hex, preserve_orig)
+        Image.fromarray(frame_rgba, "RGBA").save(ASSETS / f"wood_frame_{slug}.png", "PNG")
+        accents_im = build_heart_accents_1800(hex_to_rgb(text_hex))
+        accents_im.save(ASSETS / f"heart_accents_{slug}.png", "PNG")
+        print(f"  Saved wood_frame_{slug}.png & heart_accents_{slug}.png ({label})")
+
+    print("ALL_ASSETS_READY")
 
 
 if __name__ == "__main__":

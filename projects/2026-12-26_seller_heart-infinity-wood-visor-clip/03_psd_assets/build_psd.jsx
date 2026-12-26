@@ -1,6 +1,7 @@
-// Auto-PSD Builder (Pure ES3 ExtendScript) — Heart & Infinity Wooden Car Visor Clip
-// Builds 6 pixel-locked wood-colorway PSDs (01..06) matching D:\Phương\car visor.psd
+// Auto-PSD Builder (Pure ES3 ExtendScript) — v3 3D-Relief Calligraphic Heart & Infinity Wood Visor Clip
+// Extracts & layers the APPROVED concept_v3_walnut_3d_relief.png into 6 pixel-locked colorways (01..06)
 // Canvas: 1800 x 1800 px @ 300 DPI | RGB 8-bit | Transparent background outside cut-out
+// Vendor Template: D:\Phương\car visor.psd (SAFE ZONE 76..1724, TEMPLATE hidden before export)
 #target photoshop
 #include "ps_common_es3.jsxinc"
 
@@ -22,16 +23,88 @@ var logLines = [];
 function logMsg(msg) { logLines.push(msg); }
 function flushLog() { POD_PS.writeUtf8File(LOG_FILE, logLines.join("\r\n") + "\r\n"); }
 
+// 6 Pixel-Locked v3 3D-Relief Wood Colorways:
+// [slug, textRgb, isRecessedEngraved]
 var COLORWAYS = [
-    ["01_Birch_Walnut",           [ 90,  50,  25]],
-    ["02_HoneyOak_Espresso",      [ 59,  30,  13]],
-    ["03_RichWalnut_Ivory",       [244, 232, 212]],
-    ["04_RusticCherry_Mahogany",  [ 87,  33,  24]],
-    ["05_DriftwoodSage_Charcoal", [ 42,  46,  43]],
-    ["06_CharcoalAsh_Gold",       [227, 192, 125]]
+    ["01_RichWalnut_Birch",    [246, 234, 213], false],
+    ["02_Birch_Walnut",        [ 78,  40,  18], true],
+    ["03_HoneyOak_Cream",      [250, 241, 226], false],
+    ["04_RusticCherry_Cream",  [248, 236, 226], false],
+    ["05_DriftwoodSage_Ivory", [244, 239, 228], false],
+    ["06_CharcoalAsh_Gold",    [232, 198, 128], false]
 ];
 
-function createCenteredLiveText(doc, group, name, contents, fontPS, sizePx, rgb, cx, topY) {
+function apply3DWoodLayerStyle(doc, layer, isRecessed) {
+    // Live Photoshop Bevel & Emboss (ebbl) + Drop Shadow (DrSh) matching v3 3D wood relief
+    doc.activeLayer = layer;
+    try {
+        var cTID = POD_PS.cTID;
+        var sTID = POD_PS.sTID;
+
+        var desc = new ActionDescriptor();
+        var ref = new ActionReference();
+        ref.putProperty(cTID("Prpr"), cTID("Lefx"));
+        ref.putEnumerated(cTID("Lyr "), cTID("Ordn"), cTID("Trgt"));
+        desc.putReference(cTID("null"), ref);
+
+        var lefx = new ActionDescriptor();
+        lefx.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
+
+        // --- Bevel & Emboss ---
+        var ebbl = new ActionDescriptor();
+        ebbl.putBoolean(cTID("enab"), true);
+        ebbl.putEnumerated(cTID("bvlS"), cTID("BESl"), cTID("InrB")); // Inner Bevel
+        ebbl.putEnumerated(cTID("bvlT"), cTID("bvlT"), cTID("SfBL")); // Smooth
+        ebbl.putEnumerated(cTID("bvlD"), cTID("BESs"), isRecessed ? cTID("Out ") : cTID("In  "));
+        ebbl.putUnitDouble(cTID("srgR"), cTID("#Prc"), isRecessed ? 110.0 : 135.0); // Depth
+        ebbl.putUnitDouble(cTID("blur"), cTID("#Pxl"), 4.0);  // Size
+        ebbl.putUnitDouble(cTID("Sftn"), cTID("#Pxl"), 0.0);  // Soften
+        ebbl.putBoolean(cTID("uglg"), false);
+        ebbl.putUnitDouble(cTID("lagl"), cTID("#Ang"), 120.0);
+        ebbl.putUnitDouble(cTID("Lald"), cTID("#Ang"), 30.0);
+
+        ebbl.putEnumerated(cTID("hglM"), cTID("BlnM"), cTID("Scrn"));
+        var hCol = new ActionDescriptor();
+        hCol.putDouble(cTID("Rd  "), 255.0);
+        hCol.putDouble(cTID("Grn "), 248.0);
+        hCol.putDouble(cTID("Bl  "), 236.0);
+        ebbl.putObject(cTID("hglC"), cTID("RGBC"), hCol);
+        ebbl.putUnitDouble(cTID("hglO"), cTID("#Prc"), isRecessed ? 26.0 : 62.0);
+
+        ebbl.putEnumerated(cTID("sdwM"), cTID("BlnM"), cTID("Mltp"));
+        var sCol = new ActionDescriptor();
+        sCol.putDouble(cTID("Rd  "), 28.0);
+        sCol.putDouble(cTID("Grn "), 14.0);
+        sCol.putDouble(cTID("Bl  "), 6.0);
+        ebbl.putObject(cTID("sdwC"), cTID("RGBC"), sCol);
+        ebbl.putUnitDouble(cTID("sdwO"), cTID("#Prc"), isRecessed ? 72.0 : 64.0);
+        lefx.putObject(cTID("ebbl"), cTID("ebbl"), ebbl);
+
+        // --- Drop Shadow (grounded relief onto wood grain) ---
+        var drsh = new ActionDescriptor();
+        drsh.putBoolean(cTID("enab"), true);
+        drsh.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("Mltp"));
+        var dCol = new ActionDescriptor();
+        dCol.putDouble(cTID("Rd  "), 18.0);
+        dCol.putDouble(cTID("Grn "), 9.0);
+        dCol.putDouble(cTID("Bl  "), 4.0);
+        drsh.putObject(cTID("Clr "), cTID("RGBC"), dCol);
+        drsh.putUnitDouble(cTID("Opct"), cTID("#Prc"), isRecessed ? 18.0 : 68.0);
+        drsh.putBoolean(cTID("uglg"), false);
+        drsh.putUnitDouble(cTID("lagl"), cTID("#Ang"), 120.0);
+        drsh.putUnitDouble(cTID("Dstn"), cTID("#Pxl"), isRecessed ? 2.0 : 5.0);
+        drsh.putUnitDouble(cTID("Ckmt"), cTID("#Pxl"), 8.0);
+        drsh.putUnitDouble(cTID("blur"), cTID("#Pxl"), isRecessed ? 3.0 : 6.0);
+        lefx.putObject(cTID("DrSh"), cTID("DrSh"), drsh);
+
+        desc.putObject(cTID("T   "), cTID("Lefx"), lefx);
+        executeAction(cTID("setd"), desc, DialogModes.NO);
+    } catch (eFx) {
+        logMsg("FX_WARN [" + layer.name + "]: " + eFx.message);
+    }
+}
+
+function createCenteredLiveText(doc, group, name, contents, fontPS, sizePx, rgb, cx, topY, isRecessed) {
     var lyr = group.artLayers.add();
     lyr.kind = LayerKind.TEXT;
     lyr.name = name;
@@ -40,6 +113,7 @@ function createCenteredLiveText(doc, group, name, contents, fontPS, sizePx, rgb,
     ti.font = fontPS;
     ti.size = POD_PS.pxToPt(sizePx, DPI);
     ti.color = POD_PS.makeSolidColor(rgb[0], rgb[1], rgb[2]);
+    ti.antiAliasMethod = AntiAlias.SMOOTH;
     ti.justification = Justification.CENTER;
     ti.contents = contents;
     POD_PS.moveToGroup(lyr, group, true);
@@ -47,10 +121,11 @@ function createCenteredLiveText(doc, group, name, contents, fontPS, sizePx, rgb,
     var curCx = (b[0].as("px") + b[2].as("px")) / 2.0;
     var curTop = b[1].as("px");
     lyr.translate(UnitValue(cx - curCx, "px"), UnitValue(topY - curTop, "px"));
+    apply3DWoodLayerStyle(doc, lyr, isRecessed);
     return lyr;
 }
 
-function createCurvedTopNames(doc, group, contents, fontPS, sizePx, rgb, centerX, centerY) {
+function createCurvedTopNames(doc, group, contents, fontPS, sizePx, rgb, centerX, centerY, isRecessed) {
     var lyr = group.artLayers.add();
     lyr.kind = LayerKind.TEXT;
     lyr.name = "Top Names";
@@ -59,22 +134,23 @@ function createCurvedTopNames(doc, group, contents, fontPS, sizePx, rgb, centerX
     ti.font = fontPS;
     ti.size = POD_PS.pxToPt(sizePx, DPI);
     ti.color = POD_PS.makeSolidColor(rgb[0], rgb[1], rgb[2]);
+    ti.antiAliasMethod = AntiAlias.SMOOTH;
     ti.justification = Justification.CENTER;
     ti.contents = contents;
-    // Curved arc along the upper-left heart arch (100% live-editable Warp Arc!)
     ti.warpStyle = WarpStyle.ARC;
-    ti.warpBend = 52.0;
+    ti.warpBend = 36.0;
     ti.warpDirection = Direction.HORIZONTAL;
     POD_PS.moveToGroup(lyr, group, true);
-    lyr.rotate(-42.0, AnchorPosition.MIDDLECENTER);
+    lyr.rotate(-34.0, AnchorPosition.MIDDLECENTER);
     var b = lyr.bounds;
     var curCx = (b[0].as("px") + b[2].as("px")) / 2.0;
     var curCy = (b[1].as("px") + b[3].as("px")) / 2.0;
     lyr.translate(UnitValue(centerX - curCx, "px"), UnitValue(centerY - curCy, "px"));
+    apply3DWoodLayerStyle(doc, lyr, isRecessed);
     return lyr;
 }
 
-function buildOneColorway(slug, inkRgb, fontScript, fontSerif, saveGuides) {
+function buildOneColorway(slug, textRgb, isRecessed, fontScript, fontSerif, saveGuides) {
     var doc = app.documents.add(
         UnitValue(CANVAS_W, "px"),
         UnitValue(CANVAS_H, "px"),
@@ -85,7 +161,7 @@ function buildOneColorway(slug, inkRgb, fontScript, fontSerif, saveGuides) {
     );
     var defaultLayer = doc.layers[0];
 
-    // 1) PHOTO_HEART (behind the wooden frame opening)
+    // 1) PHOTO_HEART (behind real 3D wood relief frame)
     var grpPhoto = doc.layerSets.add();
     grpPhoto.name = "PHOTO_HEART";
     try { defaultLayer.remove(); } catch (e0) {}
@@ -94,35 +170,36 @@ function buildOneColorway(slug, inkRgb, fontScript, fontSerif, saveGuides) {
         doc, grpPhoto,
         new File(SAMPLES_DIR.fsName + "/couple_hero.png"),
         "HEART_PHOTO_IMAGE",
-        349, 240, 1451, 1132, true, 0.0, DPI
+        336, 352, 1505, 1225, true, 0.0, DPI
     );
+    var shadowLyr = POD_PS.placePngExact(doc, grpPhoto, new File(ASSETS_DIR.fsName + "/heart_inner_recess_shadow.png"), "Heart_Inner_Recess_Shadow", true);
+    POD_PS.clipLayerToBelow(doc, shadowLyr);
 
-    // 2) WOOD_FRAME (real horizontal wood grain body + unbroken 2-layer inner trim + soft bevel)
+    // 2) WOOD_FRAME_3D (real approved calligraphic 3D wood relief plaque)
     var grpWood = doc.layerSets.add();
-    grpWood.name = "WOOD_FRAME";
+    grpWood.name = "WOOD_FRAME_3D";
     grpWood.move(doc.layers[0], ElementPlacement.PLACEBEFORE);
-    POD_PS.placePngExact(doc, grpWood, new File(ASSETS_DIR.fsName + "/wood_body_" + slug + ".png"), "Wood_Body_Base", true);
-    POD_PS.placePngExact(doc, grpWood, new File(ASSETS_DIR.fsName + "/wood_trim_" + slug + ".png"), "Wood_Inner_Trim_Heart_Infinity", true);
-    POD_PS.placePngExact(doc, grpWood, new File(ASSETS_DIR.fsName + "/wood_bevel_shading.png"), "Wood_Bevel_Shading", true);
+    POD_PS.placePngExact(doc, grpWood, new File(ASSETS_DIR.fsName + "/wood_frame_" + slug + ".png"), "Wood_3D_Relief_Frame", true);
 
-    // 3) CUSTOM_TEXT (5 live editable text layers + toggleable decorative tiny hearts)
+    // 3) CUSTOM_TEXT_3D (5 live editable text layers + toggleable decorative hearts, ALL with live 3D Bevel + Shadow)
     var grpText = doc.layerSets.add();
-    grpText.name = "CUSTOM_TEXT";
+    grpText.name = "CUSTOM_TEXT_3D";
     grpText.move(doc.layers[0], ElementPlacement.PLACEBEFORE);
-    POD_PS.placePngExact(doc, grpText, new File(ASSETS_DIR.fsName + "/heart_accents_" + slug + ".png"), "Decorative_Hearts", true);
+    var heartsLyr = POD_PS.placePngExact(doc, grpText, new File(ASSETS_DIR.fsName + "/heart_accents_" + slug + ".png"), "Decorative_Hearts", true);
+    apply3DWoodLayerStyle(doc, heartsLyr, isRecessed);
 
-    createCurvedTopNames(doc, grpText, "Noah & Chloe", fontScript, 58, inkRgb, 434, 336);
-    createCenteredLiveText(doc, grpText, "Left Text 1", "Drive", fontSerif, 80, inkRgb, 548, 1212);
-    createCenteredLiveText(doc, grpText, "Left Text 2", "Safe", fontScript, 98, inkRgb, 548, 1308);
-    createCenteredLiveText(doc, grpText, "Right Text 1", "I Love", fontScript, 80, inkRgb, 1228, 1218);
-    createCenteredLiveText(doc, grpText, "Right Text 2", "You", fontSerif, 80, inkRgb, 1248, 1322);
+    createCurvedTopNames(doc, grpText, "Noah & Chloe", fontScript, 50, textRgb, 506, 368, isRecessed);
+    createCenteredLiveText(doc, grpText, "Left Text 1", "Drive", fontSerif, 78, textRgb, 528, 1244, isRecessed);
+    createCenteredLiveText(doc, grpText, "Left Text 2", "Safe", fontScript, 92, textRgb, 528, 1336, isRecessed);
+    createCenteredLiveText(doc, grpText, "Right Text 1", "I Love", fontScript, 78, textRgb, 1278, 1254, isRecessed);
+    createCenteredLiveText(doc, grpText, "Right Text 2", "You", fontSerif, 78, textRgb, 1280, 1346, isRecessed);
 
     // 4) TEMPLATE (HIDE BEFORE EXPORT) — exact guides from D:\Phương\car visor.psd
     var grpTemp = doc.layerSets.add();
     grpTemp.name = "TEMPLATE (HIDE BEFORE EXPORT)";
     grpTemp.move(doc.layers[0], ElementPlacement.PLACEBEFORE);
-    POD_PS.placePngExact(doc, grpTemp, new File(ASSETS_DIR.fsName + "/template_khung.png"), "Khung", true);
-    POD_PS.placePngExact(doc, grpTemp, new File(ASSETS_DIR.fsName + "/template_preview.png"), "Preview", true);
+    var khungLyr = POD_PS.placePngExact(doc, grpTemp, new File(ASSETS_DIR.fsName + "/template_khung.png"), "Khung", true);
+    var previewLyr = POD_PS.placePngExact(doc, grpTemp, new File(ASSETS_DIR.fsName + "/template_preview.png"), "Preview", true);
     grpTemp.visible = false;
 
     // Export transparent print-ready PNG for showcase & die-cut verification
@@ -130,10 +207,13 @@ function buildOneColorway(slug, inkRgb, fontScript, fontSerif, saveGuides) {
     POD_PS.savePng(doc, outPng);
 
     if (saveGuides) {
+        // Show clean yellow dashed SAFE ZONE frame (Khung) without giant opaque Preview overlay
+        previewLyr.visible = false;
         grpTemp.visible = true;
         var outGuides = new File(PREVIEWS_DIR.fsName + "/" + slug + "_with_guides.png");
         POD_PS.savePng(doc, outGuides);
         grpTemp.visible = false;
+        previewLyr.visible = true;
     }
 
     var outPsd = new File(OUT_DIR.fsName + "/" + slug + ".psd");
@@ -158,7 +238,7 @@ function main() {
 
         var i;
         for (i = 0; i < COLORWAYS.length; i += 1) {
-            buildOneColorway(COLORWAYS[i][0], COLORWAYS[i][1], fontScript, fontSerif, i === 0);
+            buildOneColorway(COLORWAYS[i][0], COLORWAYS[i][1], COLORWAYS[i][2], fontScript, fontSerif, i === 0);
         }
         logMsg("BUILD_OK");
     } catch (err) {
@@ -176,7 +256,7 @@ function main() {
     }
 
     if (!SILENT) {
-        alert("Hoan tat build 6 file PSD van go!\nXem log tai: " + LOG_FILE.fsName);
+        alert("Hoan tat build 6 file PSD 3D van go!\nXem log tai: " + LOG_FILE.fsName);
     }
 }
 
