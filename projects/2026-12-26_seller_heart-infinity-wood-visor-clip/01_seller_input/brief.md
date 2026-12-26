@@ -138,3 +138,15 @@ Avoid:     Tên & mặt đối thủ gốc (Bonnie and Ember), chữ khắc quá
   2. **Hướng 3 — `Botanical Carved Wood` (Honey Oak & Espresso `#D49A5E` / `#3B1E0D`)** → prompt sẵn trong `02_concepts/gemini_web_prompt_pack_v2.md`.
   3. **Hướng 4 — `Dashboard Marquetry Crest` (Rich Walnut & Ivory `#4F301D` / `#F4E8D4`)** → prompt sẵn trong `02_concepts/gemini_web_prompt_pack_v2.md`.
 
+---
+
+## 10. Chốt Gu Đường Viền & Hiệu Ứng Nổi Chìm (`v3 — 3D Relief Calligraphic Walnut`)
+
+- **Ảnh tham khảo gu mới của người dùng:** [user_style_ref_3d_wood.jpg](user_style_ref_3d_wood.jpg)
+- **4 dòng `Style DNA` (`Concept v3`):**
+  - **Core look:** `1:1` handcrafted 3D multi-layered walnut-and-birch wooden car visor photo clip shaped as an organic, gently full heart fused seamlessly into a sleek tapered calligraphic infinity (`∞`) base with unmistakable tactile raised-and-recessed wood relief.
+  - **Material language:** Deep rich stained walnut wood slab (`#5E371B`–`#462611`) with rich horizontal wood grain and visible layered chamfered wood thickness along the outer edges; raised/inlaid pale birch-cream calligraphic ribbon (`#EFE1C6`) with crisp recessed inner bevel grooves and subtle 3D emboss shadows; recessed heart photo cutout casting a genuine dark inner-wall shadow onto the portrait; brushed steel top clip mounted on a warm taupe-grey car sun visor.
+  - **Structural rule:** Organic heart window (`≈46%` focal share) framed by a tapered calligraphic birch ribbon (thicker on the sweeping curves, tapering cleanly to delicate pointed strokes at the top dip and the graceful flourish above `"Drive"`), smoothly crossing into elongated sleek infinity loops below. Curved raised cream script reading `"Noah & Chloe"` sits neatly along the upper-left walnut rim above the birch border; left infinity loop holds `"Drive Safe"` (serif `"Drive"` over script `"Safe"`) with tiny solid/outline hearts; right loop holds `"I Love You"` (`"I"` + script `"Love"` + `"You"`) with delicate tiny hearts — every letter showing crisp subtle 3D embossed drop-bevel depth.
+  - **Color direction:** Rich dark walnut grain (`#5E371B`, 46%), warm sunlit couple portrait (36%), pale birch-cream raised ribbon & embossed lettering (`#EFE1C6` / `#F7EFE0`, 18%).
+
+
