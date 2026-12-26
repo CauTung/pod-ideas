@@ -127,3 +127,14 @@ Avoid:     Tên & mặt đối thủ gốc (Bonnie and Ember), chữ khắc quá
 - **Material language:** Warm honey-stained oak grain (`#D49A5E`) with deep espresso-burned inlay outlines (`#3B1E0D`), clean laser-cut bevel thickness, matte silver visor clip mounted on a warm beige car sun visor under soft sunlit cabin daylight.
 - **Structural rule:** Upper heart frame tilts gently (`≈4°` organic warmth) with curved espresso engraving reading `"Noah & Chloe"` cleanly along the **upper-right** heart arch (visually flipped balance vs reference); below the heart point, a structured interlocked infinity badge with clean pill-like inner loop panels provides generous open breathing room around bold easy-to-read `"Drive Safe"` (left) and `"I Love You"` (right) readable instantly at 200px thumbnail size.
 - **Color direction:** Warm honey oak (`#D49A5E`, 46%), sunlit candid couple portrait (34%), deep espresso trim & engraving (`#3B1E0D`, 20%).
+
+---
+
+## 9. Vòng Sáng Tạo Mới v2 (`Visual-First Gate` — Bỏ form cũ thô)
+
+- **Phản hồi người dùng:** Form hình học ở bản PSD đầu cứng, thô → **bỏ hẳn form cũ**, chỉ duyệt **bản mẫu visual mới** trước khi làm PSD.
+- **3 hướng mới đã chọn (mỗi hướng 1 màu gỗ để dễ so sánh):**
+  1. **Hướng 1 — `Calligraphic Ribbon` (Light Birch & Walnut `#E8CBA9` / `#5A3219`)** → ĐÃ XONG: `02_concepts/concept_v2_01_calligraphic_ribbon_birch.png` (`1024×1024`, đường ruy-băng thanh–đậm mảnh mai, viền gỗ liền mạch khép kín, đúng chữ `"Noah & Chloe"`, `"Drive Safe"`, `"I Love You"`).
+  2. **Hướng 3 — `Botanical Carved Wood` (Honey Oak & Espresso `#D49A5E` / `#3B1E0D`)** → prompt sẵn trong `02_concepts/gemini_web_prompt_pack_v2.md`.
+  3. **Hướng 4 — `Dashboard Marquetry Crest` (Rich Walnut & Ivory `#4F301D` / `#F4E8D4`)** → prompt sẵn trong `02_concepts/gemini_web_prompt_pack_v2.md`.
+
