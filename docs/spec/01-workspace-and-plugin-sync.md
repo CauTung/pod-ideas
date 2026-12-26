@@ -20,7 +20,8 @@
 │   ├── memorial-frame/style-dna.md
 │   ├── character-skin/style-dna.md
 │   ├── monogram-alphabet/style-dna.md
-│   └── wallet-card/style-dna.md
+│   ├── wallet-card/style-dna.md
+│   └── car-visor-clip/style-dna.md
 └── projects/
     └── YYYY-MM-DD_<seller-slug>_<topic-slug>/
         ├── 01_seller_input/          # Ảnh gốc Seller + brief.md

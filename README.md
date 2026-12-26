@@ -7,14 +7,17 @@ Thư mục làm việc dành riêng cho khâu phân tích ý tưởng thương m
 ```text
 <repo-root>/ (máy bàn: d:\Tài Liệu\pod-ideas\ | laptop: c:\Users\laptop\Documents\pod-ideas\)
 ├── sync_plugin.bat                   # [1-Click] Kéo git pull & đồng bộ plugin live sang máy hiện tại
+├── docs\                             # Đặc tả kỹ thuật tổng thể (specs.md & spec/01..06)
+├── CHANGELOG.md                      # Nhật ký phiên bản & cột mốc dự án
 ├── plugins\
-│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (v1.9.0 — 14 scripts Python + 1 thư viện ES3 .jsxinc)
+│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (v2.0.0 — 16 scripts Python + 1 thư viện ES3 .jsxinc)
 ├── reference-packs\                  # Kho "train" Nano Banana & nhật ký Winning DNA (bỏ thêm mẫu đẹp vào đây)
 │   ├── bootleg-90s\                  # Mẫu áo Bootleg 90s bán chạy + style-dna.md
 │   ├── memorial-frame\               # Mẫu áo Khung / Memorial Sandwich + style-dna.md
 │   ├── character-skin\               # Mẫu áo Nhân vật đổi màu da + style-dna.md
 │   ├── monogram-alphabet\            # Mẫu áo Chữ cái Monogram A–Z + style-dna.md
-│   └── wallet-card\                  # Thẻ ví kim loại 2 mặt (No-BG & Full-Bleed Matched Editions) + style-dna.md
+│   ├── wallet-card\                  # Thẻ ví kim loại 2 mặt (No-BG, Full-Bleed 6 Editions & Plush/Wallet Mockups) + style-dna.md
+│   └── car-visor-clip\               # Kẹp chắn nắng ô tô (Acrylic Music Collage & 3D Wooden Heart-Infinity) + style-dna.md
 └── projects\                         # Mỗi đơn hàng/ý tưởng của Seller là 1 thư mục theo ngày
     └── YYYY-MM-DD_seller_ten-mau\
         ├── 01_seller_input\          # Ảnh mẫu & note gốc từ Seller + brief.md
@@ -34,8 +37,8 @@ Mỗi khi vừa push thay đổi plugin từ máy kia sang máy mới, **bấm �
   *(Hỗ trợ cả áo thun `4:5` lẫn quà phi áo như thẻ ví kim loại `3.35×2.1 in`, plaque, ornament, cốc; tự động fallback sang `gemini_web_prompt_pack.md` + `gemini_web_helper.py` khi hết lượt Banana `429/503`.)*
 - **GĐ 2 — Seller đã chốt 1 mẫu Concept:**
   > *"Seller đã chốt `concept_02.png`, chạy `approved-to-psd-assets` để tách nguyên liệu rời, sinh bộ Auto-PSD `.jsx`/`.bat` và xuất checklist PSD."*
-- **GĐ 2+ — Mẫu bắt đầu ra đơn, muốn đẻ thêm màu / ngách / màu da:**
-  > *"Dùng `shirt-variant-scaler` nhân bản mẫu này sang 5 màu nền `bg1..bg5` (hoặc sang ngách Cat Memorial / thêm tông da Dark)."*
+- **GĐ 2+ & GĐ 3 — Mẫu bắt đầu ra đơn, muốn đẻ thêm màu / ngách / màu da / Option Sheet / Mockup bối cảnh thật:**
+  > *"Dùng `shirt-variant-scaler` nhân bản mẫu này sang 6 màu nền (hoặc xuất bảng `COLOR DESIGN OPTION`, hoặc ghép 12 ảnh Mockup bối cảnh thật bằng `mockup_realism.py`)."*
 
 ## Mẹo "train" Nano Banana & giữ Repo nhẹ
 

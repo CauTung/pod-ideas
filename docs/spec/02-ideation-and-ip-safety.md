@@ -8,7 +8,7 @@
 
 - **Không ép cứng tỷ lệ `4:5`** cho mọi sản phẩm; dùng đúng tỷ lệ vật lý thật:
   - Áo thun DTG: `4:5` (`bootleg_shirt`, `frame_memorial_shirt`, `character_skin_variant_toggle`, `monogram_alphabet`).
-  - Quà cá nhân hoá phi áo: thẻ ví kim loại `3.35×2.1 in` (ngang `~1.6:1`), plaque/tranh (`4:5` hoặc `1:1`), ornament (`1:1`), cốc (`wrap` ngang hoặc mockup `1:1`).
+  - Quà cá nhân hoá phi áo: thẻ ví kim loại `3.35×2.1 in` (ngang `~1.6:1`), kẹp chắn nắng ô tô `car-visor` (acrylic `4:5`/`1:1` hoặc gỗ cắt laser 2 lớp `1:1`), plaque/tranh (`4:5` hoặc `1:1`), ornament (`1:1`), cốc (`wrap` ngang hoặc mockup `1:1`).
 - **Nhánh tắt `Direct Productize`:** Nếu Seller gửi sẵn bộ ảnh Ideal nhiều màu đã chốt kèm Note mapping chữ (`custom text`, `sunrise/sunset`, `name here`, `custom quotes`):
   1. Vẫn chạy quét rủi ro IP.
   2. Lập **Bảng Mapping Note Seller 3 chiều** trong `01_seller_input/brief.md` (*Chữ mẫu trên Ideal* → *Placeholder trên `COLOR DESIGN OPTION`* → *Amazon Custom Field*).

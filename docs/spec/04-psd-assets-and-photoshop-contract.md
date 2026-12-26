@@ -16,6 +16,7 @@
   - Nền trắng `#FFFFFF` → `remove_white_bg.py` (`--remove-interior`, `--preserve-box`, `--resize`, `--verify-dark`).
   - Nền đen `#000000` (glow/cánh/lửa/khói) → `remove_black_bg.py` (Screen-to-Alpha un-premultiplication, `--black-floor`, `--gamma`, `--edge-fade`).
   - Monogram A–Z → `generate_monogram_az.py` (pattern liền mạch, mũi khâu `--stitch`, căn topper tự động lên đỉnh từng glyph A–Z, contact sheet).
+  - Biên cắt hữu cơ & vân gỗ khắc 3D ở `300 DPI` → `vector_smooth_3d_assets.py` (khử răng cưa biên cắt bằng Cubic B-Spline `4×`, mở rộng mask ảnh `--expand-px 3` luồn dưới gờ gỗ chống hở khe, và sinh vân gỗ thật `300 DPI`; tuyệt đối không phóng trực tiếp bitmap AI `1K` lên canvas in `300 DPI`).
 
 ---
 
@@ -43,20 +44,24 @@
 | **`character_skin_variant_toggle`** | Toggle màu da, `4500×5400 @ 300 DPI` | Group rõ giới tính/vị trí (`Woman`/`Female`/`Right`, `Man`/`Male`/`Left`); **layer con chỉ dùng token thuần** (`Light`, `Medium`, `Tan`, `Dark`, `Fair` — **KHÔNG** tiền tố `Skin ` để khớp `_isKnownSkinToneToken`); cùng tư thế & bounding box; chữ bảng đáy rộng `<= 73%` canvas. |
 | **`monogram_alphabet`** | A–Z RGBA, `4500×5400 @ 300 DPI` | 26 chữ cái `A..Z` gom trong group `Alphabet` (hoặc `A-Z`, `Letters`, `Initials`); Amazon field `Select Letter`; tách dòng phụ `Since ...` / `Est. ...`. |
 | **Quà 2 mặt (`No-BG` & `Full-Bleed Die-Cut`)** | Theo template xưởng (VD: Printway `1022×1288 @ 300 DPI`) | **No-BG:** nền trong suốt mặc định; gom nền mô phỏng vào `PREVIEW_METAL_BG (HIDE BEFORE EXPORT)` & `TEMPLATE_GUIDES (HIDE BEFORE EXPORT)` (ẩn mặc định). **Full-Bleed:** cắt sạch **`0 px` tràn viền die-cut** (`combined_diecut_mask.png`), tách từng colorway thành 1 PSD giống nhau 100% cây layer, ghi chú `(OFF for Raw Blank)` cho nền có thể tắt. Cả 2 đều hỗ trợ `Black & White` Adjustment Layer clip vào `PHOTOS` và Solid Fill `#141414` clip vào group chữ/icon để đổi màu chữ 1-click. |
+| **Die-Cut Hữu Cơ / Gỗ 3D Đa Lớp & Acrylic Collage (`car-visor`)** | Theo template xưởng (`1200×1200` hoặc `1800×1800 @ 300 DPI`) | **Gỗ 3D 2 lớp:** tách `Wood_Base_Plaque` (`allowOuterFX: false` giữ `outside_diecut == 0 px`) + `Wood_Calligraphic_Ribbon` (`Bevel & Emboss` + `Drop Shadow` nội bộ); `HEART_PHOTO_MASK` nở `+3 px` + `Heart_Inner_Recess_Shadow [CLIP]`. **Acrylic Collage:** `BG_COLLAGE_BW` gắn Group Layer Mask + clip `Black & White` Adjustment Layer tự chuyển 8 ảnh nền sang B&W trong khi `HERO_PHOTO_COLOR` giữ màu ấm. |
 
 ---
 
 ## 3. Bộ Auto-PSD `.jsx`, Bẫy ExtendScript ES3 300 DPI & Thư viện chung
 
 - **`generate_psd_builder.py`** sinh bộ 3 file trong `03_psd_assets/`: `psd_spec.json`, `build_psd.jsx` (thuần ES3, hỗ trợ cờ `._silent_run.tmp` để không treo `alert()`), và `run_build_psd.bat` (mặc định xuất vào `04_psd_output/`, hỗ trợ truyền đích `run_build_psd.bat "G:\SKU_NAME"`).
-- **`ps_common_es3.jsxinc`** đóng gói hàm lõi dùng chung (`POD_PS.*`):
-  - `cTID/sTID` (chỉ truyền đúng 4 ký tự vào `charIDToTypeID`).
+- **`ps_common_es3.jsxinc` (`v2.0.0`)** đóng gói hàm lõi dùng chung (`POD_PS.*`):
+  - `cTID/sTID` (chỉ truyền đúng 4 ký tự vào `charIDToTypeID`), `makeRgbDesc`.
   - `pxToPt(px)` quy đổi `px * 72.0 / DPI` tránh phóng đại `4.167×` ở 300 DPI.
   - `useAutoLeading = true` + `autoLeadingAmount` cho text nhiều dòng.
-  - Dùng `POINTTEXT` + `\r` rồi snap biên theo `bounds` (`createLeftText`, `createCenteredText`).
+  - Dùng `POINTTEXT` + `\r` rồi snap biên theo `bounds` (`createLeftText`, `createRightText`, `createCenteredText`) và uốn chữ cong sống (`applyTextArcWarp`).
+  - Gắn Layer Mask `RvlS` từ file PNG lên cả `ArtLayer` lẫn `LayerSet` Group (`applyMaskFromPng`).
+  - Gắn Live Photoshop 3D `Bevel & Emboss` (`Up` nổi / `Down` khắc chìm) + `Inside Stroke` + `Inner Shadow` với chốt khóa an toàn `allowOuterFX: false` cho biên cắt ngoài (`applyRelief3DStyle`).
   - Đổi màu toàn group chữ + icon bằng **Solid Fill clip** thay cho ActionManager `Color Overlay` trên `LayerSet`.
   - Smart Object + live `Gaussian Blur` (`newPlacedLayer` + `applyGaussianBlur`).
-  - `placePngAt`, `placePhotoCoverInBox`, `addBlackAndWhiteAdjustmentClipped`, `savePng`, `savePsd`, `resolveOutputFolder`, `isSilentRun`.
+  - `placePngAt`, `placePngExact`, `placePhotoCoverInBox`, `addBlackAndWhiteAdjustmentClipped`, `savePng`, `saveJpg`, `savePsd`, `resolveOutputFolder`, `isSilentRun`.
+- **Chuẩn I/O Unicode Windows trong script Python:** Tuyệt đối không dùng `cv2.imread` / `cv2.imwrite` trên đường dẫn có dấu tiếng Việt; bắt buộc đọc/ghi đĩa bằng `PIL.Image`.
 
 ---
 

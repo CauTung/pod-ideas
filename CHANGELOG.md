@@ -8,8 +8,30 @@ Lịch sử thay đổi đáng chú ý của kho **`pod-ideas`** và plugin **`p
 
 ## [Unreleased]
 
-### Added
-- Bổ sung hệ thống tài liệu đặc tả: [`docs/specs.md`](./docs/specs.md), thư mục [`docs/spec/`](./docs/spec/) (`01`..`06`) và `CHANGELOG.md`.
+---
+
+## [2.0.0] — 2026-12-26
+
+### Added & Upgraded (`pod-idea-studio` — Production 300-DPI & Optical Mockup Mindset)
+- **Tư duy Sản xuất 300 DPI (`AI-for-Form, Spline + Native 300-DPI + Live-Lefx`):** Đúc kết ranh giới mới cho GĐ 2 trên các phôi cắt hình hữu cơ / khắc gỗ 3D 2 lớp: cấm cắt/phóng trực tiếp bitmap AI `1K` lên canvas in `300 DPI` (tránh viền răng cưa, bokeh cắn mép, vân gỗ bệt mờ ở zoom 100–200%); bắt buộc làm mượt biên cắt bằng Cubic B-Spline `4×`, mở rộng mask ảnh `+3 px` luồn dưới gờ khung, tách layer cấu kiện rời kèm Live Photoshop `Lefx` và tuân thủ **`Zero Outer Bleed FX`** (`outside_diecut == 0 px`).
+- **Quy chuẩn I/O Unicode Windows:** Cấm dùng `cv2.imread` / `cv2.imwrite` trên đường dẫn Windows tiếng Việt (`Tài Liệu`, `Phương`, `Con Quạ`); chuẩn hoá đọc/ghi đĩa 100% qua `PIL.Image`.
+- **Script mới `vector_smooth_3d_assets.py` (`approved-to-psd-assets/scripts/`):** Khử răng cưa biên cắt hữu cơ bằng Cubic B-Spline bảo toàn góc nhọn siêu lấy mẫu `4×` (`--smooth-mask-out`, `--expand-px`) và tổng hợp bề mặt vân gỗ cứng `300 DPI` sắc nét (`--wood-out`, 10 preset sẵn).
+- **Script mới `mockup_realism.py` (`shirt-variant-scaler/scripts/` — GĐ 3 Listing Mockup Engine):** Ghép bản xuất PNG trong suốt lên ảnh chụp bối cảnh thật không lộ dấu kỹ thuật số (bóng đổ `Multiply` biến dạng theo sợi nền `cv2.remap`, suy giảm sáng flash, sàn đen ảnh chụp `~12`, PSF ống kính `0.45 px`, vát mép `0.5 mm`, ngọn lông thật từ `clean_bg`, đèn LED `Screen` spill, lồng khe ví da RGBA, cùng hàm khớp màu `CIE-Lab` + ghép nền sạch `Squared Hanning`).
+- **Nâng cấp thư viện `ps_common_es3.jsxinc` (`v2.0.0`):** Bổ sung `makeRgbDesc`, `applyMaskFromPng` (gắn Layer Mask `RvlS` lên cả `ArtLayer` lẫn `LayerSet` Group), `applyRelief3DStyle` (Live `Bevel & Emboss` Up/Down + `Inside Stroke` + `Inner Shadow` + khoá an toàn `allowOuterFX: false`), `createRightText`, `applyTextArcWarp` và `saveJpg`.
+- **Mở rộng `pod_style_roulette.py`:** Bổ sung `--carrier car-visor`, chất liệu `CAR_VISOR_MEDIA` và 2 bảng màu bề mặt gỗ vượt cổng WCAG (`walnut-wood`, `birch-wood`).
+- **Kho tri thức ngách (`reference-packs/`):**
+  - Tạo mới [`reference-packs/car-visor-clip/style-dna.md`](./reference-packs/car-visor-clip/style-dna.md) (2 dòng Acrylic Music Collage `1200×1200` & 3D Wooden Heart-Infinity `1800×1800`, 6 màu gỗ chuẩn, luật IP cấm Spotify & lưu ý khóa chữ tĩnh `"Drive Safe"`).
+  - Cập nhật [`reference-packs/wallet-card/style-dna.md`](./reference-packs/wallet-card/style-dna.md) (nâng lên 6 phối màu đảo chiều Front↔Back kèm công thức Mockup Mẫu 21).
+- **Tài liệu đặc tả:** Đồng bộ `docs/specs.md` và `docs/spec/01..06` lên `v2.0.0`.
+
+### Projects (`2026-12-24` → `2026-12-26`)
+- **`2026-12-24_seller_movie-ticket-wallet-card` (`44a03ec` → `0cbae3a`):**
+  - Bổ sung phối màu thứ 6 `06_CreamGoldBrown` (Kem ↔ Nâu Espresso + Vàng sáng) hoàn thiện bộ 6 PSD đảo chiều.
+  - Hoàn tất bộ **12/12 ảnh Mockup Mẫu 21** trên 4 bối cảnh chụp thật (thảm lông hồng, thảm lông xanh xô thơm + đèn LED sao, nhét nghiêng ví da thật) với nền lông sạch v4 và bóng `Multiply` theo thớ sợi.
+- **`2026-12-26_seller_car-visor-music-clip` (`33b86ec` → `da32fcd`):**
+  - Hoàn tất GĐ 1 (brief, quét IP Spotify/ca sĩ, 3 hướng phân kỳ giảm ma sát upload từ 8 ảnh xuống 4 ảnh & 1 ảnh, Concept 01 pilot + Gemini Web pack) và GĐ 2 dựng PSD `1200×1200 @ 300 DPI` khớp `Template Mẫu.psd` (`BG_COLLAGE_BW` tự động đen trắng + `HERO_PHOTO_COLOR` giữ màu ấm, `outside_diecut: 0 px`).
+- **`2026-12-26_seller_heart-infinity-wood-visor-clip` (`74cce7b` → `13a5a27`):**
+  - Vận hành chuẩn `Visual-First Gate`: bỏ form hình học cứng v1 → sáng tạo form thư pháp `Calligraphic Ribbon` v2 → chốt gu khắc gỗ nổi/chìm `v3 3D Relief Walnut` → tái cấu trúc bộ **6 PSD màu gỗ `1800×1800 @ 300 DPI`** khớp `car visor.psd` bằng B-Spline `4×` + vân gỗ `300 DPI` + 2 lớp rời Live `Lefx` (`structural_sig=244808a9d0cacffc`, `outside_diecut: 0 px`).
 
 ---
 

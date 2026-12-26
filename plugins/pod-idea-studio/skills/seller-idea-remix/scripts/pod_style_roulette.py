@@ -68,6 +68,10 @@ CARRIER_SPECS: dict[str, dict[str, str]] = {
         "aspect_ratio": "1:1 mockup / horizontal wrap",
         "physical_notes": "Sublimation ceramic wrap; strong horizontal rhythm and high contrast at arm's length.",
     },
+    "car-visor": {
+        "aspect_ratio": "1:1 or 4:5 (~3.5-4.5 in mounted on car sun visor)",
+        "physical_notes": "Clear beveled cast acrylic or 2-layer 3D laser-cut hardwood clip; keep silhouette organic & crisp, subject 42%-56% focal share, zero Spotify trademark logos.",
+    },
 }
 
 # ---------------------------------------------------------------------------
@@ -138,6 +142,14 @@ WALLET_CARD_METAL_MEDIA: list[str] = [
     "Satin stainless EDC plate inspired by precision camera-optics barrels and serial plates",
     "Anodized slate-black metal paired with warm Kodak Portra 400 UV-printed tactile photo cutouts",
     "Bead-blasted matte titanium finish with zero-glare recessed typography and chamfered corner wear",
+]
+
+CAR_VISOR_MEDIA: list[str] = [
+    "2-layer 3D laser-cut rich American walnut and raised birch calligraphic inlay with crisp charred bevel edges",
+    "Clear beveled cast acrylic visor plaque with smoked-glass translucent music player dock and crisp white silkscreen UI",
+    "Handcrafted natural birch plywood visor keepsake with deeply recessed dark-walnut laser engraving and organic relief",
+    "Warm honey-oak dashboard marquetry crest with dark espresso inlay contours and satin brushed steel top visor clip",
+    "Crystal-clear transparent acrylic pocket-single plaque revealing warm tan car sun visor texture through generous air",
 ]
 
 # ---------------------------------------------------------------------------
@@ -289,6 +301,17 @@ POD_PALETTES: list[dict[str, str]] = [
         "name": "Champagne Gold Aluminum, Matte Obsidian Etch & Dark Forest",
         "ground": "#E6D5A9", "surface": "#D7C28D", "ink": "#15120C", "muted": "#463D2B", "accent": "#1A3D2F", "aux": "#5C2218",
     },
+    # wood-visor (2-layer laser-cut walnut / birch / oak car visor clips & plaques)
+    {
+        "surface_key": "walnut-wood",
+        "name": "Rich Stained Walnut Slab, Raised Pale Birch Inlay & Champagne Brass",
+        "ground": "#3D2110", "surface": "#5A331A", "ink": "#F6EAD5", "muted": "#D6BEA0", "accent": "#E8C478", "aux": "#A6C4B5",
+    },
+    {
+        "surface_key": "birch-wood",
+        "name": "Natural Pale Birch Plywood, Recessed Dark Walnut Laser Burn & Oxblood",
+        "ground": "#EAD0AE", "surface": "#DBC09C", "ink": "#2A1408", "muted": "#59351E", "accent": "#7A1C1C", "aux": "#1F4435",
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -328,7 +351,7 @@ DENSITY_GUIDANCE: dict[str, str] = {
     "rich": "Allow fuller layered graphic craft and tactile material detail while strictly preserving subject dominance and 200px legibility.",
 }
 
-COMPACT_CARRIERS = {"wallet-card", "ornament"}
+COMPACT_CARRIERS = {"wallet-card", "ornament", "car-visor"}
 
 # ---------------------------------------------------------------------------
 # Axis 5: Mode-specific anti-cliché guardrails (product-agnostic)
@@ -368,7 +391,7 @@ ANTI_CLICHE_BANS: dict[str, list[str]] = {
 }
 
 ALL_MODES = ["vintage", "heirloom", "bootleg", "memorial", "contemporary"]
-ALL_SURFACES = ["dark-tee", "light-tee", "black-metal", "silver-metal", "gold-metal"]
+ALL_SURFACES = ["dark-tee", "light-tee", "black-metal", "silver-metal", "gold-metal", "walnut-wood", "birch-wood"]
 ALL_DENSITIES = ["auto", "light", "balanced", "rich"]
 
 
@@ -435,12 +458,16 @@ def _target_surfaces(carrier: str, surface: str) -> list[str]:
         return [surface]
     if carrier == "wallet-card":
         return ["black-metal", "silver-metal", "gold-metal"]
+    if carrier == "car-visor":
+        return ["walnut-wood", "birch-wood", "dark-tee"]
     return ["dark-tee", "light-tee"]
 
 
 def _resolve_density_seq(carrier: str, density: str) -> list[str]:
     if density != "auto":
         return [density]
+    if carrier == "car-visor":
+        return ["balanced", "light", "balanced"]
     if carrier in COMPACT_CARRIERS:
         return ["light", "light", "balanced"]
     return ["light", "balanced", "rich"]
@@ -448,10 +475,15 @@ def _resolve_density_seq(carrier: str, density: str) -> list[str]:
 
 def _build_craft_pool(mode: str, carrier: str, density: str) -> list[str]:
     if density == "light":
-        return list(LIGHT_CRAFT_MEDIA)
+        pool = list(LIGHT_CRAFT_MEDIA)
+        if carrier == "car-visor":
+            pool.extend(CAR_VISOR_MEDIA)
+        return pool
     pool = list(CRAFT_MEDIA[mode])
     if carrier == "wallet-card":
         pool.extend(WALLET_CARD_METAL_MEDIA)
+    elif carrier == "car-visor":
+        pool.extend(CAR_VISOR_MEDIA)
     if density == "balanced":
         pool.extend(LIGHT_CRAFT_MEDIA)
     return pool

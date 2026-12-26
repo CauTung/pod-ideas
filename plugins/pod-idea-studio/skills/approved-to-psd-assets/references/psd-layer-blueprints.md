@@ -186,3 +186,21 @@ Dùng khi sản phẩm 2 mặt (VD: thẻ ví vé xem phim Printway `1022 × 128
   - Gom bố cục ảnh `1_Photo_Full` và `4_Photos_Full` (lưới 2×2 rãnh `6 px`, mỗi ô có cặp `PHOTO_N_MASK` + `PHOTO_N_IMAGE` clip sẵn) trong group `PHOTOS`, kèm 1 Adjustment Layer `Black & White` clip trực tiếp vào `PHOTOS`.
   - Các option chữ chọn sẵn của Seller (`Headline`, `Venue Label`) tách thành các sub-layer Live Text chọn 1 trong N để không phải gõ lại.
   - Khi mẫu có trường lặp lại giữa 2 mặt (như `Anniversary Date (Front)` và `Couple Names & Since Date (Back)`), đặt tên rõ vai trò và ghi chú đồng bộ trong `psd-handoff-checklist.md`.
+
+---
+
+## 5C. Phôi Cắt Hình Hữu Cơ / Khắc Gỗ 3D Đa Lớp & Acrylic Collage (`Car Visor Clips / Shaped Plaques`)
+
+Dùng cho các sản phẩm cắt CNC / laser theo biên dạng đặc biệt hoặc in UV trên tấm acrylic kẹp chắn nắng ô tô (`1200×1200` hoặc `1800×1800 px @ 300 DPI` theo template xưởng chỉ đọc, có khung `SAFE ZONE`).
+
+### Quy ước bắt buộc
+- **Không phóng bitmap AI 1K làm phôi 300 DPI:** Trích biên dạng từ mẫu Concept đã duyệt rồi làm mượt bằng **Cubic B-Spline `4×`** (`vector_smooth_3d_assets.py`) để đường cắt mượt như vector ở mức zoom 100–200%; bề mặt vân gỗ phải sinh ở độ phân giải gốc `>= 300 DPI`.
+- **Tách cấu kiện vật lý + Live Photoshop 3D `Lefx`:**
+  - Tách riêng tấm đế (`Wood_Base_Plaque`) và lớp viền/khảm nổi thứ 2 (`Wood_Calligraphic_Ribbon`) trong group `WOOD_FRAME_3D`.
+  - Dùng `POD_PS.applyRelief3DStyle(...)`: trên lớp biên cắt ngoài cùng (`Wood_Base_Plaque`) giữ `allowOuterFX: false` (chỉ bật `Inner Bevel`, `Inside Stroke`, `Inner Shadow` — **cấm** `Drop Shadow` hoặc `Outside Stroke` để đảm bảo **`outside_diecut: 0 px`**). Trên lớp khảm nổi bên trong và chữ `CUSTOM_TEXT_3D` mới bật `allowOuterFX: true` (`Drop Shadow` đổ lên mặt gỗ đế; đổi `isRecessed: true` cho màu gỗ sáng khắc chìm laser).
+- **Chống hở khe ảnh & Đổ bóng hốc ảnh:** Mở rộng `HEART_PHOTO_MASK` / `HERO_PHOTO_MASK` thêm **`+3 px`** (`--expand-px 3`) luồn dưới gờ gỗ trong, kèm 1 layer `Inner_Recess_Shadow [CLIP]` tạo chiều sâu thành gỗ đổ xuống ảnh khách.
+- **Collage Đen Trắng Tự Động + Ảnh Chính Giữ Màu (Acrylic Music Clip):**
+  - Gom các ô ảnh nền (`BG_1..BG_8`, mỗi ô gồm `BG_N_MASK` + `BG_N_IMAGE [CLIP]`) vào group `BG_COLLAGE_BW`, gắn Layer Mask bo góc tổng thể lên group (`POD_PS.applyMaskFromPng`) và **clip trực tiếp 1 Adjustment Layer `Black & White`** lên `BG_COLLAGE_BW` để khách thả ảnh màu bất kỳ đều tự chuyển đen trắng đồng bộ, trong khi group `HERO_PHOTO_COLOR` đặt phía trên giữ nguyên ảnh màu ấm.
+- **Tránh bẫy IP & `isProtectedStaticDesignText`:**
+  - Không dùng từ khóa `"Spotify"` hay logo 3 vạch sóng tròn; dùng icon tai nghe chung + thanh sóng âm đối xứng (`Scannable Music Code`).
+  - Cụm `"Drive Safe"` / `"Drive Safe, I Love You"` kích hoạt khóa chữ tĩnh trong `photoshop-agent` — cần đổi sang placeholder trung tính (`Custom Text Here`, `Custom Left Text`) khi đấu nối tự động HapiTrack.

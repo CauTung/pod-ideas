@@ -2,7 +2,7 @@
 
 Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên Amazon theo 2 giai đoạn (cùng nhánh tắt **Direct Productize**), nối thẳng vào `photoshop-agent` để đơn về HapiTrack chạy tự động đạt **🟢 XANH**.
 
-## 1. Luồng làm việc (v1.9.0)
+## 1. Luồng làm việc (v2.0.0)
 
 1. **GĐ 1 — Creative Director Ideation, `Market-Grounded Calibration`, `De-Slop` & Duyệt Visual (`seller-idea-remix`)**
    - Đối chiếu gu thương mại thật trên **Etsy / Amazon / Pinterest** (`Market-Grounded Calibration`) khi gặp sản phẩm/phong cách mới; đào **Insight / Tension** (thang cảm xúc **Tier 2–3**), chạy **8–10 hướng thô** bằng **SIT / TRIZ / Bisociation / Inversion**, áp dụng **`Remove the Obvious`** + **`Kill Your Darlings`** + **`Simplicity as Violence`** theo [idea-analysis-framework.md](./skills/seller-idea-remix/references/idea-analysis-framework.md).
@@ -13,35 +13,38 @@ Plugin hỗ trợ quy trình thiết kế áo thun POD cá nhân hoá bán trên
    - **Nhánh tắt Direct Productize:** Nếu Seller gửi sẵn bộ ảnh Ideal + Note mapping chữ placeholder, lập bảng mapping 3 chiều rồi đi thẳng sang GĐ 2 & GĐ 2+.
    - **Cổng chốt Seller:** Chỉ qua GĐ 2 sau khi Seller xác nhận chọn 1 mẫu (hoặc đã có Ideal chốt sẵn).
 2. **GĐ 2 — Tách nguyên liệu dựng PSD (`approved-to-psd-assets`)**
-   - Tách mẫu đã chốt thành nguyên liệu rời sạch nền (`01_background_fx.png`, `02_frame_border.png`, hoặc 2 lớp Sandwich `01_back_*` + `02_front_*`) ở **Asset Mode**.
-   - Cung cấp sẵn script tách nền trắng (`remove_white_bg.py`), tách nền đen phát sáng (`remove_black_bg.py`) và tạo bộ chữ A–Z (`generate_monogram_az.py`).
-   - Xuất `psd-handoff-checklist.md`, **bộ Auto-PSD 1-click (`psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat`)** qua `generate_psd_builder.py`, và kiểm tra chéo trực tiếp với repo đồng cấp `../photoshop-agent` qua `validate_with_photoshop_agent.py` để đạt **🟢 XANH** trước khi đưa vào chạy đơn.
-3. **GĐ 2+ — Nhân bản mẫu thắng & Option Sheet (`shirt-variant-scaler`)**
+   - Tách mẫu đã chốt thành nguyên liệu rời sạch nền (`01_background_fx.png`, `02_frame_border.png`, 2 lớp Sandwich `01_back_*` + `02_front_*`, hoặc cấu kiện khắc gỗ 3D 2 lớp `Wood_Base_Plaque` + `Wood_Calligraphic_Ribbon`) ở **Asset Mode**.
+   - Cung cấp sẵn script tách nền trắng (`remove_white_bg.py`), tách nền đen phát sáng (`remove_black_bg.py`), tạo bộ chữ A–Z (`generate_monogram_az.py`) và **khử răng cưa biên cắt hữu cơ B-Spline `4×` + sinh vân gỗ `300 DPI`** (`vector_smooth_3d_assets.py`).
+   - Xuất `psd-handoff-checklist.md`, **bộ Auto-PSD 1-click (`psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat`)** dùng thư viện ES3 `ps_common_es3.jsxinc` (`v2.0.0`), và kiểm tra chéo trực tiếp với repo đồng cấp `../photoshop-agent` qua `validate_with_photoshop_agent.py` + `run_and_verify_psd.py` (`outside_diecut == 0 px`) để đạt **🟢 XANH** trước khi đưa vào chạy đơn.
+3. **GĐ 2+ & GĐ 3 — Nhân bản mẫu thắng, Option Sheet & Mockup Bối Cảnh Thật (`shirt-variant-scaler`)**
    - Đẻ nhanh **9 màu (`bg1..bg9`) khớp từng pixel** từ 1 Master Asset trung tính qua `recolor_variants.py` (giữ nguyên `structural_sig`), hoặc biến thể màu da/tóc, hoặc remix chéo ngách.
    - Tự động ghép bảng **`COLOR DESIGN OPTION`** đánh số `①–⑨` từ 1 file JSON placeholder duy nhất qua `build_option_sheet.py`.
+   - Ghép **Mockup bối cảnh thật đăng listing** (`mockup_realism.py`) với bóng đổ vật lý `Multiply` uốn theo thớ nền thật (`cv2.remap`), khớp quang học camera/flash và điểm tiếp xúc lông/ví da thật (0 sợi vẽ giả).
 
 ## 2. Kho Style Mẫu (`reference-packs/`)
 
 - Không cần chuẩn bị trước để bắt đầu (**Zero-setup**: thư mục trống vẫn chạy ngay).
-- Khi có mẫu thắng hoặc bài học gu riêng theo từng ngách, lưu vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, `monogram-alphabet\`, `wallet-card\` (hoặc tạo thư mục ngách mới) kèm cập nhật `Winning Insights & Anti-Patterns` trong `style-dna.md` — tách biệt khỏi luật chung của plugin để plugin không bị ôm cứng theo một đơn hàng cụ thể.
+- Khi có mẫu thắng hoặc bài học gu riêng theo từng ngách, lưu vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, `monogram-alphabet\`, `wallet-card\`, `car-visor-clip\` (hoặc tạo thư mục ngách mới) kèm cập nhật `Winning Insights & Anti-Patterns` trong `style-dna.md` — tách biệt khỏi luật chung của plugin để plugin không bị ôm cứng theo một đơn hàng cụ thể.
 
-## 3. Bộ 14 Script Python + 1 Thư viện ES3 `.jsxinc` tái sử dụng đi kèm
+## 3. Bộ 16 Script Python + 1 Thư viện ES3 `.jsxinc` tái sử dụng đi kèm
 
 1. `skills/seller-idea-remix/scripts/prepare_concepts_4x5.py` — Chuyển ảnh `3:4` `.jpg` sang `4:5` `.png` bằng `reflect` padding không sọc viền + ghép bảng so sánh có nhãn tiêu đề cho Seller duyệt (hỗ trợ xuất `.jpg` q91 nhẹ cho Git hoặc `.png`).
-2. `skills/seller-idea-remix/scripts/build_showcase_sheet.py` — Ghép bảng showcase/so sánh đa tỷ lệ (`auto`, `4:5`, `1:1`, thẻ ví `1.6:1`; lưới `2×2`, `5×2`) tự động xuất JPEG q91 (nhẹ hơn 5–8× PNG để tránh phình Git).
-3. `skills/seller-idea-remix/scripts/pod_style_roulette.py` — Quay seed ngẫu nhiên mật mã chống mode collapse cho POD (`shirt`, `wallet-card`, `plaque`, `ornament`, `mug`) hỗ trợ thang mật độ `--density` (`auto | light | balanced | rich`) + kiểm toán tương phản WCAG (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất sẵn `style_dna_seed` 4 dòng và danh sách `anti_cliche_bans`.
+2. `skills/seller-idea-remix/scripts/build_showcase_sheet.py` — Ghép bảng showcase/so sánh đa tỷ lệ (`auto`, `4:5`, `1:1`, thẻ ví `1.6:1`; lưới `2×2`, `5×2`, `3×2`) tự động xuất JPEG q91 (nhẹ hơn 5–8× PNG để tránh phình Git).
+3. `skills/seller-idea-remix/scripts/pod_style_roulette.py` — Quay seed ngẫu nhiên mật mã chống mode collapse cho POD (`shirt`, `wallet-card`, `car-visor`, `plaque`, `ornament`, `mug`) hỗ trợ thang mật độ `--density` (`auto | light | balanced | rich`) + kiểm toán tương phản WCAG (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất sẵn `style_dna_seed` 4 dòng và danh sách `anti_cliche_bans`.
 4. `skills/seller-idea-remix/scripts/gemini_web_helper.py` — Tiện ích 100% local cho Zero-Cost Gemini Web handoff (copy prompt UTF-8 từ `gemini_web_prompt_pack.md` vào Clipboard, mở thư mục phôi + tab `gemini.google.com/image?hl=vi`, và `collect` tự gom ảnh mới tải từ `Downloads` về đúng thư mục đích).
 5. `skills/seller-idea-remix/scripts/test_gemini_image_api.py` — Script kiểm tra kết nối Gemini API từ `.env` (`GEMINI_API_KEY`, mặc định không được git track).
 6. `skills/approved-to-psd-assets/scripts/remove_white_bg.py` — Tách nền trắng Asset Mode thành PNG RGBA sạch viền cho DTG.
 7. `skills/approved-to-psd-assets/scripts/remove_black_bg.py` — Tách nền đen `#000000` (ánh sáng/glow/cánh/khói) thành PNG RGBA sạch cho DTG.
 8. `skills/approved-to-psd-assets/scripts/generate_monogram_az.py` — Tạo bộ chữ cái Monogram A–Z RGBA + topper + contact sheet.
-9. `skills/approved-to-psd-assets/scripts/generate_psd_builder.py` — Sinh `psd_spec.json` + `build_psd.jsx` (ES3, hỗ trợ `._silent_run.tmp`) + `run_build_psd.bat` tự động dựng `1.psd..9.psd` chuẩn `photoshop-agent`.
-10. `skills/approved-to-psd-assets/scripts/run_and_verify_psd.py` — Chạy `.jsx` ngầm qua Photoshop COM + kiểm chứng tự động `build_psd.log`, cây layer `.psd` (size/DPI/live text/clipping/visibility), đồng nhất cấu trúc giữa nhiều PSD màu (`--check-same-structure`), độ trong suốt PNG (`alpha == 0`) và `0 px` tràn viền cắt xưởng (`--diecut-mask`).
-11. `skills/approved-to-psd-assets/scripts/inspect_vendor_template.py` — Đọc **chỉ đọc** template xưởng `.tif`/`.tiff` (`Tag 37724`), `.psd` hoặc `guides_overlay.png` → JSON tọa độ die-cut/safe-zone/divider, tách `guides_overlay.png`, xuất mặt nạ lòng die-cut chuẩn từng pixel (`--diecut-masks-out`) và sinh nền chất liệu (10 preset: `black`, `silver`, `gold`, `rose_gold`, `white`, `kraft`, `burgundy_satin`, `espresso_satin`, `parchment_cream`, `matte_white`).
-12. `skills/approved-to-psd-assets/scripts/ps_common_es3.jsxinc` — Thư viện ES3 dùng chung (`POD_PS.*`) cho mọi Photoshop Auto-PSD `.jsx` (place PNG/cover photo, Smart Object + live Gaussian Blur, B&W & Solid Fill clip, snap text 300 DPI, save PNG/PSD).
-13. `skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py` — Kiểm tra chéo `--spec` hoặc `--psd-dir` trực tiếp qua engine `CompatibilityTriageEngine` của repo đồng cấp `../photoshop-agent`.
-14. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
-15. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
+9. `skills/approved-to-psd-assets/scripts/vector_smooth_3d_assets.py` — Làm mượt biên cắt hữu cơ từ mask thô bằng Cubic B-Spline `4×` (`--expand-px` luồn mask ảnh chống hở khe) và sinh bề mặt vân gỗ cứng `300 DPI` sắc nét (10 preset sẵn, I/O PIL an toàn Unicode).
+10. `skills/approved-to-psd-assets/scripts/generate_psd_builder.py` — Sinh `psd_spec.json` + `build_psd.jsx` (ES3, hỗ trợ `._silent_run.tmp`) + `run_build_psd.bat` tự động dựng `1.psd..9.psd` chuẩn `photoshop-agent`.
+11. `skills/approved-to-psd-assets/scripts/run_and_verify_psd.py` — Chạy `.jsx` ngầm qua Photoshop COM + kiểm chứng tự động `build_psd.log`, cây layer `.psd` (size/DPI/live text/clipping/visibility), đồng nhất cấu trúc giữa nhiều PSD màu (`--check-same-structure`), độ trong suốt PNG (`alpha == 0`) và `0 px` tràn viền cắt xưởng (`--diecut-mask`).
+12. `skills/approved-to-psd-assets/scripts/inspect_vendor_template.py` — Đọc **chỉ đọc** template xưởng `.tif`/`.tiff` (`Tag 37724`), `.psd` hoặc `guides_overlay.png` → JSON tọa độ die-cut/safe-zone/divider, tách `guides_overlay.png`, xuất mặt nạ lòng die-cut chuẩn từng pixel (`--diecut-masks-out`) và sinh nền chất liệu (10 preset).
+13. `skills/approved-to-psd-assets/scripts/ps_common_es3.jsxinc` — Thư viện ES3 dùng chung (`POD_PS.*` `v2.0.0`) cho mọi Photoshop Auto-PSD `.jsx` (place PNG/cover photo, `applyMaskFromPng`, Smart Object + live Gaussian Blur, B&W & Solid Fill clip, `applyRelief3DStyle` 3D Bevel & Emboss an toàn `0 px` biên cắt, snap text Left/Right/Center & Arc Warp 300 DPI, save PNG/JPG/PSD).
+14. `skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py` — Kiểm tra chéo `--spec` hoặc `--psd-dir` trực tiếp qua engine `CompatibilityTriageEngine` của repo đồng cấp `../photoshop-agent`.
+15. `skills/shirt-variant-scaler/scripts/recolor_variants.py` — Đẻ 9 (hoặc N) màu khớp từng pixel từ 1 Master trung tính + composite Back/Front.
+16. `skills/shirt-variant-scaler/scripts/build_option_sheet.py` — Tự động ghép lưới `COLOR DESIGN OPTION` từ 1 file JSON placeholder dùng chung.
+17. `skills/shirt-variant-scaler/scripts/mockup_realism.py` — Động cơ & CLI ghép Mockup bối cảnh thật (bóng đổ `Multiply` biến dạng theo sợi nền `cv2.remap`, quang học flash/camera, ngọn lông thật từ `clean_bg`, đèn LED spill, lồng khe ví da RGBA, kèm hàm khớp màu `CIE-Lab` + ghép nền sạch `Squared Hanning`).
 
 ## 4. Cài & đồng bộ nhanh khi đổi máy
 

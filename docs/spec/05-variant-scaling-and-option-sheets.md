@@ -1,10 +1,10 @@
-# Spec 05 — Nhân bản biến thể & Option Sheet (`shirt-variant-scaler`)
+# Spec 05 — Nhân bản biến thể, Option Sheet & Mockup Bối Cảnh Thật (`shirt-variant-scaler`)
 
-Áp dụng cho **GĐ 2+ (`shirt-variant-scaler`)** sau khi 1 mẫu đã được chốt hoặc đang bán tốt.
+Áp dụng cho **GĐ 2+ & GĐ 3 (`shirt-variant-scaler`)** sau khi 1 mẫu đã được chốt hoặc đang bán tốt.
 
 ---
 
-## 1. Bốn chế độ nhân bản
+## 1. Năm chế độ nhân bản & thương mại hoá
 
 ### Chế độ A — Bộ màu nền khớp từng pixel (`bg1..bg9` / `1.psd..9.psd`)
 - **Nguyên tắc:** Không gọi `image-generator` 9 lần cho cùng 1 artwork. Luôn xuất từ **1 Master Asset trung tính (Silver/White)** + [`recolor_variants.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/recolor_variants.py) bằng Gradient Map theo độ sáng + phổ Rainbow đối xứng.
@@ -28,6 +28,14 @@
 - Gom toàn bộ chữ placeholder map từ Note Seller vào **1 file JSON duy nhất** (`option_sheet_config.json`: `top_text`, `left_label`/`left_sub`, `right_label`/`right_sub`, `name_text`, `quote_text` + danh sách `variants`).
 - Chạy [`build_option_sheet.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/build_option_sheet.py) để render tự động lưới chọn màu đánh số `①..⑨` nền đen đăng trực tiếp lên Amazon.
 - Bắt buộc mở ảnh kết quả bằng `read_file` để kiểm vòng tròn số liền nét, chữ `SUNRISE/DATE` & `SUNSET/DATE` rõ nét ở cỡ nhỏ, và 100% ô dùng đúng placeholder.
+
+### Chế độ E — Ghép Mockup Bối Cảnh Thật Đăng Listing (`Zero-Synthetic Optical Realism`)
+- **Luật cấm:** Không vẽ giả sợi lông/vải bằng cọ kỹ thuật số và không tô bóng xám đục Alpha-over làm mất chi tiết bề mặt nền.
+- **Tẩy nền 2 giai đoạn (`Clean Plate`):** Khi xóa sản phẩm cũ khỏi ảnh bối cảnh có đèn LED/dây đồng/ví da, dùng `lab_match_patch` + `tile_variance_preserving_bed` (`Squared Hanning` bảo toàn phương sai) để tạo mẫu nền đồng màu `CIE-Lab` che tạm vật gây nhiễu trước khi chạy Photoshop Content-Aware Fill, rồi ghép trả lại viền ngoài + đèn LED + lớp cắt RGBA tiền cảnh.
+- **Ghép quang học bằng [`mockup_realism.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/mockup_realism.py):**
+  - Bóng đổ nhiều tầng **`Multiply` biến dạng theo sợi nền thật (`cv2.remap`)** từ bản đồ `surface_relief`.
+  - Khớp quang học máy ảnh: nghiêng phối cảnh `~1.5%` keystone, suy giảm sáng flash theo đường chéo, gờ vát cạnh `0.5 mm`, sàn đen ảnh chụp `~12` & trần trắng `~246`, PSF ống kính `0.45 px` và hạt cảm biến.
+  - Tương tác tiếp xúc thật: đè pixel ngọn lông thật từ `clean_bg` lên mép dưới (`--plush-wisps`), hắt sáng ấm từ đèn LED (`--led-bulb`), hoặc lồng dưới nắp ví da thật (`--foreground-rgba`).
 
 ---
 

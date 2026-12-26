@@ -26,7 +26,7 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept POD
 1. Đọc kỹ ảnh tham khảo của Seller (`read_file` nếu có đường dẫn) và toàn bộ ghi chú yêu cầu / phản hồi chê-khen từ Seller.
 2. Xác định đúng **tỷ lệ & kích thước vật lý thật của carrier** (không ép cứng `4:5` hay ép 1 mức độ chi tiết chung cho mọi sản phẩm):
    - Áo thun DTG: `4:5` (`bootleg_shirt`, `frame_memorial_shirt`, `character_skin_variant_toggle`, `monogram_alphabet`).
-   - Quà cá nhân hoá phi áo: thẻ ví kim loại (`3.35×2.1 in` ngang), plaque/tranh/khung (`4:5` hoặc `1:1`), ornament (`1:1`), cốc (`wrap` ngang hoặc mockup `1:1`).
+   - Quà cá nhân hoá phi áo: thẻ ví kim loại (`3.35×2.1 in` ngang), kẹp chắn nắng ô tô `car-visor` (acrylic `4:5`/`1:1` hoặc gỗ cắt laser 2 lớp `1:1`), plaque/tranh/khung (`4:5` hoặc `1:1`), ornament (`1:1`), cốc (`wrap` ngang hoặc mockup `1:1`).
 3. Xác định thư mục dự án tại `<repo-root>\projects\<YYYY-MM-DD>_<seller-slug>_<topic-slug>\`:
    - Tạo `01_seller_input\` (lưu bản sao ảnh gốc nếu cần và `brief.md`).
    - Tạo `02_concepts\` (lưu `concept_01.png` .. `concept_05.png` và bảng so sánh nếu có).
@@ -57,7 +57,7 @@ Thực hiện 5 đầu mục gọn, đi thẳng vào điểm ra tiền:
 Chạy **bắt buộc trước khi gọi `image-generator`**:
 1. **Phá mode collapse bằng [`scripts/pod_style_roulette.py`](./scripts/pod_style_roulette.py):** Khi brainstorm các concept phân kỳ hoặc khi bí ý, chạy script với `--density <auto|light|balanced|rich>` khớp mật độ thị trường / yêu cầu của Seller:
    ```powershell
-   python "<plugin>/skills/seller-idea-remix/scripts/pod_style_roulette.py" --carrier <shirt|wallet-card|plaque|ornament|mug> --mode <mixed|vintage|heirloom|bootleg|memorial|contemporary> --density <auto|light|balanced|rich> --count 4 --json
+   python "<plugin>/skills/seller-idea-remix/scripts/pod_style_roulette.py" --carrier <shirt|wallet-card|car-visor|plaque|ornament|mug> --mode <mixed|vintage|heirloom|bootleg|memorial|contemporary> --density <auto|light|balanced|rich> --count 4 --json
    ```
    *(Lưu ý: roulette là nguồn cảm hứng chống trùng lặp — luôn lọc lại qua `Market-Grounded Calibration` và kích thước vật lý thật, không ép áp máy móc seed quá nặng lên sản phẩm cần thoáng hoặc ngược lại.)*
 2. **Sinh 8–10 hướng thô (trong nháp)** kết hợp kết quả đối chiếu thị trường + roulette với 3 nhóm công cụ trong [idea-analysis-framework.md](./references/idea-analysis-framework.md):

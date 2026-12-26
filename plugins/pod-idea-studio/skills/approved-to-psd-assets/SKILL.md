@@ -15,10 +15,11 @@ Chuyển mẫu Concept đã được Seller duyệt thành **bộ nguyên liệu
 
 ### Bước 1 — Xác nhận đầu vào đã chốt
 1. Xác nhận chính xác file ảnh Concept đã chốt (thường nằm trong `02_concepts\concept_XX.png`) và thư mục dự án chứa nó.
-2. Xác định rõ loại phôi áo trong `photoshop-agent`:
+2. Xác định rõ loại phôi trong `photoshop-agent` hoặc template xưởng:
    - `bootleg_shirt` (`FREEFORM_CUTOUT`)
    - `frame_memorial_shirt` (`ORIGINAL_CLIP` hoặc `Memorial Cutout Sandwich`)
-   - `character_skin_variant_toggle`
+   - `character_skin_variant_toggle` / `monogram_alphabet`
+   - Phôi quà phi áo theo template xưởng (thẻ ví 2 mặt `No-BG` / `Full-Bleed Die-Cut`, kẹp chắn nắng `car-visor` acrylic collage hoặc gỗ 3D khắc nổi 2 lớp `1200×1200` / `1800×1800 @ 300 DPI`)
 3. Tạo thư mục đầu ra `03_psd_assets\` bên trong cùng thư mục dự án (nếu chưa có).
 
 ### Bước 2 — Lập kế hoạch tách nguyên liệu (Asset Mode — BẮT BUỘC)
@@ -35,6 +36,7 @@ Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + F
 3. `03_accents_character.png`: Cụm họa tiết phụ, icon trang trí góc, hoặc nhân vật minh hoạ sạch tách khỏi chữ và nền.
 4. *(Tuỳ chọn)* Đặt bản `concept_XX.png` đã chốt làm layer tham khảo tạm thời đặt tên `MẪU PREVIEW` (nhớ tắt mắt hoặc xoá trước khi xuất PSD chính thức nếu không dùng).
 5. *(Khi mẫu có nhiều màu nền `bg1..bg9`)*: Chỉ sinh **1 bộ Master Asset tông trung tính (Silver/White)** ở bước này rồi chạy `shirt-variant-scaler/scripts/recolor_variants.py` để đẻ đủ bộ màu khớp từng pixel.
+6. *(Với phôi cắt hình hữu cơ / khắc gỗ 3D 2 lớp ở 300 DPI)*: **CẤM** cắt nguyên mảng bitmap AI 1K phóng to làm layer in (gây răng cưa, bokeh cắn viền và vân gỗ mờ khi zoom 100–200%). Dùng [`scripts/vector_smooth_3d_assets.py`](./scripts/vector_smooth_3d_assets.py) để làm mượt biên dạng bằng **Cubic B-Spline `4×`** + sinh vân gỗ thật `300 DPI` cho từng lớp cấu kiện rời (`Base Plaque` + `Inlay Ribbon`), mở rộng mask ảnh `+3 px` luồn dưới gờ khung và gắn Live `Bevel & Emboss` qua `POD_PS.applyRelief3DStyle` (`allowOuterFX: false` trên biên cắt ngoài để giữ `outside_diecut == 0 px`).
 
 ### Bước 3 — Gọi `image-generator` xuất nguyên liệu rời (tiết kiệm quota)
 1. **Chỉ gọi AI cho layer thực sự cần AI:** không gọi `image-generator` để tạo nền trơn, khung hình học cơ bản, nhiều biến thể màu lặp lại (`bg1..bg9` chỉ sinh 1 Master trung tính rồi chạy `recolor_variants.py`), hay chữ sống.
@@ -106,4 +108,11 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
      --preview-materials black,silver,gold,burgundy_satin,espresso_satin,parchment_cream,matte_white `
      --preview-dir "03_psd_assets/assets"
    ```
-8. **[`scripts/ps_common_es3.jsxinc`](./scripts/ps_common_es3.jsxinc)** — Thư viện hàm lõi Photoshop ExtendScript thuần ES3 dùng chung (`POD_PS.*`: `cTID/sTID`, `pxToPt`, `buildFontMap`, `resolveFont`, `placePngAt`, `placePhotoCoverInBox`, `convertToSmartObjectAndBlur`, `addBlackAndWhiteAdjustmentClipped`, `addSolidFillClipped`, `createLeftText/createCenteredText`, `savePng`, `savePsd`, `resolveOutputFolder`, `isSilentRun`) để tránh lặp ~250 dòng boilerplate trong mỗi file `.jsx` dự án.
+8. **[`scripts/ps_common_es3.jsxinc`](./scripts/ps_common_es3.jsxinc)** — Thư viện hàm lõi Photoshop ExtendScript thuần ES3 dùng chung (`POD_PS.*` `v2.0.0`: `cTID/sTID`, `makeRgbDesc`, `pxToPt`, `buildFontMap`, `resolveFont`, `placePngAt`, `placePngExact`, `placePhotoCoverInBox`, `applyMaskFromPng`, `convertToSmartObjectAndBlur`, `addBlackAndWhiteAdjustmentClipped`, `addSolidFillClipped`, `applyRelief3DStyle`, `createLeftText/createRightText/createCenteredText`, `applyTextArcWarp`, `savePng`, `saveJpg`, `savePsd`, `resolveOutputFolder`, `isSilentRun`) để tránh lặp ~300 dòng boilerplate trong mỗi file `.jsx` dự án.
+9. **[`scripts/vector_smooth_3d_assets.py`](./scripts/vector_smooth_3d_assets.py)** — Khử răng cưa biên cắt hữu cơ từ mask thô bằng **Cubic B-Spline bảo toàn góc nhọn siêu lấy mẫu `4×`** (`--smooth-mask-out`, hỗ trợ `--expand-px +3` luồn mask ảnh dưới gờ khung) và sinh **bề mặt vân gỗ cứng `300 DPI` sắc nét** (`--wood-out`, 10 preset sẵn như `rich_walnut`, `natural_birch`, `honey_oak`, `rustic_cherry`, `driftwood_sage`, `charcoal_ash` hoặc `--wood-colors`), đọc/ghi đĩa 100% qua `PIL.Image` an toàn đường dẫn Unicode Windows:
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/vector_smooth_3d_assets.py" `
+     --input-mask "03_psd_assets/raw_plaque_mask.png" --target-size 1800x1800 `
+     --smooth-mask-out "03_psd_assets/assets/plaque_diecut_mask.png" `
+     --wood-preset rich_walnut --wood-out "03_psd_assets/assets/wood_base_01_RichWalnut.png"
+   ```

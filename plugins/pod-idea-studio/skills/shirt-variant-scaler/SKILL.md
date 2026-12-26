@@ -1,11 +1,12 @@
 ---
 name: shirt-variant-scaler
 description: >-
-  Use this skill when scaling an approved or winning personalized POD shirt design into:
+  Use this skill when scaling an approved or winning personalized POD design into:
   (A) pixel-locked background/artwork colorways bg1..bg9 via Master Asset recoloring,
   (B) consistent character skin-tone / hair variants for character_skin_variant_toggle,
-  (C) cross-niche remixes (e.g. Dog Memorial -> Cat, Dad, Mom, Grandma), or
-  (D) automated Amazon COLOR DESIGN OPTION sheets rendered from one placeholder JSON config.
+  (C) cross-niche remixes (e.g. Dog Memorial -> Cat, Dad, Mom, Grandma),
+  (D) automated Amazon COLOR DESIGN OPTION sheets rendered from one placeholder JSON config, or
+  (E) photorealistic listing mockups composited onto real photographed scenes with photo-driven Multiply shadows and camera optics.
 ---
 
 # Shirt Variant Scaler (GĐ 2+ — Nhân bản mẫu thắng)
@@ -55,3 +56,21 @@ Dùng ngay sau Chế độ A để tạo ảnh bảng chọn màu đánh số `�
      --output "03_psd_assets/COLOR_DESIGN_OPTION.png"
    ```
 3. Mở file kết quả bằng `read_file` để kiểm tra lần cuối: vòng tròn số liền nét, chữ `SUNRISE/DATE` & `SUNSET/DATE` rõ ràng trên màn hình nhỏ, và 100% các ô đều dùng đúng placeholder.
+
+---
+
+### Chế độ E — Ghép Mockup Bối Cảnh Thật Đăng Listing (`Photorealistic Listing Mockup Scaling`)
+Dùng khi đã có bộ PNG thiết kế tách nền sạch (VD: 6 phối màu × 2 layout = 12 bản thẻ ví / plaque / kẹp chắn nắng) và cần dựng bộ ảnh Mockup bối cảnh thật (thảm lông, đèn LED ấm, nhét ví da...) đăng thẳng lên Amazon/Etsy mà **không bị cảm giác dán sticker kỹ thuật số**:
+1. **Tẩy phôi nền sạch 2 giai đoạn (`Clean Plate without CAF Distractors`):** Nếu phải xóa sản phẩm cũ trên ảnh chụp mẫu của Seller có đèn LED/dây đồng/ví da sát cạnh, **không** chạy Photoshop Content-Aware Fill trực tiếp trên toàn ảnh (dễ bị nhân bản bóng đèn/dây điện vào vùng lông). Dùng `lab_match_patch` + `tile_variance_preserving_bed` trong [`scripts/mockup_realism.py`](./scripts/mockup_realism.py) để tạo nền mẫu đồng màu `CIE-Lab` che tạm vật gây nhiễu trước khi CAF, sau đó ghép trả lại nguyên vẹn viền ngoài + đèn LED + lớp cắt RGBA tiền cảnh (nắp ví da thật).
+2. **Ghép quang học vật lý bằng [`scripts/mockup_realism.py`](./scripts/mockup_realism.py) (CẤM vẽ lông giả hay bóng xám đục):**
+   - Bóng đổ nhiều tầng **`Multiply` biến dạng theo sợi nền thật (`cv2.remap`)**, bảo toàn 100% sợi lông/vân nền bên trong bóng tối.
+   - Khớp quang học máy ảnh: nghiêng phối cảnh `~1.5%` keystone, suy giảm sáng flash theo đường chéo, gờ vát cạnh `0.5 mm`, nâng sàn đen ảnh chụp (`~12`) & cuộn sáng đỉnh (`~246`), làm mềm PSF ống kính (`0.45 px`) và hạt cảm biến.
+   - Đè ngọn lông thật từ `clean_bg` lên mép dưới (`--plush-wisps 18`), hắt sáng đèn LED vàng ấm (`--led-bulb X,Y,R`), hoặc lồng dưới lớp tiền cảnh (`--foreground-rgba wallet_flap.png`):
+   ```powershell
+   python "<plugin>/skills/shirt-variant-scaler/scripts/mockup_realism.py" `
+     --scene "scenes/clean_plush_bg.png" `
+     --item "previews/front_card.png" --center "540,790" --width 650 --angle -5 --tilt left `
+     --item "previews/back_card.png"  --center "1075,835" --width 650 --angle 4  --tilt right `
+     --plush-wisps 18 --led-bulb "320,410,160" --out "mockups/mockup_01.png"
+   ```
+3. Xuất kèm bảng duyệt tổng hợp `.jpg` quality 91 bằng `build_showcase_sheet.py` và mở `read_file` soi kỹ từng góc tiếp xúc (0 vệt thẻ cũ, 0 sợi lông vẽ giả, bóng `Multiply` thấy rõ sợi bên dưới).

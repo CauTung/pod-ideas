@@ -23,7 +23,7 @@
 
 ## 2. Chuẩn ảnh Nano Banana cho POD DTG & Quà cá nhân hoá (`banana-shirt-print-rules`)
 
-Mặc định áo thun DTG tỷ lệ **4:5** (`width : height = 4 : 5`), hoặc dùng đúng tỷ lệ vật lý đối với sản phẩm phi áo (thẻ ví kim loại `3.35×2.1 in`, ornament/plaque `1:1` hoặc `4:5`, cốc ngang/mockup `1:1`). Tách rạch ròi 2 chế độ sinh ảnh:
+Mặc định áo thun DTG tỷ lệ **4:5** (`width : height = 4 : 5`), hoặc dùng đúng tỷ lệ vật lý đối với sản phẩm phi áo (thẻ ví kim loại `3.35×2.1 in`, kẹp chắn nắng ô tô `car-visor` `1:1` hoặc `4:5`, ornament/plaque `1:1` hoặc `4:5`, cốc ngang/mockup `1:1`). Tách rạch ròi các chế độ sinh ảnh & dựng sản xuất:
 
 1. **Concept Mode (GĐ 1 — gửi Seller duyệt):**
    - Trước khi vẽ, bắt buộc khóa **4 dòng `Style DNA`** (`Core look`, `Material language`, `Structural rule` — vật liệu/phong cách phải thống nhất với cấu trúc và tôn chủ thể, `Color direction`).
@@ -40,6 +40,11 @@ Mặc định áo thun DTG tỷ lệ **4:5** (`width : height = 4 : 5`), hoặc 
    - **CẤM** tự bịa chữ khách (như tên riêng, năm sinh) hay ghép dính mặt người mẫu thật vào trong nền/khung.
    - Luôn chừa **Safe Zone** rộng rãi: vùng trung tâm cho 1–6 ảnh khách, dải trên và dải dưới thoáng cho chữ 3D/tên cá nhân hoá.
    - Tránh sương mù/khói tản mờ đục lơ lửng sát mép ngoài làm lem viền khi in DTG.
+   - **Tư duy Sản xuất 300 DPI (`AI-for-Form, Spline + Native 300-DPI + Live-Lefx for Production`):** Với các phôi cắt hình hữu cơ / khắc đa lớp (gỗ cắt laser 2 lớp, acrylic die-cut, plaque/ornament khảm nổi), **CẤM** cắt mask thô hoặc phóng trực tiếp bitmap AI `1K` lên canvas in `300 DPI` (gây viền răng cưa, bokeh cắn mép, vân bệt mờ khi zoom 100–200%). Dùng AI ở GĐ 1 để chốt hình dáng hữu cơ mềm mại, sau đó ở GĐ 2 trích biên mượt bằng **Cubic B-Spline khử răng cưa `4×`** + bề mặt vân chất liệu gốc `300 DPI` (`vector_smooth_3d_assets.py`), mở rộng mask ảnh `+3 px` luồn dưới gờ khung chống hở khe, và gắn **Live Photoshop `Lefx` (`Bevel & Emboss`)** trên các layer cấu kiện tách rời (`ps_common_es3.jsxinc`).
+   - **Luật Biên Ngoài Die-Cut (`Zero Outer Bleed FX`) & I/O Unicode Windows:** Trên layer biên cắt ngoài cùng của phôi die-cut/CNC/laser, **TUYỆT ĐỐI CẤM** bật `Drop Shadow` hướng ra ngoài hoặc `Stroke (Outside/Center)` (chỉ dùng `Inner Bevel`, `Inner Shadow`, `Inside Stroke`) để `outside_diecut == 0 px`. Trong mọi script Python xử lý ảnh trên Windows, **CẤM** dùng `cv2.imread` / `cv2.imwrite` (lỗi ngầm với đường dẫn tiếng Việt như `Tài Liệu`, `Phương`, `Con Quạ`) — bắt buộc đọc/ghi đĩa qua `PIL.Image`.
+3. **Mockup Bối Cảnh Thật Đăng Listing (GĐ 3 — `Zero-Synthetic Optical Realism`):**
+   - Khi ghép bản xuất PNG thiết kế lên ảnh chụp bối cảnh thật (thảm lông, đèn LED, ví da, nội thất xe...), **CẤM** vẽ giả sợi lông/vải hoặc tô bóng xám đục kiểu Alpha-over làm bệt chi tiết nền.
+   - Dùng `shirt-variant-scaler/scripts/mockup_realism.py`: tẩy phôi nền sạch 2 giai đoạn (`CIE-Lab` donor bank + che đèn LED/ví trước khi chạy Photoshop CAF), tạo bóng đổ vật lý **`Multiply` uốn theo thớ nền thật (`cv2.remap`)**, khớp quang học máy ảnh (suy giảm flash, nâng sàn đen ảnh chụp `~12`, PSF ống kính `0.45 px`, vát mép `0.5 mm`, hạt cảm biến) và đè ngọn lông/nắp ví thật từ ảnh gốc lên điểm tiếp xúc.
 
 ---
 
