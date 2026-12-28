@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Photorealistic Listing Mockup Compositing Engine & CLI (Zero-Synthetic Realism).
 
-Distilled from the 7-iteration Mẫu 21 plush-fur & leather-wallet mockup pipeline.
+Distilled from the Clean-Scene-First & Zero-Synthetic optical compositing pipeline.
 Eliminates the fake " pasted digital sticker" look when placing transparent POD print
 exports (wallet cards, plaques, acrylic/wood clips, ornaments) onto real photographed
 listing scenes:

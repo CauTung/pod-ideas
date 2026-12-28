@@ -7,6 +7,7 @@
   - `reference-packs/`: Kho ảnh mẫu neo và `style-dna.md` theo từng dòng (`bootleg-90s/`, `memorial-frame/`, `character-skin/`).
   - `plugins/pod-idea-studio/`: Bản sao đồng bộ của plugin `pod-idea-studio` (cố tình đặt ở `plugins/` thay vì `.agents/plugins/` để không bị Antigravity nạp trùng với bản global).
 - Các quy tắc chuyên môn về **Amazon IP & Safe Remix**, **Nano Banana (Concept / Asset Mode)** và **hợp đồng PSD `photoshop-agent`** được quản lý trong plugin `pod-idea-studio` (không lặp lại tại đây).
+- **Đúc kết tri thức bằng ngôn ngữ trung tính (`Sample-Agnostic`):** Sau khi làm xong 1 hoặc nhiều mẫu, mọi bài học, mindset, lý luận và quy tắc rút ra để lưu vào tài liệu tri thức (`plugins/pod-idea-studio/**`, `docs/spec/*.md`, `reference-packs/*/style-dna.md`) phải được diễn đạt bằng từ ngữ trung tính, tổng quát — không bám theo mã mẫu, tên riêng, đạo cụ hay chi tiết cá biệt của riêng một mẫu nào. Lịch sử cụ thể từng dự án chỉ lưu trong `CHANGELOG.md`, bảng danh mục dự án ở `docs/spec/06-scripts-cli-reference.md` và thư mục `projects/<ten-du-an>/`.
 
 ---
 

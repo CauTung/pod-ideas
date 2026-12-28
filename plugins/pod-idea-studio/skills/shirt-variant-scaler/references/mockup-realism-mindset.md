@@ -1,88 +1,91 @@
 # Mockup Realism Mindset & Quy Trình Ghép Bối Cảnh Thật (`Clean-Scene-First`)
 
-Tài liệu tri thức tầng 1 (áp dụng bao quát cho mọi dòng sản phẩm POD: thẻ ví kim loại, kẹp chắn nắng ô tô, plaque, ornament, khung ảnh, cốc, áo thun) đúc kết **mindset, lý luận gốc rễ, ma trận ra quyết định, toán hiệu chuẩn tỷ lệ vật lý, checklist kỹ thuật ghép quang học và post-mortem thực chiến** để không lặp lại lỗi mockup giả, sai tỷ lệ hay vá nền nhem nhuốc.
+Tài liệu tri thức tầng 1 (áp dụng bao quát cho mọi dòng sản phẩm POD: thẻ phẳng, phụ kiện treo/kẹp, bảng trang trí, khung ảnh, cốc, áo thun) đúc kết **mindset, lý luận gốc rễ, ma trận ra quyết định, toán hiệu chuẩn tỷ lệ vật lý, checklist kỹ thuật ghép quang học và tổng hợp lỗi phổ biến** bằng ngôn ngữ trung tính, dùng lại cho mọi mẫu sản phẩm.
 
 ---
 
 ## 1. Nguyên lý cốt lõi: `Clean-Scene-First > Patch/Inpaint Old Object`
 
-### Lý luận gốc rễ (tại sao tẩy/vá ảnh cũ luôn bị "nhem nhuốc"?)
-Khi cố xóa một vật thể lớn trên ảnh chụp mẫu có sẵn (ví dụ ảnh siêu âm `5:4` đè lên áo onesie gân nổi, hoặc ảnh giấy `583 px` được 3 bàn tay cầm trên nền chăn len vặn thừng 3D) để nhét sản phẩm mới vào:
-1. **Bắt buộc bịa kết cấu giải phẫu bị che khuất:** Tay áo, nách áo, độ dốc eo–hông, gân vải cotton liên tục, vân gỗ hay rìa đồ chơi xung quanh. Mọi phép nội suy/tô vá thủ công hay Content-Aware Fill đều dễ tạo **vạt thẳng đơ, lệch đối xứng, đường chuyển màu loang hoặc nhân bản nhầm lá/chữ/đồ vật bên cạnh**.
-2. **Bắt buộc cắt và dịch chuyển bàn tay/cánh tay người thật trên nền 3D:** Khi thẻ cũ quá to so với thực tế, việc dùng `GrabCut` cắt rời bàn tay rồi kéo vào trong trên nền len vặn thừng 3D luôn để lại **halo biên, chấm kim highlight (pinhole), đứt gãy múi len, và bóng nhân đôi**.
-3. **Ngược lại — sinh `Clean Base Scene` giải quyết tận gốc 100% lỗi vá:**
-   - Với **ảnh trải phẳng (`flatlay`)**: sinh bối cảnh mới phỏng theo ánh sáng, góc máy và prop của ảnh tham khảo với **vùng trống sạch + prop xung quanh nguyên vẹn 100%**.
-   - Với **ảnh cầm tay / tương tác (`handheld / interactive`)**: sinh bối cảnh mới với bàn tay cầm sẵn **1 phôi trơn màu xám trung tính `#808080` matte đúng tỷ lệ & kích thước vật lý thật** → không phải dịch tay, không phải vá nền dưới tay, tách mask ngón tay sạch tuyệt đối.
+### Lý luận gốc rễ (tại sao tẩy/vá ảnh cũ dễ sinh lỗi hiển thị?)
+Khi cố xóa một vật thể lớn trên ảnh chụp mẫu có sẵn (ví dụ vật thể cũ có tỷ lệ/kích thước khác đè lên cấu trúc phức tạp/trang phục/vật thể nền, hoặc vật thể quá cỡ được tay cầm trên bề mặt nền 3D có kết cấu nổi) để chèn sản phẩm mới vào:
+1. **Bắt buộc bịa kết cấu bị che khuất:** Cấu trúc giải phẫu, đường viền vật thể, họa tiết liên tục hoặc rìa các phụ kiện xung quanh. Mọi phép nội suy/tô vá thủ công hay Content-Aware Fill đều dễ tạo **đường biên thẳng cứng, lệch đối xứng, vết chuyển màu loang hoặc nhân bản nhầm vật thể/nguồn sáng/chữ gây nhiễu xung quanh**.
+2. **Bắt buộc cắt và dịch chuyển bàn tay/cánh tay người thật trên nền 3D:** Khi vật thể cũ quá cỡ so với thực tế, việc dùng `GrabCut` cắt rời bàn tay rồi dịch vị trí trên bề mặt nền 3D có kết cấu nổi (sợi dệt, nếp vải, lông) luôn để lại **halo biên, lỗ kim highlight (pinhole), đứt gãy kết cấu nền và bóng nhân đôi**.
+3. **Ngược lại — sinh `Clean Base Scene` giải quyết tận gốc lỗi vá:**
+   - Với **ảnh trải phẳng (`flatlay`)**: sinh bối cảnh mới phỏng theo ánh sáng, góc máy và đạo cụ của ảnh tham khảo với **vùng trống sạch + phụ kiện xung quanh nguyên vẹn 100%**.
+   - Với **ảnh cầm tay / tương tác (`handheld / interactive`)**: sinh bối cảnh mới với bàn tay cầm sẵn **1 phôi trơn màu xám trung tính `#808080` matte đúng tỷ lệ & kích thước vật lý thật** → không phải dịch tay, không phải vá nền dưới tay, tách mask ngón tay sạch.
 
 ### Ma trận Ra Quyết Định (`Decision Gate: Clean-Plate vs. Regenerate Clean Base`)
 
 | Tình huống thực tế | Quyết định | Lý do kỹ thuật |
 |---|---|---|
-| Vết nhỏ cô lập trên nền đơn giản (VD: watermark sao 4 cánh Gemini ở góc dưới phải) | **Clean-Plate / Photoshop CAF** | Dùng **vùng chọn hình vuông bao trọn + `FEATHER 3`** → 100% tàng hình, không ảnh hưởng cấu trúc. |
-| Phôi cũ nằm hoàn toàn trên nền đồng nhất (VD: thảm lông, mặt vải trơn), **không** đè cấu trúc giải phẫu và sai lệch kích thước `<= 25%` | **Clean-Plate 2 giai đoạn** | Che tạm vật gây nhiễu (đèn LED, ví da) bằng nền `CIE-Lab` + `Squared Hanning` trước khi CAF, rồi trả lại viền ngoài/prop thật. |
-| Vật cũ **đè lên trang phục / cấu trúc giải phẫu phức tạp** (tay áo, nách, vải gân, hoa, đồ chơi, chữ trên prop) | **BẮT BUỘC sinh mới `Clean Base Scene`** | Cấm tự bịa/vá rìa trang phục; sinh cảnh mới có khoảng trống sạch giữ prop nguyên vẹn. |
-| Vật cũ **lệch tỷ lệ khung hình** hoặc **sai cỡ `> 25%`** so với sản phẩm thật | **BẮT BUỘC sinh mới `Clean Base Scene`** | Tránh ép bóp tỷ lệ sản phẩm hoặc để lại lỗ vá quá lớn không khớp kết cấu xung quanh. |
-| Ảnh cầm tay cần **thu nhỏ hoặc dịch chuyển ngón tay / cánh tay** trên nền len / vải 3D | **BẮT BUỘC sinh mới `Clean Base Scene`** | Cấm dùng `GrabCut` cắt dịch tay trên nền 3D; yêu cầu tay cầm sẵn phôi `#808080` đúng cỡ thật. |
-| Đã thử Clean-Plate / CAF **1 vòng** vẫn lộ đường chuyển màu, lệch đối xứng hoặc vết lem | **DỪNG vá ngay → sinh `Clean Base Scene`** | Không sa lầy vòng lặp vá 3–5 phiên bản vẫn nhem nhuốc; chuyển sang nền sạch nhanh và thật hơn nhiều. |
+| Vết nhỏ cô lập trên nền đơn giản (VD: watermark/biểu tượng nhỏ ở góc ảnh) | **Clean-Plate / Photoshop CAF** | Dùng **vùng chọn hình vuông bao trọn + `FEATHER 3`** → xóa sạch, không ảnh hưởng cấu trúc. |
+| Phôi cũ nằm hoàn toàn trên bề mặt đồng nhất, **không** đè cấu trúc phức tạp và sai lệch kích thước `<= 25%` | **Clean-Plate 2 giai đoạn** | Che tạm vật thể/nguồn sáng gây nhiễu (đồ trang trí, bóng sáng, vật chứa tiền cảnh) bằng nền `CIE-Lab` + `Squared Hanning` trước khi CAF, rồi trả lại viền ngoài/tiền cảnh thật. |
+| Vật cũ **đè lên trang phục / cấu trúc giải phẫu / vật thể có hình khối phức tạp** | **BẮT BUỘC sinh mới `Clean Base Scene`** | Cấm tự bịa/vá rìa vật thể bị che; sinh cảnh mới có khoảng trống sạch giữ phụ kiện nguyên vẹn. |
+| Vật cũ **lệch tỷ lệ khung hình** hoặc **sai cỡ `> 25%`** so với sản phẩm thật | **BẮT BUỘC sinh mới `Clean Base Scene`** | Tránh kéo giãn sản phẩm hoặc để lại vùng vá quá lớn không khớp kết cấu xung quanh. |
+| Ảnh cầm tay cần **thu nhỏ hoặc dịch chuyển ngón tay / cánh tay** trên nền 3D có kết cấu nổi | **BẮT BUỘC sinh mới `Clean Base Scene`** | Cấm dùng `GrabCut` cắt dịch tay trên nền 3D; yêu cầu tay cầm sẵn phôi `#808080` đúng cỡ thật. |
+| Đã thử Clean-Plate / CAF **1 vòng** vẫn lộ đường chuyển màu, lệch đối xứng hoặc vết lem | **DỪNG vá ngay → sinh `Clean Base Scene`** | Tránh sa lầy vào nhiều vòng vá vẫn thiếu tự nhiên; chuyển sang nền sạch nhanh và ổn định hơn. |
 
 ---
 
 ## 2. Luật Hiệu Chuẩn Tỷ Lệ Vật Lý (`Physical Scale Calibration — Real-World Anchor Math`)
 
-- **Cấm ước lượng bằng mắt** và **cấm phóng sản phẩm lấp đầy khoảng trống / khung ảnh cũ** (ví dụ khung ảnh `5×7 in` hoặc `5×4 in` khiến thẻ ví kim loại trông to như tấm bưu thiếp `1.5×–2×` ngoài đời).
-- **Khóa cứng tỷ lệ khung hình vật lý thật:** Luôn kiểm tỷ lệ thật của file PNG xuất in (VD: thẻ ví kim loại chuẩn ATM `8.5 × 5.4 cm` / `3.35 × 2.1 in`, file thiết kế `999 × 624 px`, tỷ lệ **`1.601 : 1`**). **Tuyệt đối không kéo giãn riêng 1 trục.**
-- **Bắt buộc đo `px/cm` từ 1–2 vật neo thật trong ảnh nền trước khi tính `target_w`:**
+- **Cấm ước lượng bằng mắt** và **cấm phóng sản phẩm lấp đầy vùng trống hay khung vật thể cũ** (khiến sản phẩm trông lớn hoặc nhỏ bất thường so với thực tế).
+- **Khóa cứng tỷ lệ khung hình vật lý thật:** Luôn lấy đúng tỷ lệ cạnh từ file xuất in gốc. **Tuyệt đối không kéo giãn riêng 1 trục.**
+- **Công thức hiệu chuẩn bắt buộc trước khi tính `target_w_px`:**
+  ```text
+  target_w_px = product_real_width_cm * (anchor_px / anchor_real_cm)
+  ```
 
-| Vật neo thật trong ảnh | Kích thước thực tế tham khảo | Tỷ lệ gợi ý khi so với thẻ ví `8.5 × 5.4 cm` |
+| Nhóm vật neo trong ảnh | Cách sử dụng chuẩn | Mục tiêu kiểm soát |
 |---|---|---|
-| Chiếc giày len sơ sinh | `~8.5–9 cm` chiều dài | Chiều ngang thẻ ví `≈ 1.0×–1.15×` chiều dài 1 chiếc giày |
-| Đĩa gỗ milestone (`"Coming Soon"`) | `~10 cm` (`4 in`) đường kính | Chiều ngang thẻ ví `≈ 0.85×–1.15×` đường kính đĩa (**không bao giờ `1.5×–2×`**) |
-| Bề ngang lòng bàn tay người lớn | `~7.5–8 cm` | Chiều ngang thẻ ví `≈ 1.05×–1.15×` bề ngang bàn tay |
+| **Vật neo nhân trắc học** (lòng bàn tay, ngón tay, cổ tay người cầm) | Đo bề ngang/dài bộ phận tay có trong khung hình để suy ra `px/cm` | Tỷ lệ cầm nắm tự nhiên như ảnh chụp thật |
+| **Phụ kiện / vật dụng có kích thước chuẩn** (đồ dùng đi kèm, vật chứa, khối hình học chuẩn) | Đối chiếu trực tiếp với kích thước thương mại phổ thông của phụ kiện đó | Sản phẩm không lớn hoặc nhỏ bất thường so với vật lân cận |
+| **Khoảng thở bố cục & tỷ lệ khung hình thật** | Giữ đúng tỷ lệ cạnh vật lý gốc và chừa vùng thở hợp lý quanh sản phẩm | Không kéo giãn 1 trục, không phóng kín vùng trống hay khung ảnh cũ |
 
-- **`Upscale-Before-Place` cho nền độ phân giải thấp:** Nếu ảnh nền AI đầu ra thấp (VD `864×1152`) trong khi sản phẩm chỉ chiếm `~20%–31%` chiều ngang khung hình, bắt buộc **upscale nền lên `1.5×` bằng Lanczos** (VD `1296×1728`) **trước** khi ghép PNG thiết kế để các dòng chữ nhỏ (tagline, ngày tháng) vẫn sắc nét tuyệt đối khi đăng sàn.
+- **`Upscale-Before-Place` cho nền độ phân giải thấp:** Nếu ảnh nền AI đầu ra thấp trong khi sản phẩm chỉ chiếm khoảng `20%–35%` chiều ngang khung hình, bắt buộc **upscale nền lên `1.5×` bằng Lanczos** **trước** khi ghép PNG thiết kế để các dòng chữ nhỏ vẫn sắc nét khi đăng listing.
 
 ---
 
 ## 3. Kỷ Luật Giải Phẫu & Kết Cấu Nền (`Anatomy & Texture Integrity`)
 
-1. **CẤM lật ngang texture (`[:, ::-1]`):** Lật ngang vải gân, len vặn thừng, vân gỗ tạo ngay lỗi đối xứng cánh bướm / xương cá hình chữ `V` rất dễ nhận ra bằng mắt thường.
-2. **CẤM bốc donor dính rìa prop:** Trước khi dùng bất kỳ mảng nền mẫu nào để vá/trám, bắt buộc xuất crop và mở bằng `read_file` để chắc chắn không dính cành lá, góc khăn linen, bóng prop hay chữ trên đĩa gỗ.
-3. **Kiểm đối xứng giải phẫu:** Khi buộc phải rà soát biên trang phục/vật thể tiếp giáp, luôn so sánh trái ↔ phải (tay áo, nách, độ nghiêng sườn), nhưng ưu tiên số 1 vẫn là **không tái tạo vật thể bị che** mà sinh `Clean Base Scene`.
+1. **CẤM lật ngang texture (`[:, ::-1]`):** Lật ngang bề mặt có hướng vân, sọc hoặc sợi nổi tạo ngay lỗi đối xứng giả dạng cánh bướm hoặc xương cá chữ `V`.
+2. **CẤM bốc donor dính rìa vật thể:** Trước khi dùng bất kỳ mảng nền mẫu nào để vá/trám, bắt buộc xuất crop và mở bằng `read_file` để chắc chắn không dính rìa vật thể trang trí, nếp vải, vùng bóng đổ hoặc chữ trên vật nền.
+3. **Kiểm đối xứng hình khối:** Khi buộc phải rà soát biên vật thể nền tiếp giáp, luôn so sánh đối xứng hai bên trái ↔ phải của vật thể nền, nhưng ưu tiên số 1 vẫn là **không tái tạo vật thể bị che** mà sinh `Clean Base Scene`.
 
 ---
 
 ## 4. Checklist Kỹ Thuật Ghép Quang Học Không Lộ Vết (`Zero-Artifact Optical Compositing`)
 
 1. **Bleed-Free RGBA Warp (`warp_rgba_bleed_free` trong `mockup_realism.py`):**
-   - Trước khi chạy `cv2.warpPerspective(..., INTER_CUBIC)` hay keystone nghiêng nhẹ, **luôn điền RGB của các pixel trong suốt (`alpha < 245`) bằng màu trung vị viền đặc (`border opaque median`)**, đồng thời warp RGB với `BORDER_REPLICATE` và warp kênh Alpha riêng bằng `INTER_LINEAR` (`BORDER_CONSTANT = 0`).
-   - Ngăn triệt để lỗi tam giác/viền sáng lọt vào góc bo tròn của thẻ màu đen/tối.
-2. **Ánh sáng trung tính cho kim loại Bạc / Trắng (`--neutral-bounce`):**
-   - **CẤM** lấy mẫu trường sáng RGB quanh da tay hoặc gỗ ấm chiếu lên thẻ bạc phay (`Brushed Silver`) / nền trắng — ánh da ấm sẽ nhuộm bạc thành màu **hồng / cá hồi** rất giả.
-   - Bật `--neutral-bounce` (hoặc dùng trường chiếu sáng thuần độ sáng `R = G = B`) để kim loại bạc giữ nguyên chất kim loại trung tính tự nhiên.
-3. **Che khuất ngón tay cầm sạch tuyệt đối (`Surgical Foreground Occlusion`):**
-   - Khi sinh ảnh cầm tay bằng AI, luôn mô tả vật cầm là **phôi trơn xám trung tính `#808080` matte** (`R-B ≈ 5–15`), giúp tách khỏi sắc da (`R-B ≈ 55–85`) sạch hơn hẳn giấy trắng (`R-B ≈ 18–32` do bị ánh da phản xạ).
-   - Soi dải zoom **`2×–4×`** từng điểm tiếp xúc đầu ngón/móng tay: bịt mọi lỗ highlight bên trong da bằng `cv2.floodFill`, vuốt biên mượt bằng Catmull-Rom spline `4×` (`0.0 px` vệt giấy trắng thừa, `0.0 px` khuyết móng).
-   - Bố cục ngón cái **chỉ kẹp mép ngoài**, không che chữ hay chủ thể chính trên sản phẩm.
+   - Trước khi chạy `cv2.warpPerspective(..., INTER_CUBIC)` hay nghiêng phối cảnh nhẹ, **luôn điền RGB của các pixel trong suốt (`alpha < 245`) bằng màu trung vị viền đặc (`border opaque median`)**, đồng thời warp RGB với `BORDER_REPLICATE` và warp kênh Alpha riêng bằng `INTER_LINEAR` (`BORDER_CONSTANT = 0`).
+   - Ngăn triệt để lỗi tam giác/viền sáng lọt vào góc bo tròn của sản phẩm tối màu có bo góc.
+2. **Ánh sáng trung tính cho bề mặt sáng hoặc kim loại trung tính (`--neutral-bounce`):**
+   - **CẤM** lấy mẫu trường sáng RGB quanh vùng màu ấm (da người, nền gỗ ấm) chiếu lên bề mặt sáng hoặc kim loại trung tính — ánh phản xạ màu ấm sẽ gây **ám sắc ấm/hồng giả tạo**.
+   - Bật `--neutral-bounce` (chiếu sáng biên thuần độ sáng `R = G = B`) để giữ sắc độ trung tính tự nhiên.
+3. **Che khuất ngón tay cầm sạch (`Surgical Foreground Occlusion`):**
+   - Khi sinh ảnh cầm tay bằng AI, luôn mô tả vật cầm là **phôi trơn xám trung tính `#808080` matte** (`R-B ≈ 5–15`), giúp tách khỏi sắc da (`R-B ≈ 55–85`) sạch hơn hẳn phôi trắng (`R-B ≈ 18–32` do phản xạ ánh da).
+   - Soi dải zoom **`2×–4×`** từng điểm tiếp xúc đầu ngón/móng tay: bịt mọi lỗ highlight bên trong da bằng `cv2.floodFill`, vuốt biên mượt bằng Catmull-Rom spline `4×` (`0.0 px` vệt nền thừa, `0.0 px` khuyết móng).
+   - Bố cục ngón tay **chỉ kẹp mép ngoài**, không che chữ hay chủ thể chính trên sản phẩm.
 4. **Bóng đổ `Multiply` biến dạng theo thớ nền & Quang học máy ảnh (`mockup_realism.py`):**
-   - Trích `compute_surface_relief` từ chính ảnh nền → 3 tầng bóng **`Multiply` `cv2.remap`** đúng hướng sáng thật (bảo toàn 100% sợi vải/thớ gỗ bên dưới bóng).
+   - Trích `compute_surface_relief` từ chính ảnh nền → 3 tầng bóng **`Multiply` `cv2.remap`** đúng hướng sáng thật (bảo toàn 100% chi tiết bề mặt bên dưới bóng).
    - Khớp quang học máy ảnh: nâng sàn đen (`~12`), cuộn trần trắng (`~246`), PSF ống kính (`0.45 px`), vát mép vật lý `0.5 mm`, hạt cảm biến nhẹ.
-5. **Xóa watermark sao 4 cánh Gemini:**
-   - Cấm dùng đa giác hình sao 8 điểm ôm sát (để lại vầng sáng lưỡi liềm cong trên nền gỗ/da).
-   - Luôn dùng **vùng chọn hình vuông bao trọn** (VD `[1852, 1352, 1948, 1448]` trên `2000×1500`) + **`FEATHER 3`** trong Photoshop Content-Aware Fill.
+5. **Xóa watermark/biểu tượng nhỏ ở góc ảnh:**
+   - Cấm dùng đa giác ôm sát đường cong/cánh sao (dễ để lại vầng sáng cong trên bề mặt nền có vân hoặc sắc độ bất kỳ).
+   - Luôn dùng **vùng chọn hình vuông bao trọn biểu tượng góc + `FEATHER 3`** trong Photoshop Content-Aware Fill.
 6. **Định dạng xuất & Cổng tự soi `2×`:**
    - Xuất từng mockup listing cuối cùng thành **file PNG RGB không nén mất dữ liệu (`optimize=True`)**.
-   - Bắt buộc mở từng ảnh bằng `read_file` (cả toàn cảnh lẫn crop zoom **`2×`** tại mép sản phẩm, góc bo, tay cầm và vật thể lân cận) trước khi giao cho người dùng.
+   - Bắt buộc mở từng ảnh bằng `read_file` (cả toàn cảnh lẫn crop zoom **`2×`** tại mép sản phẩm, góc bo, điểm cầm nắm và vật thể lân cận) trước khi giao cho người dùng.
 
 ---
 
-## 5. Bảng Post-Mortem 7 Lỗi Thực Chiến & Luật Chặn Vĩnh Viễn
+## 5. Bảng Post-Mortem 7 Nhóm Lỗi Phổ Biến & Luật Chặn Vĩnh Viễn
 
-| # | Lỗi đã gặp | Nguyên nhân gốc | Luật chặn vĩnh viễn |
+| # | Nhóm lỗi | Nguyên nhân gốc | Luật chặn vĩnh viễn |
 |---|---|---|---|
-| 1 | CAF toàn ảnh kéo lá khuynh diệp, hoa baby, hạt lục lạc & chữ `"Coming Soon"` vào giữa | Chạy Content-Aware Fill khi prop gây nhiễu còn nằm trong vùng nhìn thấy | Không CAF trực tiếp full scene có prop; che tạm vùng nhiễu bằng `CIE-Lab` hoặc sinh `Clean Base Scene`. |
-| 2 | Xóa watermark sao Gemini để lại vầng sáng lưỡi liềm | Dùng polygon 8 điểm ôm sát hình sao 4 cánh | Luôn chọn **hình vuông bao trọn + `FEATHER 3`** khi chạy Photoshop CAF. |
-| 3 | Nền chăn len/áo gân nổi vân cánh bướm chữ `V` | Lật ngang donor texture (`[:, ::-1]`) | Cấm mirror texture; dùng mẫu dịch lệch không lật hoặc sinh `Clean Base Scene`. |
-| 4 | Vạt áo onesie sơ sinh bị thẳng đơ dưới nách (*"fill ngu như con lợn"*) | Tự vẽ hình chữ nhật kem giả định rìa trái của áo bị ảnh cũ che mất | Dính vật thể đè lên trang phục/giải phẫu → **dừng vá, bắt buộc sinh `Clean Base Scene`**. |
-| 5 | Thẻ ví trông to như tấm bưu thiếp (`583 px` / `500 px`) | Lấp đầy khung ảnh cũ `5×4` mà không đo vật neo thật | Bắt buộc tính `px/cm` từ giày/đĩa gỗ/lòng bàn tay trước khi chọn `target_w` + khóa cứng tỷ lệ thật. |
-| 6 | Thẻ kim loại Bạc phay bị ám hồng/cá hồi | Lấy trường sáng RGB gần da tay người cầm chiếu lên thẻ bạc | Dùng `--neutral-bounce` (chiếu sáng thuần độ sáng `R = G = B`) cho thẻ bạc/trắng. |
-| 7 | Cắt dịch bàn tay bằng `GrabCut` để lại chấm kim highlight & lem múi len | Cố thu nhỏ thẻ bằng cách cắt tay trên nền len vặn thừng 3D | **Cấm** dịch tay trên nền 3D; sinh cảnh mới cầm sẵn phôi **`#808080` matte đúng cỡ thật**. |
+| 1 | CAF toàn ảnh nhân bản vật thể/chữ gây nhiễu vào vùng sạch | Chạy Content-Aware Fill khi phụ kiện/nguồn sáng/chữ còn nằm trong vùng nhìn thấy | Không CAF trực tiếp full scene có vật gây nhiễu; che tạm vùng nhiễu bằng `CIE-Lab` hoặc sinh `Clean Base Scene`. |
+| 2 | Xóa watermark góc để lại vầng sáng cong | Dùng vùng chọn đa giác ôm sát hình biểu tượng | Luôn chọn **hình vuông bao trọn biểu tượng góc + `FEATHER 3`** khi chạy Photoshop CAF. |
+| 3 | Bề mặt nền xuất hiện vân đối xứng giả dạng cánh bướm / chữ `V` | Lật ngang donor texture (`[:, ::-1]`) | Cấm mirror texture; dùng mẫu dịch lệch không lật hoặc sinh `Clean Base Scene`. |
+| 4 | Vùng vá trên trang phục/vật thể nền bị thẳng cứng hoặc lệch hình khối | Tự vẽ mảng màu giả định phần biên bị vật thể cũ che khuất | Dính vật cũ đè lên cấu trúc phức tạp/giải phẫu → **dừng vá, bắt buộc sinh `Clean Base Scene`**. |
+| 5 | Sản phẩm hiển thị sai tỷ lệ thực tế (quá to hoặc quá nhỏ) | Phóng lấp đầy khung vật thể cũ mà không hiệu chuẩn theo vật neo | Bắt buộc tính `px/cm` từ vật neo thật trong ảnh trước khi chọn `target_w_px` + khóa cứng tỷ lệ cạnh gốc. |
+| 6 | Bề mặt sáng / kim loại trung tính bị ám sắc ấm/hồng giả tạo | Dùng trường sáng RGB lấy quanh vùng màu ấm chiếu lên bề mặt trung tính | Bật `--neutral-bounce` (chiếu sáng thuần độ sáng `R = G = B`) cho bề mặt sáng/kim loại trung tính. |
+| 7 | Cắt dịch bàn tay bằng `GrabCut` để lại halo, lỗ kim & đứt kết cấu nền | Cố đổi cỡ vật cầm bằng cách cắt tay trên nền 3D có kết cấu nổi | **Cấm** dịch tay trên nền 3D; sinh cảnh mới cầm sẵn phôi **`#808080` matte đúng cỡ thật**. |

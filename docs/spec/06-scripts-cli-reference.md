@@ -38,7 +38,7 @@ Tổng hợp đầy đủ **16 script Python + 1 thư viện ES3 `.jsxinc`** đ�
 |---|---|---|
 | `recolor_variants.py` | Recolor pixel-locked từ 1 Master trung tính sang `1_gold..9_rainbow` (Gradient Map + Rainbow đối xứng), hỗ trợ ghép Back/Front & xuất `variants_manifest.json`. | `--input`, `--output-dir`, `--presets`, `--palette-json`, `--prefix`, `--no-preserve-alpha`, `--scale`, `--offset-y`, `--combine-over`, `--combined-out`, `--combined-size`, `--combined-bg`, `--manifest-out` |
 | `build_option_sheet.py` | Render bảng `COLOR DESIGN OPTION` đánh số `①..⑨` từ 1 file JSON placeholder duy nhất. | `--config`, `--output` |
-| `mockup_realism.py` | Động cơ & CLI ghép Mockup bối cảnh thật (warp RGBA không lem góc bo `warp_rgba_bleed_free`, `--neutral-bounce` giữ màu kim loại bạc/trắng trung tính, bóng đổ `Multiply` biến dạng theo sợi nền `cv2.remap`, khớp quang học flash/camera, ngọn lông thật từ `clean_bg`, đèn LED spill, lồng khe ví da RGBA, kèm hàm khớp màu `CIE-Lab` + ghép nền `Squared Hanning`). | `--scene`, `--item`, `--center`, `--width`, `--angle`, `--tilt`, `--plush-wisps`, `--led-bulb`, `--foreground-rgba`, `--neutral-bounce`, `--out`, `--jpg-quality` |
+| `mockup_realism.py` | Động cơ & CLI ghép Mockup bối cảnh thật (warp RGBA không lem góc bo `warp_rgba_bleed_free`, `--neutral-bounce` giữ sắc độ bề mặt sáng/kim loại trung tính, bóng đổ `Multiply` biến dạng theo sợi nền `cv2.remap`, khớp quang học flash/camera, lớp tiếp xúc bề mặt thật từ `clean_bg`, hắt sáng nguồn sáng phụ, lồng lớp tiền cảnh RGBA, kèm hàm khớp màu `CIE-Lab` + ghép nền `Squared Hanning`). | `--scene`, `--item`, `--center`, `--width`, `--angle`, `--tilt`, `--plush-wisps`, `--led-bulb`, `--foreground-rgba`, `--neutral-bounce`, `--out`, `--jpg-quality` |
 
 ---
 

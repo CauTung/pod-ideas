@@ -52,7 +52,7 @@ flowchart LR
 4. **Zero-Cost Quota Conservation:** Khóa văn bản trước khi sinh ảnh, chạy lô nhỏ 1–2 ảnh/đợt, dừng retry ngay khi gặp `429/503` (0 scraping/cookie), chuyển việc code làm được sang Python/JSX.
 5. **Tương thích `photoshop-agent` (`GREEN`):** Giữ nguyên `structural_sig` giữa các biến thể màu, không đặt tên layer chứa UUID/`-Photoroom` + ID dài, tránh bẫy `isProtectedStaticDesignText`, và không bao giờ sửa code trong `../photoshop-agent`.
 6. **Chuẩn Sản xuất 300 DPI, `Zero Outer Bleed FX` & Unicode I/O:** Không phóng bitmap AI `1K` trực tiếp làm biên cắt/vân gỗ `300 DPI` (dùng B-Spline `4×` + vân `300 DPI` + Live `Lefx`); không bật `Drop Shadow`/`Outside Stroke` trên biên cắt ngoài (`outside_diecut == 0 px`); mọi script Python đọc/ghi đĩa qua `PIL.Image` (cấm `cv2.imread`/`cv2.imwrite` trên đường dẫn Unicode).
-7. **Mockup `Clean-Scene-First` & Hiệu chuẩn tỷ lệ vật lý:** Ưu tiên sinh `Clean Base Scene` (thay vì vá đè lên trang phục/giải phẫu hoặc dùng `GrabCut` dịch tay trên nền 3D); đo vật neo thật `px/cm` trước khi đặt cỡ sản phẩm; dùng `warp_rgba_bleed_free` + `--neutral-bounce` cho thẻ bạc/trắng; soi zoom `2×` trước khi xuất `.png` RGB lossless đăng listing.
+7. **Mockup `Clean-Scene-First` & Hiệu chuẩn tỷ lệ vật lý:** Ưu tiên sinh `Clean Base Scene` (thay vì vá đè lên trang phục/giải phẫu/vật thể nền phức tạp hoặc dùng `GrabCut` dịch tay trên nền 3D); đo vật neo thật `px/cm` trước khi đặt cỡ sản phẩm; dùng `warp_rgba_bleed_free` + `--neutral-bounce` cho bề mặt sáng/kim loại trung tính; soi zoom `2×` trước khi xuất `.png` RGB lossless đăng listing.
 8. **An toàn Git:** Không commit `.env`/secret, `04_psd_output/`, `*.psd`, `*.psb`, hay bất kỳ tệp đơn lẻ nào vượt **90 MB**; bảng showcase ưu tiên xuất `.jpg` (quality 91).
 
 ---

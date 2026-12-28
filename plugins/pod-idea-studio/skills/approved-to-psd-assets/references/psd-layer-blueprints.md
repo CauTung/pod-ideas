@@ -93,7 +93,7 @@ Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) m
 ├── [Layer] 02_front_flowers_glow        # Hoa tiền cảnh + tia sáng RGBA (2000×2500)
 │                                        # Nằm TRÊN Ảnh Khách để che tự nhiên đáy ảnh
 ├── [Group] Ảnh Khách (hoặc: ảnh ở đây)  # Chứa cutout nhân vật tách nền, có sẵn soft-fade đáy
-└── [Layer] 01_back_wings_glow           # Cánh + bồ câu + mây + vầng hào quang sau RGBA (2000×2500)
+└── [Layer] 01_back_wings_glow           # Lớp hậu cảnh + hào quang/khí quyển sau RGBA (2000×2500)
 ```
 
 ### Checklist xanh (`🟢 XANH`)
@@ -170,18 +170,18 @@ Dùng khi xưởng có sẵn nhiều phôi màu (`Black` / `Silver` / `Gold`) v�
 - **Đa layout trong 1 file PSD:** Gom `1_Photo`, `2_Photos`, `4_Photos`, `6_Photos` vào group `PHOTOS (Chon 1 trong 4)`, mỗi ô ảnh dùng cặp `PHOTO_N_MASK` + `PHOTO_N_IMAGE` (`clipping = true`, rãnh chia đều `6 px`).
 - **Tùy chọn Ảnh Màu / Đen Trắng:** Đặt 1 Adjustment Layer `Black & White` (`visible = false` mặc định) **clip trực tiếp** vào group `PHOTOS` để chỉ đổi ảnh khách, không ảnh hưởng nền hay chữ.
 - **Đổi màu chữ 1-click giữa phôi Đen / Bạc / Vàng:** Đặt 1 layer Solid Fill `#141414` **clip trực tiếp** vào từng group chữ (`BLACK_TEXT_FRONT`, `BLACK_TEXT_BACK`, `visible = false` mặc định = chữ Trắng; bật mắt = chữ Đen, đổi cả icon PNG RGBA bên trong).
-- **Tách biến thể xưng hô / giới tính:** Tách các lời nhắn có từ thay đổi (VD: `11a_AUNTIE` & `11b_UNCLE`) thành các layer Live Text riêng để tránh sửa tay sót chữ.
+- **Tách biến thể xưng hô / giới tính:** Tách các lời nhắn có từ thay đổi (VD: `variant_A` & `variant_B`) thành các layer Live Text riêng để tránh sửa tay sót chữ.
 
 ---
 
 ## 5B. Phôi 2 Mặt Full-Bleed Cắt Gọn Die-Cut (`Matched Front↔Back Editions`)
 
-Dùng khi sản phẩm 2 mặt (VD: thẻ ví vé xem phim Printway `1022 × 1288 px @ 300 DPI`) in tràn nền có phối màu Front ↔ Back đảo chiều khớp bộ (VD: Đỏ đô↔Kem, Nâu-Vàng↔Kem, Đen↔Bạc, Trắng↔Đen, Bạc↔Đen) và tách **mỗi colorway thành 1 file PSD riêng**.
+Dùng khi sản phẩm 2 mặt in tràn nền theo template xưởng (VD: `1022 × 1288 px @ 300 DPI`) có các phối màu Front ↔ Back đảo chiều khớp bộ và tách **mỗi colorway thành 1 file PSD riêng**.
 
 ### Quy ước bắt buộc
-- **Cắt sạch `0 px` tràn ngoài viền cắt xưởng:** Dùng `inspect_vendor_template.py --diecut-masks-out` tách đúng mặt nạ lòng viền tím (`front_diecut_mask.png`, `back_diecut_mask.png`, `combined_diecut_mask.png`). Toàn bộ nền, mask ảnh và đường rãnh đều cắt gọn bên trong mặt nạ; kiểm chứng lại bằng `run_and_verify_psd.py --diecut-mask combined_diecut_mask.png --max-outside-pixels 0`.
-- **Đồng nhất cây layer 100% giữa tất cả các file màu:** Mọi file colorway (`01_BurgundyCream`..`05_Silver`) giữ cùng cấu trúc group/layer/clipping (`run_and_verify_psd.py --check-same-structure` PASS); chỉ khác mặc định bật/tắt layer `Black & White` hoặc màu nền/mực.
-- **Linh hoạt khi xưởng in lên phôi thô:** Đặt tên layer nền mặt sau/mặt trước rõ ghi chú tắt mắt khi in thẳng lên phôi kim loại có sẵn (VD: `Card_BG_Back (Silver Brushed - OFF for Raw Blank)`).
+- **Cắt sạch `0 px` tràn ngoài viền cắt xưởng:** Dùng `inspect_vendor_template.py --diecut-masks-out` tách đúng mặt nạ lòng viền cắt (`front_diecut_mask.png`, `back_diecut_mask.png`, `combined_diecut_mask.png`). Toàn bộ nền, mask ảnh và đường rãnh đều cắt gọn bên trong mặt nạ; kiểm chứng lại bằng `run_and_verify_psd.py --diecut-mask combined_diecut_mask.png --max-outside-pixels 0`.
+- **Đồng nhất cây layer 100% giữa tất cả các file màu:** Mọi file colorway (`colorway_01`..`colorway_N`) giữ cùng cấu trúc group/layer/clipping (`run_and_verify_psd.py --check-same-structure` PASS); chỉ khác mặc định bật/tắt layer `Black & White` hoặc màu nền/mực.
+- **Linh hoạt khi xưởng in lên phôi thô:** Đặt tên layer nền mặt sau/mặt trước rõ ghi chú tắt mắt khi in thẳng lên phôi sẵn (VD: `Card_BG_Back (OFF for Raw Blank)`).
 - **Tách tùy chọn tiêu đề & bố cục ảnh 1-click:**
   - Gom bố cục ảnh `1_Photo_Full` và `4_Photos_Full` (lưới 2×2 rãnh `6 px`, mỗi ô có cặp `PHOTO_N_MASK` + `PHOTO_N_IMAGE` clip sẵn) trong group `PHOTOS`, kèm 1 Adjustment Layer `Black & White` clip trực tiếp vào `PHOTOS`.
   - Các option chữ chọn sẵn của Seller (`Headline`, `Venue Label`) tách thành các sub-layer Live Text chọn 1 trong N để không phải gõ lại.
@@ -189,18 +189,18 @@ Dùng khi sản phẩm 2 mặt (VD: thẻ ví vé xem phim Printway `1022 × 128
 
 ---
 
-## 5C. Phôi Cắt Hình Hữu Cơ / Khắc Gỗ 3D Đa Lớp & Acrylic Collage (`Car Visor Clips / Shaped Plaques`)
+## 5C. Phôi Cắt Hình Hữu Cơ / Đa Lớp 3D & Collage Tự Động (`Shaped Plaques / Visor Clips`)
 
-Dùng cho các sản phẩm cắt CNC / laser theo biên dạng đặc biệt hoặc in UV trên tấm acrylic kẹp chắn nắng ô tô (`1200×1200` hoặc `1800×1800 px @ 300 DPI` theo template xưởng chỉ đọc, có khung `SAFE ZONE`).
+Dùng cho các sản phẩm cắt CNC / laser theo biên dạng đặc biệt hoặc in UV đa ảnh (`1200×1200` hoặc `1800×1800 px @ 300 DPI` theo template xưởng chỉ đọc, có khung `SAFE ZONE`).
 
 ### Quy ước bắt buộc
-- **Không phóng bitmap AI 1K làm phôi 300 DPI:** Trích biên dạng từ mẫu Concept đã duyệt rồi làm mượt bằng **Cubic B-Spline `4×`** (`vector_smooth_3d_assets.py`) để đường cắt mượt như vector ở mức zoom 100–200%; bề mặt vân gỗ phải sinh ở độ phân giải gốc `>= 300 DPI`.
+- **Không phóng bitmap AI 1K làm phôi 300 DPI:** Trích biên dạng từ mẫu Concept đã duyệt rồi làm mượt bằng **Cubic B-Spline `4×`** (`vector_smooth_3d_assets.py`) để đường cắt mượt như vector ở mức zoom 100–200%; bề mặt vân chất liệu phải sinh ở độ phân giải gốc `>= 300 DPI`.
 - **Tách cấu kiện vật lý + Live Photoshop 3D `Lefx`:**
-  - Tách riêng tấm đế (`Wood_Base_Plaque`) và lớp viền/khảm nổi thứ 2 (`Wood_Calligraphic_Ribbon`) trong group `WOOD_FRAME_3D`.
-  - Dùng `POD_PS.applyRelief3DStyle(...)`: trên lớp biên cắt ngoài cùng (`Wood_Base_Plaque`) giữ `allowOuterFX: false` (chỉ bật `Inner Bevel`, `Inside Stroke`, `Inner Shadow` — **cấm** `Drop Shadow` hoặc `Outside Stroke` để đảm bảo **`outside_diecut: 0 px`**). Trên lớp khảm nổi bên trong và chữ `CUSTOM_TEXT_3D` mới bật `allowOuterFX: true` (`Drop Shadow` đổ lên mặt gỗ đế; đổi `isRecessed: true` cho màu gỗ sáng khắc chìm laser).
-- **Chống hở khe ảnh & Đổ bóng hốc ảnh:** Mở rộng `HEART_PHOTO_MASK` / `HERO_PHOTO_MASK` thêm **`+3 px`** (`--expand-px 3`) luồn dưới gờ gỗ trong, kèm 1 layer `Inner_Recess_Shadow [CLIP]` tạo chiều sâu thành gỗ đổ xuống ảnh khách.
-- **Collage Đen Trắng Tự Động + Ảnh Chính Giữ Màu (Acrylic Music Clip):**
-  - Gom các ô ảnh nền (`BG_1..BG_8`, mỗi ô gồm `BG_N_MASK` + `BG_N_IMAGE [CLIP]`) vào group `BG_COLLAGE_BW`, gắn Layer Mask bo góc tổng thể lên group (`POD_PS.applyMaskFromPng`) và **clip trực tiếp 1 Adjustment Layer `Black & White`** lên `BG_COLLAGE_BW` để khách thả ảnh màu bất kỳ đều tự chuyển đen trắng đồng bộ, trong khi group `HERO_PHOTO_COLOR` đặt phía trên giữ nguyên ảnh màu ấm.
+  - Tách riêng lớp đế (`Base_Plaque`) và lớp viền/khảm nổi thứ 2 (`Top_Inlay_Layer`) trong group cấu kiện 3D.
+  - Dùng `POD_PS.applyRelief3DStyle(...)`: trên lớp biên cắt ngoài cùng giữ `allowOuterFX: false` (chỉ bật `Inner Bevel`, `Inside Stroke`, `Inner Shadow` — **cấm** `Drop Shadow` hoặc `Outside Stroke` để đảm bảo **`outside_diecut: 0 px`**). Trên lớp khảm nổi bên trong và chữ 3D mới bật `allowOuterFX: true` (`Drop Shadow` đổ lên mặt đế; đổi `isRecessed: true` cho vật liệu sáng khắc chìm laser).
+- **Chống hở khe ảnh & Đổ bóng hốc ảnh:** Mở rộng `PHOTO_MASK` thêm **`+3 px`** (`--expand-px 3`) luồn dưới gờ khung trong, kèm 1 layer `Inner_Recess_Shadow [CLIP]` tạo chiều sâu thành khung đổ xuống ảnh khách.
+- **Collage Đen Trắng Tự Động + Ảnh Chính Giữ Màu:**
+  - Gom các ô ảnh nền (`BG_1..BG_N`, mỗi ô gồm `BG_N_MASK` + `BG_N_IMAGE [CLIP]`) vào group `BG_COLLAGE_BW`, gắn Layer Mask bo góc tổng thể lên group (`POD_PS.applyMaskFromPng`) và **clip trực tiếp 1 Adjustment Layer `Black & White`** lên `BG_COLLAGE_BW` để khách thả ảnh màu bất kỳ đều tự chuyển đen trắng đồng bộ, trong khi group `HERO_PHOTO_COLOR` đặt phía trên giữ nguyên ảnh màu gốc.
 - **Tránh bẫy IP & `isProtectedStaticDesignText`:**
-  - Không dùng từ khóa `"Spotify"` hay logo 3 vạch sóng tròn; dùng icon tai nghe chung + thanh sóng âm đối xứng (`Scannable Music Code`).
-  - Cụm `"Drive Safe"` / `"Drive Safe, I Love You"` kích hoạt khóa chữ tĩnh trong `photoshop-agent` — cần đổi sang placeholder trung tính (`Custom Text Here`, `Custom Left Text`) khi đấu nối tự động HapiTrack.
+  - Không dùng tên thương hiệu/nền tảng hoặc logo có bản quyền; luôn thay bằng biểu tượng trung tính (safe-generic).
+  - Các cụm thiết kế tĩnh kích hoạt khóa chữ trong `photoshop-agent` (`isProtectedStaticDesignText`) cần được đổi sang placeholder trung tính (`Custom Text Here`, `Custom Left Text`) trên các layer cho phép khách nhập khi đấu nối tự động HapiTrack.

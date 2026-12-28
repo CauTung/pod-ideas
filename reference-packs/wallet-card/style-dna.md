@@ -8,7 +8,7 @@
   1. **Không nền (`No-BG Transparent`):** Xuất **PNG-24 nền trong suốt** (chỉ chứa ảnh & nét in/khắc, không bake nền kim loại vào file in — dùng cho 3 phôi kim loại sẵn `Black` / `Silver` / `Gold`).
   2. **In tràn nền 2 mặt cắt gọn die-cut (`Full-Bleed Matched Front↔Back Editions`):** Toàn bộ artwork cắt gọn **`0 px` tràn ngoài lòng khung cắt tím Printway** (`inspect_vendor_template.py --diecut-masks-out` + `run_and_verify_psd.py --diecut-mask`), vùng ngoài bo góc giữ trong suốt 100%, và vẫn gắn ghi chú tắt mắt layer nền (`OFF for Raw Blank`) phòng khi xưởng in trực tiếp lên phôi Bạc/Đen thô.
 - **3 phôi kim loại thật:** Đen mờ (`Black Metal` — mực trắng/vàng nhạt), Bạc phay (`Silver Metal` — mực đen/xanh than), Vàng Champagne nhạt (`Gold Metal` — mực đen/espresso).
-- **Bộ 6 phối màu đảo chiều Front↔Back được Seller chốt (dòng vé xem phim / Full-Bleed, tách riêng mỗi màu 1 PSD đồng nhất cây layer):**
+- **Bộ 6 phối màu đảo chiều Front↔Back chuẩn (dòng Full-Bleed in tràn nền 2 mặt, tách riêng mỗi màu 1 PSD đồng nhất cây layer):**
   1. `01_BurgundyCream` (Đỏ đô `#8E1728` ↔ Kem `#F6EFE2`, mực Đỏ đô `#7B1826`)
   2. `02_BrownGoldCream` (Nâu Espresso `#342016` + Vàng `#D8B46C` ↔ Kem `#F5EDE0`, mực Nâu `#342016`)
   3. `03_Black` (Đen phay `#15171A` ↔ Bạc phay `#E3E6EA`, mực Đen `#14161A`, ảnh `B&W` ON)
@@ -24,27 +24,24 @@
 ## Winning Insights & Anti-Patterns (Nhật ký đúc kết)
 - **Mật độ theo kích thước thẻ ATM (cực kỳ quan trọng):** Thẻ ví ngoài đời rất nhỏ — gu bán tốt nhất trên Etsy / Amazon / Pinterest là **nhẹ nhàng, ít chi tiết, khoảng thở kim loại rộng (`negative space`)** để khuôn mặt và dòng chữ tự nổi bật.
 - **Hướng vintage nhẹ được đón nhận tốt:** Khung ảnh **Polaroid / Instant Print tối giản** (giấy trắng kem sạch trên phôi Đen / Bạc / Vàng Champagne), **vignette tan trực tiếp vào thớ kim loại**, **đường kẻ hairline siêu mảnh**, hoặc **4 góc kẹp album mảnh**.
-- **Bài học dòng Vé Xem Phim (`2026-12-24`):**
-  - Seller chuộng **ảnh full tràn nửa trái (`1_Photo_Full` và `4_Photos_Full` lưới 2×2 rãnh `6 px`)** hơn là đóng khung phim đen hay ghép nền mờ rườm rà — vừa tối đa kích thước khuôn mặt trên thẻ `3.35×2.1 in`, vừa cực gọn khi nhìn ở thumbnail `200px`.
-  - Luôn **đồng bộ ngày kỷ niệm** giữa mặt trước (`DATE`) và mặt sau (`since`) ngay từ Concept Mode (ảnh gốc đối thủ hay bị lệch 2 ngày khác nhau).
-  - Các trường chọn sẵn (`Headline`, `Venue Label`) nên tách thành sub-layer Live Text chọn 1 trong 3 để Designer làm đơn trong 10 giây.
-- **Bài học Mockup Bối Cảnh Thật Mẫu 21 — Thảm Lông, Đèn LED Sao & Nhét Ví Da (`2026-12-25/26`):**
-  - **Vì sao bản đầu bị lộ giả:** Đổ bóng đen mờ Alpha-over làm bệt sợi lông bên dưới; vẽ hoặc cắt dán mảng lông đè cứng tạo viền gắt; chạy Photoshop Content-Aware Fill trực tiếp trên ảnh có đèn LED/dây đồng/ví da khiến CAF nhân bản nhầm vệt dây đồng và bóng thẻ cũ vào vùng lông sạch.
-  - **Công thức thắng 12/12 ảnh thật như chụp flash (`mockup_realism.py`):**
-    1. *Clean Plate 2 giai đoạn:* Khớp thống kê `CIE-Lab` từ các ô lông sạch + ghép cửa sổ `Squared Hanning` bảo toàn độ nét sợi để che tạm đèn LED/ví trước khi chạy CAF, rồi composite trả lại rìa ảnh gốc + đèn LED + nắp ví da thật RGBA.
-    2. *Bóng vật lý `Multiply` uốn theo thớ lông:* Trích `surface_relief` + trường Sobel `cv2.remap` từ ảnh lông thật để mép bóng gãy tự nhiên theo sợi và giữ sống 100% chi tiết lông trong vùng tối.
-    3. *Tiếp xúc vật lý & Quang học camera:* Trích đúng pixel ngọn lông thật từ `clean_bg` đè nhẹ lên mép dưới thẻ (`--plush-wisps 18`, 0 sợi vẽ giả), hắt sáng `Screen` từ bóng LED ấm lân cận, nâng sàn đen ảnh chụp lên `~12` / trần trắng `~246`, thêm gờ vát nhôm `0.5 mm` và PSF ống kính `0.45 px`.
-- **Bài học Mockup Thẻ Ví Siêu Âm Valentine & Chuẩn Vàng 3 Góc Chụp (`2026-12-28`):**
-  - **Khóa kích thước vật lý thật (`Anchor Math`):** Chuẩn ATM **`8.5 × 5.4 cm`** (`3.35 × 2.1 in`), khóa cứng tỷ lệ **`1.601 : 1`** (không kéo giãn 1 trục). Bắt buộc đo `px/cm` từ vật neo thật trong ảnh: giày len sơ sinh (`~8.5–9 cm`) → thẻ rộng **`1.0×–1.15×`** chiều dài giày; đĩa gỗ `"Coming Soon"` (`~10 cm`) → thẻ rộng **`0.85×–1.15×`** đường kính đĩa; lòng bàn tay người lớn (`~7.5–8 cm`) → thẻ rộng **`1.05×–1.15×`** bề ngang lòng bàn tay.
-  - **3 Chuẩn Vàng (`Gold-Standard Benchmarks`) đã được Seller chốt chất lượng:**
-    1. *Knit 3-Hands (`4:3`, `~2000×1500`):* Sinh cảnh cầm tay mới giữ sẵn **phôi xám `#808080` matte đúng cỡ thật**, bề ngang thẻ **`22%–24%` khung hình (`~440 px`)**, ngón cái chỉ kẹp viền ngoài để lộ trọn ảnh siêu âm & chữ, bật `--neutral-bounce` (ánh sáng thuần độ sáng `R=G=B`) để thẻ Bạc phay không ám hồng.
-    2. *Bedsheet Flatlay (`3:4`, `1296×1728` sau khi upscale nền `864×1152` lên `1.5×` Lanczos):* Bề ngang thẻ **`~31%` khung hình (`~402 px`)**, giữ chữ nhỏ cực sắc nét và bóng `Multiply` mềm theo ánh sáng ban ngày tự nhiên.
-    3. *Oak Wood Flatlay (`4:3`, `2000×1500`):* **Sinh mới nền gỗ sồi sạch** giữ nguyên vẹn 100% áo onesie gân, giày len, lục lạc, lá khuynh diệp (tuyệt đối không tẩy vá đè lên ảnh siêu âm cũ); bề ngang thẻ **`19%–20%` khung hình (`~385 px`)** để chừa khoảng thở gỗ rộng thoáng.
-  - **Anti-Pattern Mockup Thẻ Ví (cấm lặp lại):**
-    - Phóng thẻ ví to như tấm bưu thiếp (`1.5×–2×` đĩa gỗ / lấp kín khung `5×4` cũ).
-    - Cố vá/fill đè lên áo onesie gân nổi bị ảnh cũ che mất (gây vạt thẳng đơ dưới nách, loang seam).
-    - Dùng `GrabCut` cắt và dịch chuyển tay người thật trên nền len vặn thừng 3D (gây halo, chấm kim highlight, đứt gãy múi len).
-    - Lấy trường sáng RGB gần da tay/gỗ ấm chiếu lên thẻ Bạc phay gây ám hồng/cá hồi.
+- **Bố cục ảnh tràn nửa thẻ (`Full-Bleed Split Layout`):**
+  - Ảnh full tràn nửa trái (`1` ảnh chính hoặc lưới `2×2` rãnh `6 px`) tối đa hoá kích thước khuôn mặt trên thẻ `3.35×2.1 in` và gọn mắt ở thumbnail `200px`, hiệu quả hơn kiểu đóng khung dày hoặc ghép nền mờ rườm rà.
+  - Luôn **đồng bộ ngày/mốc thời gian** giữa mặt trước và mặt sau ngay từ Concept Mode để tránh lệch thông tin.
+  - Các trường chọn sẵn (`Headline`, `Label`) nên tách thành sub-layer Live Text chọn 1 trong N để rút ngắn thao tác xử lý đơn.
+- **Mockup trên nền đồng nhất & bối cảnh lồng vật chứa (`Uniform Bed & Pocket Insert`):**
+  - *Tránh lỗi giả:* Không dùng bóng đen mờ Alpha-over làm bệt kết cấu nền, không vẽ/cắt dán mảng sợi cứng, không chạy Photoshop Content-Aware Fill trực tiếp khi vật thể/nguồn sáng phụ còn nằm sát vùng xóa.
+  - *Công thức chuẩn (`mockup_realism.py`):* (1) Clean Plate 2 giai đoạn (`CIE-Lab` + `Squared Hanning` che tạm vật thể gây nhiễu trước CAF, sau đó trả lại viền ngoài & tiền cảnh RGBA thật); (2) Bóng đổ `Multiply` biến dạng theo `surface_relief` (`cv2.remap`); (3) Trích đúng pixel tiếp xúc thật từ `clean_bg`, hắt sáng phụ `Screen`, nâng sàn đen `~12` / trần trắng `~246`, gờ vát `0.5 mm` và PSF `0.45 px`.
+- **Hiệu chuẩn tỷ lệ & 3 nhóm góc chụp chuẩn cho thẻ ví kim loại:**
+  - **Khóa kích thước vật lý thật (`Anchor Math`):** Chuẩn ATM **`8.5 × 5.4 cm`** (`3.35 × 2.1 in`), khóa cứng tỷ lệ **`1.601 : 1`** (không kéo giãn 1 trục). Bắt buộc đo `px/cm` từ vật neo thật có sẵn trong khung hình (bề ngang lòng bàn tay người cầm hoặc phụ kiện chuẩn kích thước đi kèm) theo công thức `target_w_px = 8.5 * (anchor_px / anchor_real_cm)`.
+  - **3 nhóm góc chụp chuẩn tái sử dụng:**
+    1. *Góc cầm tay khung ngang (`4:3`):* Sinh cảnh cầm tay mới giữ sẵn **phôi xám `#808080` matte đúng cỡ thật**, bề ngang thẻ **`~22%–24%` khung hình**, ngón tay chỉ kẹp viền ngoài để lộ trọn nội dung thiết kế, bật `--neutral-bounce` (ánh sáng thuần độ sáng `R=G=B`) để phôi sáng/bạc phay không ám sắc ấm.
+    2. *Góc trải phẳng khung đứng (`3:4`):* Nếu nền AI độ phân giải thấp, **upscale nền `1.5×` Lanczos trước** khi đặt chữ nhỏ; bề ngang thẻ **`~28%–32%` khung hình**, bóng `Multiply` mềm theo ánh sáng tự nhiên.
+    3. *Góc trải phẳng khung ngang (`4:3`):* **Sinh mới nền sạch** giữ nguyên vẹn 100% phụ kiện xung quanh (không tẩy vá đè lên vật thể/trang phục bị che khuất); bề ngang thẻ **`~19%–22%` khung hình** để chừa khoảng thở nền rộng thoáng.
+  - **Anti-Pattern Mockup Thẻ Ví (tránh lặp lại):**
+    - Phóng thẻ lớn bất thường so với vật neo hoặc lấp kín khung ảnh cũ.
+    - Vá/fill đè lên trang phục hoặc vật thể nền phức tạp bị vật cũ che khuất.
+    - Dùng `GrabCut` cắt và dịch chuyển tay người thật trên nền 3D có kết cấu nổi.
+    - Lấy trường sáng RGB gần vùng màu ấm chiếu lên phôi sáng/bạc phay gây ám sắc giả tạo.
 - **Anti-Pattern (tránh lặp lại ở dòng thẻ ví):**
   - Tránh viền hoa văn dày kín cả 4 cạnh (cuộn lá acanthus dày, ren guilloché dày đặc, Art Deco nhiều lớp, hoa văn góc Victorian) trừ khi Seller gửi mẫu yêu cầu đích danh — vì trên thẻ 8.5×5.4 cm chúng nuốt mất 25–35% diện tích, ép mặt ảnh và gây rối mắt ở cỡ thật lẫn thumbnail 200px.
   - Tránh dùng code Python Pillow vẽ viền hình học/tem răng cưa/filmstrip cơ học để làm concept duyệt mắt.

@@ -29,10 +29,10 @@ Mọi nguyên liệu sinh ra ở bước này phải tuân thủ luật **Asset 
 - Giữ nguyên **Safe Zones**: vùng trống rõ ràng giữa áo cho 1–6 ảnh khách và dải thoáng trên/dưới để Designer đặt layer Text / Smart Object `.psb` riêng.
 
 Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + Front cho phôi Sandwich):
-1. `01_background_fx.png` (hoặc `01_back_wings_glow.png` với phôi Memorial Cutout Sandwich): Lớp nền/cánh phía sau và hiệu ứng khí quyển (khói, tia sét, tia sáng, mây, bồ câu) với vùng giữa trống thoáng làm Safe Zone đặt ảnh khách.
+1. `01_background_fx.png` (hoặc `01_back_wings_glow.png` với phôi Memorial Cutout Sandwich): Lớp nền hậu cảnh và hiệu ứng khí quyển (khói, tia sét, tia sáng, mây, hào quang) với vùng giữa trống thoáng làm Safe Zone đặt ảnh khách.
 2. `02_frame_border.png` / `02_front_flowers_glow.png`:
    - Nếu là áo khung kín (`ORIGINAL_CLIP`): khung ảnh/vòng hoa **rỗng lòng hoàn toàn** để làm Clipping Mask.
-   - Nếu là phôi **Memorial Cutout Sandwich** (ảnh khách đứng giữa cánh, chân áo hòa vào hoa tiền cảnh): sinh riêng cụm **hoa/hào quang tiền cảnh** trên nền `#000000` (hoặc `#FFFFFF`) và tách RGBA bằng `remove_black_bg.py` để kẹp **phía trên** layer `Ảnh Khách` (tuyệt đối không dính cánh hay bồ câu vào lớp tiền cảnh).
+   - Nếu là phôi **Memorial Cutout Sandwich** (ảnh khách đứng giữa lớp hậu cảnh và tiền cảnh): sinh riêng cụm **họa tiết/hào quang tiền cảnh** trên nền `#000000` (hoặc `#FFFFFF`) và tách RGBA bằng `remove_black_bg.py` để kẹp **phía trên** layer `Ảnh Khách` (tuyệt đối không dính lớp nền hậu cảnh vào lớp tiền cảnh).
 3. `03_accents_character.png`: Cụm họa tiết phụ, icon trang trí góc, hoặc nhân vật minh hoạ sạch tách khỏi chữ và nền.
 4. *(Tuỳ chọn)* Đặt bản `concept_XX.png` đã chốt làm layer tham khảo tạm thời đặt tên `MẪU PREVIEW` (nhớ tắt mắt hoặc xoá trước khi xuất PSD chính thức nếu không dùng).
 5. *(Khi mẫu có nhiều màu nền `bg1..bg9`)*: Chỉ sinh **1 bộ Master Asset tông trung tính (Silver/White)** ở bước này rồi chạy `shirt-variant-scaler/scripts/recolor_variants.py` để đẻ đủ bộ màu khớp từng pixel.

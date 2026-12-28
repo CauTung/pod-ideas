@@ -8,7 +8,7 @@
 
 ### Chế độ A — Bộ màu nền khớp từng pixel (`bg1..bg9` / `1.psd..9.psd`)
 - **Nguyên tắc:** Không gọi `image-generator` 9 lần cho cùng 1 artwork. Luôn xuất từ **1 Master Asset trung tính (Silver/White)** + [`recolor_variants.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/recolor_variants.py) bằng Gradient Map theo độ sáng + phổ Rainbow đối xứng.
-- **Bảo toàn:** Giữ 100% kênh Alpha trong suốt và màu trắng lõi sáng/bồ câu; đảm bảo tất cả biến thể **khớp 100% từng pixel** và **đồng nhất `structural_sig`**.
+- **Bảo toàn:** Giữ 100% kênh Alpha trong suốt và vùng lõi sáng/chi tiết trắng trung tính; đảm bảo tất cả biến thể **khớp 100% từng pixel** và **đồng nhất `structural_sig`**.
 - **Tích hợp Sandwich:** Hỗ trợ `--combine-over`, `--combined-out`, `--manifest-out` để xuất đồng loạt preview ghép Back + Front và `variants_manifest.json` nạp thẳng vào `generate_psd_builder.py`.
 - Chỉ dùng AI vẽ rời từng màu nếu mỗi màu bắt buộc thay đổi hoàn toàn họa tiết/chủ thể.
 
@@ -21,10 +21,10 @@
 ### Chế độ C — Remix chéo ngách (`Cross-Niche Scaling`)
 - Giữ bộ xương bố cục (vị trí khung ảnh, dải chữ 3D, khoảng trống) của mẫu thắng.
 - Bắt buộc **quét lại rủi ro Amazon IP** cho ngách mới (đặc biệt quote/biểu tượng đặc thù của ngách mới).
-- Thay icon/họa tiết đặc trưng (VD: Dog → Cat, Dad, Mom, Grandma, Couple) và đề xuất bộ copy mới chuẩn Mỹ.
+- Thay icon/họa tiết đặc trưng của ngách mới và đề xuất bộ copy mới chuẩn Mỹ.
 
 ### Chế độ D — Single-Source `COLOR DESIGN OPTION` Sheet
-- **Luật cấm:** Không gõ tay lặp lại chữ placeholder trên từng ô `①..⑨` (chống lỗi sót chữ demo kiểu ô ⑧ vẫn còn `Maria Johnson`).
+- **Luật cấm:** Không gõ tay lặp lại chữ placeholder trên từng ô `①..⑨` (chống lỗi sót chữ mẫu cũ khi sao chép thủ công giữa các ô).
 - Gom toàn bộ chữ placeholder map từ Note Seller vào **1 file JSON duy nhất** (`option_sheet_config.json`: `top_text`, `left_label`/`left_sub`, `right_label`/`right_sub`, `name_text`, `quote_text` + danh sách `variants`).
 - Chạy [`build_option_sheet.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/build_option_sheet.py) để render tự động lưới chọn màu đánh số `①..⑨` nền đen đăng trực tiếp lên Amazon.
 - Bắt buộc mở ảnh kết quả bằng `read_file` để kiểm vòng tròn số liền nét, chữ `SUNRISE/DATE` & `SUNSET/DATE` rõ nét ở cỡ nhỏ, và 100% ô dùng đúng placeholder.
@@ -33,15 +33,15 @@
 > Chi tiết lý luận & post-mortem 7 lỗi thực chiến: [`mockup-realism-mindset.md`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/references/mockup-realism-mindset.md).
 
 - **Decision Gate (`Clean-Scene-First > Patch/Inpaint`):**
-  - Chỉ dùng Clean-Plate / Photoshop CAF cho vết nhỏ cô lập (VD: watermark sao 4 cánh Gemini bằng **vùng chọn hình vuông bao trọn + `FEATHER 3`**) hoặc nền đồng nhất không đè cấu trúc giải phẫu và sai cỡ `<= 25%`.
-  - **BẮT BUỘC sinh mới `Clean Base Scene`** (flatlay trống giữ nguyên 100% prop, hoặc ảnh cầm tay cầm sẵn phôi **`#808080` matte đúng cỡ thật**) khi vật cũ đè lên trang phục/giải phẫu (tay áo, nách, vải gân), lệch tỷ lệ/cỡ `> 25%`, cần dịch chuyển tay trên nền len/vải 3D (**cấm `GrabCut` dịch tay**), hoặc đã thử CAF 1 vòng vẫn lộ seam.
-- **Hiệu chuẩn tỷ lệ vật lý (`Anchor Math`) & `Upscale-Before-Place`:** Khóa cứng tỷ lệ thật sản phẩm (không kéo giãn 1 trục); đo `px/cm` từ vật neo thật (giày len `~8.5–9 cm`, đĩa gỗ `~10 cm`, lòng bàn tay `~7.5–8 cm`); upscale nền AI thấp (`1.5×` Lanczos) trước khi đặt chữ nhỏ.
-- **Luật cấm:** Không vẽ giả sợi lông/vải bằng cọ kỹ thuật số, không tô bóng xám đục Alpha-over, không lật ngang texture (`[:, ::-1]`), không bốc donor dính rìa prop.
-- **Tẩy nền 2 giai đoạn (`Clean Plate` — chỉ khi qua Decision Gate):** Dùng `lab_match_patch` + `tile_variance_preserving_bed` (`Squared Hanning` bảo toàn phương sai) để tạo mẫu nền đồng màu `CIE-Lab` che tạm đèn LED/ví trước khi chạy Photoshop Content-Aware Fill, rồi ghép trả lại viền ngoài + đèn LED + lớp cắt RGBA tiền cảnh.
+  - Chỉ dùng Clean-Plate / Photoshop CAF cho vết nhỏ cô lập (VD: watermark/biểu tượng góc bằng **vùng chọn hình vuông bao trọn + `FEATHER 3`**) hoặc bề mặt đồng nhất không đè cấu trúc phức tạp và sai cỡ `<= 25%`.
+  - **BẮT BUỘC sinh mới `Clean Base Scene`** (flatlay trống giữ nguyên 100% phụ kiện, hoặc ảnh cầm tay cầm sẵn phôi **`#808080` matte đúng cỡ thật**) khi vật cũ đè lên trang phục/cấu trúc giải phẫu/vật thể nền phức tạp, lệch tỷ lệ/cỡ `> 25%`, cần dịch chuyển tay trên nền 3D có kết cấu nổi (**cấm `GrabCut` dịch tay**), hoặc đã thử CAF 1 vòng vẫn lộ seam.
+- **Hiệu chuẩn tỷ lệ vật lý (`Anchor Math`) & `Upscale-Before-Place`:** Khóa cứng tỷ lệ thật sản phẩm (không kéo giãn 1 trục); đo `px/cm` từ vật neo thật trong ảnh (đồ vật/phụ kiện chuẩn kích thước hoặc bàn tay người cầm) theo công thức `target_w_px = product_real_width_cm * (anchor_px / anchor_real_cm)`; upscale nền AI thấp (`1.5×` Lanczos) trước khi đặt chữ nhỏ.
+- **Luật cấm:** Không vẽ giả kết cấu nền bằng cọ kỹ thuật số, không tô bóng xám đục Alpha-over, không lật ngang texture (`[:, ::-1]`), không bốc donor dính rìa vật thể.
+- **Tẩy nền 2 giai đoạn (`Clean Plate` — chỉ khi qua Decision Gate):** Dùng `lab_match_patch` + `tile_variance_preserving_bed` (`Squared Hanning` bảo toàn phương sai) để tạo mẫu nền đồng màu `CIE-Lab` che tạm vật thể/nguồn sáng/vật chứa gây nhiễu trước khi chạy Photoshop Content-Aware Fill, rồi ghép trả lại viền ngoài + vật thể phụ + lớp cắt RGBA tiền cảnh.
 - **Ghép quang học bằng [`mockup_realism.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/mockup_realism.py):**
-  - `warp_rgba_bleed_free` (điền RGB trung vị viền đặc trước `INTER_CUBIC` warp để chống tam giác sáng ở góc bo thẻ đen).
-  - `--neutral-bounce` (chiếu sáng thuần độ sáng `R = G = B` ngăn thẻ bạc/trắng ám hồng gần da tay hoặc gỗ ấm).
-  - Bóng đổ nhiều tầng **`Multiply` biến dạng theo sợi nền thật (`cv2.remap`)** từ bản đồ `surface_relief`; khớp quang học máy ảnh (nghiêng phối cảnh `~1.5%` keystone, suy giảm sáng flash, gờ vát cạnh `0.5 mm`, sàn đen `~12` & trần trắng `~246`, PSF ống kính `0.45 px`, hạt cảm biến); đè ngọn lông thật (`--plush-wisps`), hắt sáng đèn LED (`--led-bulb`), hoặc lồng nắp ví da thật (`--foreground-rgba`).
+  - `warp_rgba_bleed_free` (điền RGB trung vị viền đặc trước `INTER_CUBIC` warp để chống tam giác sáng ở góc bo sản phẩm tối màu).
+  - `--neutral-bounce` (chiếu sáng thuần độ sáng `R = G = B` ngăn vùng màu ấm xung quanh gây ám sắc lên bề mặt sáng/kim loại trung tính).
+  - Bóng đổ nhiều tầng **`Multiply` biến dạng theo sợi nền thật (`cv2.remap`)** từ bản đồ `surface_relief`; khớp quang học máy ảnh (nghiêng phối cảnh `~1.5%` keystone, suy giảm sáng flash, gờ vát cạnh `0.5 mm`, sàn đen `~12` & trần trắng `~246`, PSF ống kính `0.45 px`, hạt cảm biến); trích lớp tiếp xúc bề mặt thật (`--plush-wisps`), hắt sáng nguồn sáng phụ (`--led-bulb`), hoặc lồng lớp tiền cảnh RGBA (`--foreground-rgba`).
 - **Định dạng xuất & Cổng soi `2×`:** Xuất file **`.png` RGB lossless (`optimize=True`)** để đăng listing; bắt buộc mở `read_file` soi toàn cảnh + zoom `2×` từng góc tiếp xúc trước khi bàn giao.
 
 ---
