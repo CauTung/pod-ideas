@@ -182,6 +182,44 @@ def apply_multiply_shadow(
     return canvas_rgb_f32 * (1.0 - s * (1.0 - tf[None, None, :]))
 
 
+def warp_rgba_bleed_free(arr_rgba_u8: np.ndarray, mat: np.ndarray, dst_wh: Tuple[int, int]) -> np.ndarray:
+    """Perspective-warp RGBA without bright corner halos on dark rounded items.
+
+    Fills RGB of transparent/edge pixels (alpha < 245) with the median RGB of
+    opaque border pixels before INTER_CUBIC RGB warping, while warping alpha
+    separately with INTER_LINEAR and zero border.
+    """
+    src = arr_rgba_u8.copy()
+    alpha = src[..., 3]
+    opaque = (alpha >= 245).astype(np.uint8)
+    eroded = cv2.erode(opaque, np.ones((3, 3), dtype=np.uint8), iterations=1)
+    border = (opaque > 0) & (eroded == 0)
+    if np.any(border):
+        border_rgb = np.median(src[..., :3][border], axis=0).astype(np.uint8)
+    elif np.any(opaque > 0):
+        border_rgb = np.median(src[..., :3][opaque > 0], axis=0).astype(np.uint8)
+    else:
+        border_rgb = np.array([0, 0, 0], dtype=np.uint8)
+    src[..., :3][alpha < 245] = border_rgb
+
+    warped_rgb = cv2.warpPerspective(
+        src[..., :3],
+        mat,
+        dst_wh,
+        flags=cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_REPLICATE,
+    )
+    warped_a = cv2.warpPerspective(
+        alpha,
+        mat,
+        dst_wh,
+        flags=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_CONSTANT,
+        borderValue=0,
+    )
+    return np.dstack([warped_rgb, warped_a]).astype(np.uint8)
+
+
 def apply_subtle_keystone(item_rgba: Image.Image, tilt_side: str, ratio: float = 0.015) -> Image.Image:
     if tilt_side not in ("left", "right") or ratio <= 0.0:
         return item_rgba
@@ -205,9 +243,7 @@ def apply_subtle_keystone(item_rgba: Image.Image, tilt_side: str, ratio: float =
             [inset_x * 0.3, h - 1],
         ])
     mat = cv2.getPerspectiveTransform(src, dst)
-    warped = cv2.warpPerspective(
-        arr, mat, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0)
-    )
+    warped = warp_rgba_bleed_free(arr, mat, (w, h))
     return Image.fromarray(warped, mode="RGBA")
 
 
@@ -219,6 +255,7 @@ def apply_camera_optics(
     seed: int = 1,
     black_floor: Tuple[float, float, float] = (12.0, 12.0, 13.0),
     white_ceil: float = 246.0,
+    neutral_bounce: bool = False,
 ) -> Image.Image:
     """Match digital RGBA print export to candid camera flash lighting, rim bevel, PSF & grain."""
     cw, ch = item_rgba.size
@@ -248,7 +285,11 @@ def apply_camera_optics(
     dist = cv2.distanceTransform(a_u8, cv2.DIST_L2, 5).astype(np.float32)
     wrap_w = np.clip(1.0 - dist / 45.0, 0.0, 1.0)
     lum_card = (0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]) / 255.0
-    bounce = np.array(bounce_rgb, dtype=np.float32)
+    if neutral_bounce:
+        l_b = 0.299 * bounce_rgb[0] + 0.587 * bounce_rgb[1] + 0.114 * bounce_rgb[2]
+        bounce = np.array((l_b, l_b, l_b), dtype=np.float32)
+    else:
+        bounce = np.array(bounce_rgb, dtype=np.float32)
     bounce_amt = (wrap_w * 0.046 * np.clip(lum_card * 1.15, 0.15, 1.0) + 0.015)[..., None]
     rgb = rgb * (1.0 - bounce_amt) + bounce[None, None, :] * bounce_amt
 
@@ -419,6 +460,7 @@ def main() -> int:
     parser.add_argument("--plush-wisps", type=int, default=0, help="Bottom real-plush tuck band in px (0 disables, 16-20 for plush fur)")
     parser.add_argument("--led-bulb", type=str, action="append", help="Warm LED spill bulb X,Y,RADIUS (repeatable)")
     parser.add_argument("--foreground-rgba", type=Path, help="Optional real foreground occlusion RGBA PNG (e.g. leather wallet pocket)")
+    parser.add_argument("--neutral-bounce", action="store_true", help="Use luminance-only neutral edge bounce (prevents pink/warm tint on brushed silver or white cards near skin/wood)")
     parser.add_argument("--out", type=Path, required=True, help="Output composite PNG or JPG path")
     parser.add_argument("--jpg-quality", type=int, default=93, help="JPEG quality when --out ends in .jpg/.jpeg")
     args = parser.parse_args()
@@ -447,7 +489,14 @@ def main() -> int:
         cx, cy = _parse_xy(args.center[idx])
         tw = args.width[idx]
 
-        styled = apply_camera_optics(item_im, target_w=tw, tilt_side=t_side, bounce_rgb=bounce_rgb, seed=idx + 1)
+        styled = apply_camera_optics(
+            item_im,
+            target_w=tw,
+            tilt_side=t_side,
+            bounce_rgb=bounce_rgb,
+            seed=idx + 1,
+            neutral_bounce=args.neutral_bounce,
+        )
         canvas_f32, item_mask = place_item_with_multiply_shadows(
             canvas_f32,
             styled,

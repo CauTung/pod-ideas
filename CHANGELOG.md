@@ -10,6 +10,22 @@ Lịch sử thay đổi đáng chú ý của kho **`pod-ideas`** và plugin **`p
 
 ---
 
+## [2.1.0] — 2026-12-28
+
+### Added & Upgraded (`pod-idea-studio` — `Clean-Scene-First` Mockup Realism Mindset)
+- **Tài liệu tri thức tầng 1 mới [`mockup-realism-mindset.md`](./plugins/pod-idea-studio/skills/shirt-variant-scaler/references/mockup-realism-mindset.md):** Đúc kết đầy đủ nguyên lý **`Clean-Scene-First > Patch/Inpaint Old Object`**, ma trận ra quyết định `Clean-Plate vs. Regenerate Clean Base`, bảng hiệu chuẩn tỷ lệ vật lý thật (`Anchor Math`: giày len, đĩa gỗ milestone, lòng bàn tay), kỷ luật giải phẫu/chất liệu (cấm `[:, ::-1]` & donor dính rìa prop), quy chuẩn xóa watermark sao 4 cánh Gemini (hình vuông bao trọn + `FEATHER 3`), phôi cầm tay `#808080` matte + soi zoom `2×–4×`, và bảng post-mortem 7 lỗi thực chiến.
+- **Cứng hoá [`mockup_realism.py`](./plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/mockup_realism.py):**
+  - Thêm hàm `warp_rgba_bleed_free` (điền RGB trung vị viền đặc vào vùng trong suốt trước khi `INTER_CUBIC` warp & warp alpha riêng bằng `INTER_LINEAR`) triệt tiêu tam giác sáng ở góc bo thẻ đen.
+  - Thêm tham số `neutral_bounce` và cờ CLI `--neutral-bounce` (chiếu sáng biên thuần độ sáng `R = G = B`) ngăn ánh da tay/gỗ ấm nhuộm hồng thẻ kim loại Bạc phay hoặc trắng.
+- **Cập nhật luật & hướng dẫn plugin:** `rules/AGENTS.md` (Mục 2.3 + sửa cú pháp `--open-folder "<dir>"`), `skills/shirt-variant-scaler/SKILL.md` (Chế độ E theo cấu trúc 4 bước `0→3`), `plugin.json` (`2.1.0`), `README.md`.
+- **Tri thức tầng 2 (`reference-packs/wallet-card/style-dna.md`):** Bổ sung mục bài học Mockup Thẻ Ví Siêu Âm Valentine, bảng tỷ lệ chuẩn ATM `8.5×5.4 cm` (`1.601:1`), 3 chuẩn vàng (`Knit 3-Hands`, `Bedsheet Flatlay`, `Oak Wood Flatlay`) và các anti-pattern cần tránh.
+- **Tài liệu đặc tả:** Đồng bộ `docs/specs.md`, `docs/spec/03-nano-banana-and-fallback.md`, `docs/spec/05-variant-scaling-and-option-sheets.md`, `docs/spec/06-scripts-cli-reference.md` lên `v2.1.0`.
+
+### Projects
+- **`2026-12-28_seller_ultrasound-hi-daddy-valentine-wallet-card`:** Hoàn tất GĐ 1 (concepts + Gemini Web pack), GĐ 2 (2 file PSD Printway No-BG chữ Trắng/Đen verified `GREEN`), và chuẩn hoá 3 góc mockup listing chuẩn vàng.
+
+---
+
 ## [2.0.0] — 2026-12-26
 
 ### Added & Upgraded (`pod-idea-studio` — Production 300-DPI & Optical Mockup Mindset)

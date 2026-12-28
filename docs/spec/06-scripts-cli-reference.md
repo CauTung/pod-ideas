@@ -1,6 +1,6 @@
-# Spec 06 — Danh mục Script tái sử dụng & Dự án mẫu (`v2.0.0`)
+# Spec 06 — Danh mục Script tái sử dụng & Dự án mẫu (`v2.1.0`)
 
-Tổng hợp đầy đủ **16 script Python + 1 thư viện ES3 `.jsxinc`** đóng gói trong `plugins/pod-idea-studio/skills/*/scripts/` và **6 dự án thực tế** trong `projects/`.
+Tổng hợp đầy đủ **16 script Python + 1 thư viện ES3 `.jsxinc`** đóng gói trong `plugins/pod-idea-studio/skills/*/scripts/` và **7 dự án thực tế** trong `projects/`.
 
 ---
 
@@ -38,7 +38,7 @@ Tổng hợp đầy đủ **16 script Python + 1 thư viện ES3 `.jsxinc`** đ�
 |---|---|---|
 | `recolor_variants.py` | Recolor pixel-locked từ 1 Master trung tính sang `1_gold..9_rainbow` (Gradient Map + Rainbow đối xứng), hỗ trợ ghép Back/Front & xuất `variants_manifest.json`. | `--input`, `--output-dir`, `--presets`, `--palette-json`, `--prefix`, `--no-preserve-alpha`, `--scale`, `--offset-y`, `--combine-over`, `--combined-out`, `--combined-size`, `--combined-bg`, `--manifest-out` |
 | `build_option_sheet.py` | Render bảng `COLOR DESIGN OPTION` đánh số `①..⑨` từ 1 file JSON placeholder duy nhất. | `--config`, `--output` |
-| `mockup_realism.py` | Động cơ & CLI ghép Mockup bối cảnh thật (bóng đổ `Multiply` biến dạng theo sợi nền `cv2.remap`, khớp quang học flash/camera, ngọn lông thật từ `clean_bg`, đèn LED spill, lồng khe ví da RGBA, kèm hàm khớp màu `CIE-Lab` + ghép nền `Squared Hanning`). | `--scene`, `--item`, `--center`, `--width`, `--angle`, `--tilt`, `--plush-wisps`, `--led-bulb`, `--foreground-rgba`, `--out`, `--jpg-quality` |
+| `mockup_realism.py` | Động cơ & CLI ghép Mockup bối cảnh thật (warp RGBA không lem góc bo `warp_rgba_bleed_free`, `--neutral-bounce` giữ màu kim loại bạc/trắng trung tính, bóng đổ `Multiply` biến dạng theo sợi nền `cv2.remap`, khớp quang học flash/camera, ngọn lông thật từ `clean_bg`, đèn LED spill, lồng khe ví da RGBA, kèm hàm khớp màu `CIE-Lab` + ghép nền `Squared Hanning`). | `--scene`, `--item`, `--center`, `--width`, `--angle`, `--tilt`, `--plush-wisps`, `--led-bulb`, `--foreground-rgba`, `--neutral-bounce`, `--out`, `--jpg-quality` |
 
 ---
 
@@ -52,3 +52,4 @@ Tổng hợp đầy đủ **16 script Python + 1 thư viện ES3 `.jsxinc`** đ�
 | `2026-12-24_seller_movie-ticket-wallet-card` | Quà 2 mặt Full-Bleed die-cut & Listing Mockups — Printway `3.35×2.1 in` (`1022×1288 @ 300 DPI`) | Hoàn tất GĐ 1, GĐ 2 & GĐ 3: **6 file PSD đảo chiều Front↔Back** (`01_BurgundyCream`..`06_CreamGoldBrown`) cắt gọn `0 px` tràn viền tím Printway, đồng nhất cây layer + **12/12 ảnh Mockup Mẫu 21** trên 4 bối cảnh lông/đèn LED/ví da thật. |
 | `2026-12-26_seller_car-visor-music-clip` | Kẹp chắn nắng Acrylic Music Collage — `Template Mẫu.psd` (`1200×1200 @ 300 DPI`) | Hoàn tất GĐ 1 (brief, quét IP Spotify/ca sĩ, 3 hướng giảm ma sát upload 8→4→1 ảnh) & GĐ 2 PSD (`BG_COLLAGE_BW` tự động đen trắng + `HERO_PHOTO_COLOR` giữ màu ấm, `outside_diecut: 0 px`). |
 | `2026-12-26_seller_heart-infinity-wood-visor-clip` | Kẹp chắn nắng Gỗ 3D Khắc Nổi 2 Lớp — `car visor.psd` (`1800×1800 @ 300 DPI`) | Hoàn tất GĐ 1 (`Visual-First Gate`: v1 → v2 `Calligraphic Ribbon` → v3 `3D Relief Walnut`) & GĐ 2 bộ **6 PSD màu gỗ 3D** dựng bằng B-Spline `4×` + vân gỗ `300 DPI` + 2 lớp rời Live `Lefx` (`structural_sig=244808a9d0cacffc`, `outside_diecut: 0 px`). |
+| `2026-12-28_seller_ultrasound-hi-daddy-valentine-wallet-card` | Quà 2 mặt không nền (Siêu âm `"HI DADDY"` Valentine) — Printway `3.35×2.1 in` (`1022×1288 @ 300 DPI`) | Hoàn tất GĐ 1 (concepts + Gemini Web pack), GĐ 2 (2 PSD No-BG chữ Trắng/Đen kiểm chứng `GREEN`), và đúc kết **3 chuẩn vàng Mockup `Clean-Scene-First`** (Knit 3-Hands, Bedsheet Flatlay, Oak Wood Flatlay). |

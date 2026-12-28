@@ -68,7 +68,7 @@ Mọi ảnh do `image-generator` (hoặc Gemini Web) trả về **bắt buộc m
 1. **Dừng retry ngay lập tức** (0 lượt gọi thêm). Không tự chuyển API trả phí; **CẤM** dùng cookie trình duyệt, Playwright hay MCP bridge scrape Gemini Web.
 2. Xuất ngay `gemini_web_prompt_pack.md` (trong `02_concepts/` ở GĐ 1 hoặc `03_psd_assets/` ở GĐ 2) gồm 5 mục: tên file lưu đích, tỷ lệ/phôi, đường dẫn ảnh phôi cần đính kèm, prompt De-Slop sẵn copy, và nhắc kiểm tra `Settings > Media Watermark`.
 3. Đưa sẵn 2 lệnh local qua [`gemini_web_helper.py`](../../plugins/pod-idea-studio/skills/seller-idea-remix/scripts/gemini_web_helper.py):
-   - `copy --pack ... --index 1 --open-folder ... --open-url` (copy UTF-8 vào Clipboard + mở thư mục phôi + mở `gemini.google.com/image?hl=vi`).
+   - `copy --pack ... --index 1 --open-folder "<dir>" --open-url` (copy UTF-8 vào Clipboard + mở thư mục phôi + mở `gemini.google.com/image?hl=vi`).
    - `collect --targets ...` (tự theo dõi `Downloads` gom ảnh vừa tải về đúng tên đích).
 4. Hỏi người dùng chọn **(A) lấy nhanh qua Gemini Web ngay** hay **(B) tạm chờ `agy` reset** (trong lúc chờ tiếp tục xử lý text/JSON/script/PSD).
 5. Khi ảnh về thư mục đích → mở `read_file` kiểm đủ **8 cầu chì** rồi hậu kỳ tiếp.

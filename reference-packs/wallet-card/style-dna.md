@@ -34,6 +34,17 @@
     1. *Clean Plate 2 giai đoạn:* Khớp thống kê `CIE-Lab` từ các ô lông sạch + ghép cửa sổ `Squared Hanning` bảo toàn độ nét sợi để che tạm đèn LED/ví trước khi chạy CAF, rồi composite trả lại rìa ảnh gốc + đèn LED + nắp ví da thật RGBA.
     2. *Bóng vật lý `Multiply` uốn theo thớ lông:* Trích `surface_relief` + trường Sobel `cv2.remap` từ ảnh lông thật để mép bóng gãy tự nhiên theo sợi và giữ sống 100% chi tiết lông trong vùng tối.
     3. *Tiếp xúc vật lý & Quang học camera:* Trích đúng pixel ngọn lông thật từ `clean_bg` đè nhẹ lên mép dưới thẻ (`--plush-wisps 18`, 0 sợi vẽ giả), hắt sáng `Screen` từ bóng LED ấm lân cận, nâng sàn đen ảnh chụp lên `~12` / trần trắng `~246`, thêm gờ vát nhôm `0.5 mm` và PSF ống kính `0.45 px`.
+- **Bài học Mockup Thẻ Ví Siêu Âm Valentine & Chuẩn Vàng 3 Góc Chụp (`2026-12-28`):**
+  - **Khóa kích thước vật lý thật (`Anchor Math`):** Chuẩn ATM **`8.5 × 5.4 cm`** (`3.35 × 2.1 in`), khóa cứng tỷ lệ **`1.601 : 1`** (không kéo giãn 1 trục). Bắt buộc đo `px/cm` từ vật neo thật trong ảnh: giày len sơ sinh (`~8.5–9 cm`) → thẻ rộng **`1.0×–1.15×`** chiều dài giày; đĩa gỗ `"Coming Soon"` (`~10 cm`) → thẻ rộng **`0.85×–1.15×`** đường kính đĩa; lòng bàn tay người lớn (`~7.5–8 cm`) → thẻ rộng **`1.05×–1.15×`** bề ngang lòng bàn tay.
+  - **3 Chuẩn Vàng (`Gold-Standard Benchmarks`) đã được Seller chốt chất lượng:**
+    1. *Knit 3-Hands (`4:3`, `~2000×1500`):* Sinh cảnh cầm tay mới giữ sẵn **phôi xám `#808080` matte đúng cỡ thật**, bề ngang thẻ **`22%–24%` khung hình (`~440 px`)**, ngón cái chỉ kẹp viền ngoài để lộ trọn ảnh siêu âm & chữ, bật `--neutral-bounce` (ánh sáng thuần độ sáng `R=G=B`) để thẻ Bạc phay không ám hồng.
+    2. *Bedsheet Flatlay (`3:4`, `1296×1728` sau khi upscale nền `864×1152` lên `1.5×` Lanczos):* Bề ngang thẻ **`~31%` khung hình (`~402 px`)**, giữ chữ nhỏ cực sắc nét và bóng `Multiply` mềm theo ánh sáng ban ngày tự nhiên.
+    3. *Oak Wood Flatlay (`4:3`, `2000×1500`):* **Sinh mới nền gỗ sồi sạch** giữ nguyên vẹn 100% áo onesie gân, giày len, lục lạc, lá khuynh diệp (tuyệt đối không tẩy vá đè lên ảnh siêu âm cũ); bề ngang thẻ **`19%–20%` khung hình (`~385 px`)** để chừa khoảng thở gỗ rộng thoáng.
+  - **Anti-Pattern Mockup Thẻ Ví (cấm lặp lại):**
+    - Phóng thẻ ví to như tấm bưu thiếp (`1.5×–2×` đĩa gỗ / lấp kín khung `5×4` cũ).
+    - Cố vá/fill đè lên áo onesie gân nổi bị ảnh cũ che mất (gây vạt thẳng đơ dưới nách, loang seam).
+    - Dùng `GrabCut` cắt và dịch chuyển tay người thật trên nền len vặn thừng 3D (gây halo, chấm kim highlight, đứt gãy múi len).
+    - Lấy trường sáng RGB gần da tay/gỗ ấm chiếu lên thẻ Bạc phay gây ám hồng/cá hồi.
 - **Anti-Pattern (tránh lặp lại ở dòng thẻ ví):**
   - Tránh viền hoa văn dày kín cả 4 cạnh (cuộn lá acanthus dày, ren guilloché dày đặc, Art Deco nhiều lớp, hoa văn góc Victorian) trừ khi Seller gửi mẫu yêu cầu đích danh — vì trên thẻ 8.5×5.4 cm chúng nuốt mất 25–35% diện tích, ép mặt ảnh và gây rối mắt ở cỡ thật lẫn thumbnail 200px.
   - Tránh dùng code Python Pillow vẽ viền hình học/tem răng cưa/filmstrip cơ học để làm concept duyệt mắt.
