@@ -183,12 +183,54 @@
         return s;
     }
 
+    function makeGradientStrokeDesc(sizePx, deepRgb, primaryRgb, brightRgb) {
+        // 3D glossy rounded sticker bevel border using Photoshop Shape Burst gradient stroke!
+        var s = new ActionDescriptor();
+        s.putBoolean(cTID("enab"), true);
+        s.putBoolean(sTID("present"), true);
+        s.putBoolean(sTID("showInDialog"), true);
+        s.putEnumerated(cTID("Styl"), cTID("FStl"), cTID("OutF"));
+        s.putEnumerated(cTID("PntT"), cTID("FrFl"), cTID("GrFl"));
+        s.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("Nrml"));
+        s.putUnitDouble(cTID("Opct"), cTID("#Prc"), 100.0);
+        s.putUnitDouble(cTID("Sz  "), cTID("#Pxl"), sizePx);
+
+        var grad = new ActionDescriptor();
+        grad.putString(cTID("Nm  "), "Y2K Rounded Bevel Border");
+        grad.putEnumerated(cTID("GrdF"), cTID("GrdF"), cTID("CstS"));
+        grad.putDouble(cTID("Intr"), 4096.0);
+
+        var clrs = new ActionList();
+        clrs.putObject(cTID("Clrt"), makeGradientStop(deepRgb[0], deepRgb[1], deepRgb[2], 0));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(primaryRgb[0], primaryRgb[1], primaryRgb[2], 1300));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(brightRgb[0], brightRgb[1], brightRgb[2], 2750));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(primaryRgb[0], primaryRgb[1], primaryRgb[2], 3600));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(deepRgb[0], deepRgb[1], deepRgb[2], 4096));
+        grad.putList(cTID("Clrs"), clrs);
+
+        var trns = new ActionList();
+        trns.putObject(cTID("TrnS"), makeTransparencyStop(100.0, 0));
+        trns.putObject(cTID("TrnS"), makeTransparencyStop(100.0, 4096));
+        grad.putList(cTID("Trns"), trns);
+
+        s.putObject(cTID("Grad"), cTID("Grdn"), grad);
+        s.putEnumerated(cTID("Type"), cTID("GrdT"), sTID("shapeBurst"));
+        s.putUnitDouble(cTID("Angl"), cTID("#Ang"), 90.0);
+        s.putBoolean(cTID("Rvrs"), false);
+        s.putBoolean(cTID("Algn"), true);
+        s.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
+        return s;
+    }
+
     function applyChromeLiveTextStyle(doc, textLayer, cw) {
-        // Applies crisp, high-contrast Y2K graphic chrome Layer Styles matching Seller's reference:
-        //   - Tight subtle Smooth Bevel & Emboss (NO puffy plastic pillow look!)
-        //   - Gradient Overlay in MULTIPLY mode (diagonal brushed silver streak ONLY darkens whites
-        //     into sleek chrome — keeps Jet Black #020203 100% PURE BLACK & Pink/Blue/Red VIVID!)
-        //   - Tight crisp triple stacked OUTSIDE Strokes (White 14px -> Black 42px -> Colorway 88px)
+        // NOTE: Intentionally NO global Gradient Overlay (GrFl) on the text fill!
+        // Photoshop 2023 resets GrFl blendMode to NORMAL inside Lefx setd calls, which
+        // previously washed out Jet Black (#020203 -> gray) and Hot Pink (#EC0C72 -> pastel).
+        // Keeping GrFl REMOVED guarantees:
+        //   - i, r, e stay 100% PURE JET BLACK (#020203)
+        //   - r, i, n stay 100% VIVID HOT PINK / ROYAL BLUE / CRIMSON RED
+        //   - G, l, f, d stay CRISP BRIGHT SILVER / WHITE
+        // And the outer sticker border uses a 3D glossy Shape Burst gradient stroke + deep rim lip!
         doc.activeLayer = textLayer;
         var desc = new ActionDescriptor();
         var ref = new ActionReference();
@@ -199,65 +241,37 @@
         var lefx = new ActionDescriptor();
         lefx.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
 
-        // 1. Subtle crisp edge Bevel & Emboss (keeps letter faces FLAT & graphic like reference!)
+        // 1. Subtle crisp edge Bevel & Emboss (keeps letter faces FLAT & crisp like reference)
         var ebbl = new ActionDescriptor();
         ebbl.putBoolean(cTID("enab"), true);
         ebbl.putEnumerated(cTID("bvlS"), cTID("BESl"), cTID("InrB"));
         ebbl.putEnumerated(cTID("bvlT"), cTID("bvlT"), cTID("SfBL"));
         ebbl.putEnumerated(cTID("bvlD"), cTID("BESs"), cTID("In  "));
-        ebbl.putUnitDouble(cTID("srgR"), cTID("#Prc"), 75.0);
-        ebbl.putUnitDouble(cTID("blur"), cTID("#Pxl"), 4.0);
+        ebbl.putUnitDouble(cTID("srgR"), cTID("#Prc"), 85.0);
+        ebbl.putUnitDouble(cTID("blur"), cTID("#Pxl"), 5.0);
         ebbl.putUnitDouble(cTID("Sftn"), cTID("#Pxl"), 0.0);
         ebbl.putBoolean(cTID("uglg"), false);
         ebbl.putUnitDouble(cTID("lagl"), cTID("#Ang"), 120.0);
-        ebbl.putUnitDouble(cTID("Lald"), cTID("#Ang"), 38.0);
+        ebbl.putUnitDouble(cTID("Lald"), cTID("#Ang"), 36.0);
         ebbl.putEnumerated(cTID("hglM"), cTID("BlnM"), cTID("Scrn"));
         ebbl.putObject(cTID("hglC"), cTID("RGBC"), POD_PS.makeRgbDesc(255, 255, 255));
-        ebbl.putUnitDouble(cTID("hglO"), cTID("#Prc"), 32.0);
+        ebbl.putUnitDouble(cTID("hglO"), cTID("#Prc"), 42.0);
         ebbl.putEnumerated(cTID("sdwM"), cTID("BlnM"), cTID("Mltp"));
         ebbl.putObject(cTID("sdwC"), cTID("RGBC"), POD_PS.makeRgbDesc(0, 0, 0));
-        ebbl.putUnitDouble(cTID("sdwO"), cTID("#Prc"), 38.0);
+        ebbl.putUnitDouble(cTID("sdwO"), cTID("#Prc"), 45.0);
         lefx.putObject(cTID("ebbl"), cTID("ebbl"), ebbl);
 
-        // 2. Brushed Diagonal Silver Chrome Gradient Overlay in MULTIPLY mode!
-        //    (PURE #FFFFFF leaves vivid pink/blue/red untouched; #848892 paints sleek chrome bands
-        //     on Silver/White letters while Jet Black stays 100% pure pitch black!)
-        var grfl = new ActionDescriptor();
-        grfl.putBoolean(cTID("enab"), true);
-        grfl.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("Mltp"));
-        grfl.putUnitDouble(cTID("Opct"), cTID("#Prc"), 44.0);
-        var grad = new ActionDescriptor();
-        grad.putString(cTID("Nm  "), "Y2K Chrome Multiply");
-        grad.putEnumerated(cTID("GrdF"), cTID("GrdF"), cTID("CstS"));
-        grad.putDouble(cTID("Intr"), 4096.0);
-
-        var clrs = new ActionList();
-        clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 0));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(175, 178, 186, 1100));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 1850));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(112, 116, 126, 2550));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 3250));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(208, 210, 218, 4096));
-        grad.putList(cTID("Clrs"), clrs);
-
-        var trns = new ActionList();
-        trns.putObject(cTID("TrnS"), makeTransparencyStop(100.0, 0));
-        trns.putObject(cTID("TrnS"), makeTransparencyStop(100.0, 4096));
-        grad.putList(cTID("Trns"), trns);
-
-        grfl.putObject(cTID("Grad"), cTID("Grdn"), grad);
-        grfl.putUnitDouble(cTID("Angl"), cTID("#Ang"), 126.0);
-        grfl.putEnumerated(cTID("Type"), cTID("GrdT"), cTID("Lnr "));
-        grfl.putBoolean(cTID("Rvrs"), false);
-        grfl.putBoolean(cTID("Algn"), true);
-        grfl.putUnitDouble(cTID("Scl "), cTID("#Prc"), 115.0);
-        lefx.putObject(cTID("GrFl"), cTID("GrFl"), grfl);
-
-        // 3. Tight crisp Triple OUTSIDE Strokes (White 14px -> Jet Black 42px -> Vivid Colorway 88px)
+        // 2. Stacked 4-layer OUTSIDE Sticker Strokes (Photoshop FrFXMulti):
+        //    Inner -> Outer:
+        //      16 px Crisp Pure White rim
+        //      44 px Solid Jet Black (#020203) linking outline
+        //      88 px 3D Glossy Rounded Colorway Bevel (Shape Burst gradient!)
+        //      96 px Deep Berry/Navy/Crimson outer contour lip for plump sculpted edge!
         var frfxMulti = new ActionList();
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(14.0, [252, 252, 255]));
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(42.0, [2, 2, 3]));
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(88.0, cw.stroke));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(16.0, [255, 255, 255]));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(44.0, [2, 2, 3]));
+        frfxMulti.putObject(cTID("FrFX"), makeGradientStrokeDesc(88.0, cw.deep, cw.primary, cw.bright));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(96.0, cw.deep));
         lefx.putList(sTID("frameFXMulti"), frfxMulti);
 
         desc.putObject(cTID("T   "), cTID("Lefx"), lefx);
