@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "archetype": "bootleg_shirt",
+  "project_id": "2026-12-28_seller_i-heart-my-girlfriend-chrome",
+  "canvas": {
+    "width": 4500,
+    "height": 5400,
+    "dpi": 300,
+    "mode": "RGB",
+    "background": "transparent"
+  },
+  "layers": [
+    {
+      "kind": "png",
+      "layer_name": "Preview_White_Solid",
+      "visible": false
+    },
+    {
+      "kind": "photo_group",
+      "name": "Khung Ảnh Tim",
+      "demo_box": { "x_ratio": 0.25, "y_ratio": 0.16, "w_ratio": 0.56, "h_ratio": 0.45 },
+      "demo_visible": true,
+      "bottom_fade_mask": false
+    },
+    {
+      "kind": "png",
+      "layer_name": "Heart_Chrome_Tube",
+      "visible": true
+    },
+    {
+      "kind": "png",
+      "layer_name": "Fixed_I_My_Artwork",
+      "visible": true
+    },
+    {
+      "kind": "text_group",
+      "group_name": "CUSTOM TEXT",
+      "items": [
+        {
+          "layer_name": "CUSTOM TEXT (Below)",
+          "contents": "Girlfriend",
+          "x_ratio": 0.50,
+          "y_ratio": 0.72
+        }
+      ]
+    },
+    {
+      "kind": "png",
+      "layer_name": "Chrome_Stars_Set",
+      "visible": true
+    },
+    {
+      "kind": "png",
+      "layer_name": "Sparkles_Lens_Flares",
+      "visible": true
+    }
+  ],
+  "variants": [
+    { "id": "1", "filename": "1.psd", "label": "Hot Pink" },
+    { "id": "2", "filename": "2.psd", "label": "Royal Blue" },
+    { "id": "3", "filename": "3.psd", "label": "Crimson Red" },
+    { "id": "4", "filename": "4.psd", "label": "Silver Chrome" }
+  ]
+}
