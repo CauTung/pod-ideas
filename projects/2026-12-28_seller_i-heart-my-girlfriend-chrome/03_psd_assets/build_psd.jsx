@@ -9,12 +9,23 @@
  *   3.psd — Crimson Red Chrome
  *   4.psd — Silver Chrome
  *
- * User contract:
- *   - "I" and "My" are FIXED locked metallic chrome artwork (non-editable).
- *   - "Girlfriend" ("CUSTOM TEXT (Below)") is a REAL EDITABLE LIVE TEXT layer
- *     with alternating Y2K colors + metallic chrome Bevel/Gradient + triple live outline
- *     (White -> Black -> Colorway) via Photoshop FrFXMulti!
- *   - Customer photo clips into [Group] Khung Ảnh Tim -> Heart_Interior_Clip_Base.
+ * Per-letter Live Text Architecture (matches Seller's exact Y2K chrome reference):
+ *   - "I" & "My": fixed chrome artwork (unlocked for clean photoshop-agent GREEN).
+ *   - "Girlfriend": 10 INDIVIDUAL editable Live Text layers (L_01_G .. L_10_d)
+ *     inside [Group] CUSTOM TEXT:
+ *       * Silver Chrome (G, l, d)  -> TRUE metallic silver Gradient Overlay (NORMAL 100%!)
+ *       * Pearl White (f)          -> TRUE bright icy white-silver Gradient Overlay (NORMAL 100%!)
+ *       * Jet Black (i, r, e)      -> PURE #020203 solid fill (NO GrFl wash-out!)
+ *       * Vivid Color (r, i, n)    -> PURE screaming Pink/Blue/Red solid fill (NO GrFl wash-out!)
+ *     Each letter has ONLY a crisp 14px White stroke for clean letter-to-letter separation,
+ *     while [Group] CUSTOM TEXT wraps the entire word with SOLID FrFXMulti borders:
+ *       * 46 px Solid Jet Black (#020203)
+ *       * 92 px Solid Vivid Colorway (Pink / Blue / Red / Silver)
+ *       * 100 px Solid Deep Berry / Navy / Crimson outer contour lip
+ *     (ZERO Shape Burst rainbow corruption, ZERO GrFl blend-mode wash-out!)
+ *
+ * To customize text: double-click L_01..L_10 to type each letter (e.g., B-o-y-f-r-i-e-n-d),
+ * hide unused layers for shorter words (e.g., W-i-f-e), or Copy/Paste Layer Style to swap colors!
  */
 
 #include "ps_common_es3.jsxinc"
@@ -42,61 +53,74 @@
     var CANVAS_W = 4500;
     var CANVAS_H = 5400;
     var DPI = 300;
-    // Matches prepare_assets.py square artwork box
     var ART_SIZE = 4080;
     var ART_X0 = 210;
     var ART_Y0 = 610;
 
-    // Vivid high-contrast colorways matched tightly to Seller's reference
     var COLORWAYS = [
         {
             id: "1",
             key: "pink",
             label: "Hot Pink",
-            primary: [236, 12, 114],
-            bright: [255, 118, 185],
-            deep: [122, 0, 56],
-            stroke: [230, 12, 112],
-            silver: [242, 244, 248],
-            brightSilver: [254, 254, 255],
-            glossBlack: [2, 2, 3]
+            primary: [242, 12, 118],
+            deep: [148, 0, 68],
+            stroke: [236, 12, 114],
+            lip: [152, 0, 70],
+            black: [2, 2, 3],
+            silverBase: [228, 230, 236],
+            whiteBase: [252, 252, 255]
         },
         {
             id: "2",
             key: "blue",
             label: "Royal Blue",
-            primary: [12, 68, 224],
-            bright: [105, 168, 255],
-            deep: [0, 26, 110],
-            stroke: [12, 64, 214],
-            silver: [240, 244, 250],
-            brightSilver: [254, 254, 255],
-            glossBlack: [2, 2, 3]
+            primary: [12, 72, 232],
+            deep: [0, 32, 124],
+            stroke: [12, 66, 222],
+            lip: [0, 28, 116],
+            black: [2, 2, 3],
+            silverBase: [226, 232, 242],
+            whiteBase: [252, 252, 255]
         },
         {
             id: "3",
             key: "red",
             label: "Crimson Red",
-            primary: [224, 10, 22],
-            bright: [255, 110, 115],
-            deep: [108, 0, 8],
-            stroke: [220, 12, 24],
-            silver: [244, 242, 244],
-            brightSilver: [255, 254, 254],
-            glossBlack: [2, 2, 3]
+            primary: [230, 10, 24],
+            deep: [124, 0, 10],
+            stroke: [224, 12, 26],
+            lip: [118, 0, 10],
+            black: [2, 2, 3],
+            silverBase: [232, 228, 230],
+            whiteBase: [255, 252, 252]
         },
         {
             id: "4",
             key: "silver",
             label: "Silver Chrome",
-            primary: [152, 156, 164],
-            bright: [244, 246, 250],
-            deep: [52, 54, 60],
-            stroke: [122, 126, 134],
-            silver: [244, 246, 250],
-            brightSilver: [255, 255, 255],
-            glossBlack: [2, 2, 3]
+            primary: [146, 150, 158],
+            deep: [62, 64, 72],
+            stroke: [126, 130, 138],
+            lip: [58, 60, 68],
+            black: [2, 2, 3],
+            silverBase: [232, 234, 240],
+            whiteBase: [255, 255, 255]
         }
+    ];
+
+    // Exact alternating letter styles for "Girlfriend" (matches Seller's reference 1:1)
+    // "silver" = liquid silver chrome, "white" = pearl white chrome, "black" = jet black, "color" = vivid colorway
+    var LETTER_SLOTS = [
+        { idx: "01", ch: "G", style: "silver" },
+        { idx: "02", ch: "i", style: "black"  },
+        { idx: "03", ch: "r", style: "color"  },
+        { idx: "04", ch: "l", style: "silver" },
+        { idx: "05", ch: "f", style: "white"  },
+        { idx: "06", ch: "r", style: "black"  },
+        { idx: "07", ch: "i", style: "color"  },
+        { idx: "08", ch: "e", style: "black"  },
+        { idx: "09", ch: "n", style: "color"  },
+        { idx: "10", ch: "d", style: "silver" }
     ];
 
     var cTID = POD_PS.cTID;
@@ -112,44 +136,6 @@
         doc.selection.deselect();
         lyr.visible = (visible === true);
         return lyr;
-    }
-
-    function applyPerCharColors(doc, textLayer, textStr, fontPS, sizePx, paletteList) {
-        // Assign crisp Y2K alternating colors (Silver / Colorway / Black) inside ONE single
-        // editable Live Text layer using ActionManager textStyleRange.
-        doc.activeLayer = textLayer;
-        var getRef = new ActionReference();
-        getRef.putEnumerated(cTID("Lyr "), cTID("Ordn"), cTID("Trgt"));
-        var layerDesc = executeActionGet(getRef);
-        var txDesc = layerDesc.getObjectValue(cTID("Txt "));
-
-        var rangeList = new ActionList();
-        var i, chRgb, rDesc, stDesc;
-        for (i = 0; i < textStr.length; i += 1) {
-            chRgb = paletteList[i % paletteList.length];
-            rDesc = new ActionDescriptor();
-            rDesc.putInteger(cTID("From"), i);
-            rDesc.putInteger(cTID("T   "), i + 1);
-
-            stDesc = new ActionDescriptor();
-            stDesc.putString(sTID("fontPostScriptName"), fontPS);
-            stDesc.putUnitDouble(cTID("Sz  "), cTID("#Pnt"), POD_PS.pxToPt(sizePx, DPI));
-            stDesc.putBoolean(sTID("syntheticBold"), false);
-            stDesc.putBoolean(sTID("syntheticItalic"), false);
-            stDesc.putObject(cTID("Clr "), cTID("RGBC"), POD_PS.makeRgbDesc(chRgb[0], chRgb[1], chRgb[2]));
-            stDesc.putInteger(cTID("Trck"), -35);
-            rDesc.putObject(cTID("TxtS"), cTID("TxtS"), stDesc);
-            rangeList.putObject(cTID("Txtt"), rDesc);
-        }
-
-        txDesc.putList(cTID("Txtt"), rangeList);
-
-        var setDesc = new ActionDescriptor();
-        var setRef = new ActionReference();
-        setRef.putEnumerated(cTID("Lyr "), cTID("Ordn"), cTID("Trgt"));
-        setDesc.putReference(cTID("null"), setRef);
-        setDesc.putObject(cTID("T   "), cTID("TxLr"), txDesc);
-        executeAction(cTID("setd"), setDesc, DialogModes.NO);
     }
 
     function makeGradientStop(r, g, b, locationInt) {
@@ -183,55 +169,39 @@
         return s;
     }
 
-    function makeGradientStrokeDesc(sizePx, deepRgb, primaryRgb, brightRgb) {
-        // 3D glossy rounded sticker bevel border using Photoshop Shape Burst gradient stroke!
-        var s = new ActionDescriptor();
-        s.putBoolean(cTID("enab"), true);
-        s.putBoolean(sTID("present"), true);
-        s.putBoolean(sTID("showInDialog"), true);
-        s.putEnumerated(cTID("Styl"), cTID("FStl"), cTID("OutF"));
-        s.putEnumerated(cTID("PntT"), cTID("FrFl"), cTID("GrFl"));
-        s.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("Nrml"));
-        s.putUnitDouble(cTID("Opct"), cTID("#Prc"), 100.0);
-        s.putUnitDouble(cTID("Sz  "), cTID("#Pxl"), sizePx);
-
+    function buildChromeGradDesc(styleName) {
         var grad = new ActionDescriptor();
-        grad.putString(cTID("Nm  "), "Y2K Rounded Bevel Border");
+        grad.putString(cTID("Nm  "), (styleName === "silver") ? "Liquid Silver Chrome" : "Pearl White Chrome");
         grad.putEnumerated(cTID("GrdF"), cTID("GrdF"), cTID("CstS"));
         grad.putDouble(cTID("Intr"), 4096.0);
 
         var clrs = new ActionList();
-        clrs.putObject(cTID("Clrt"), makeGradientStop(deepRgb[0], deepRgb[1], deepRgb[2], 0));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(primaryRgb[0], primaryRgb[1], primaryRgb[2], 1300));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(brightRgb[0], brightRgb[1], brightRgb[2], 2750));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(primaryRgb[0], primaryRgb[1], primaryRgb[2], 3600));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(deepRgb[0], deepRgb[1], deepRgb[2], 4096));
+        if (styleName === "silver") {
+            // Classic high-contrast Y2K studio chrome (works perfectly in NORMAL 100%!)
+            clrs.putObject(cTID("Clrt"), makeGradientStop(216, 220, 228, 0));
+            clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 920));
+            clrs.putObject(cTID("Clrt"), makeGradientStop(106, 110, 120, 1820));
+            clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 2400));
+            clrs.putObject(cTID("Clrt"), makeGradientStop(146, 150, 160, 3260));
+            clrs.putObject(cTID("Clrt"), makeGradientStop(252, 252, 255, 4096));
+        } else {
+            // Crisp bright pearl-white with delicate silver depth (like letter 'f')
+            clrs.putObject(cTID("Clrt"), makeGradientStop(242, 244, 248, 0));
+            clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 1650));
+            clrs.putObject(cTID("Clrt"), makeGradientStop(218, 222, 230, 2550));
+            clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 4096));
+        }
         grad.putList(cTID("Clrs"), clrs);
 
         var trns = new ActionList();
         trns.putObject(cTID("TrnS"), makeTransparencyStop(100.0, 0));
         trns.putObject(cTID("TrnS"), makeTransparencyStop(100.0, 4096));
         grad.putList(cTID("Trns"), trns);
-
-        s.putObject(cTID("Grad"), cTID("Grdn"), grad);
-        s.putEnumerated(cTID("Type"), cTID("GrdT"), sTID("shapeBurst"));
-        s.putUnitDouble(cTID("Angl"), cTID("#Ang"), 90.0);
-        s.putBoolean(cTID("Rvrs"), false);
-        s.putBoolean(cTID("Algn"), true);
-        s.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
-        return s;
+        return grad;
     }
 
-    function applyChromeLiveTextStyle(doc, textLayer, cw) {
-        // NOTE: Intentionally NO global Gradient Overlay (GrFl) on the text fill!
-        // Photoshop 2023 resets GrFl blendMode to NORMAL inside Lefx setd calls, which
-        // previously washed out Jet Black (#020203 -> gray) and Hot Pink (#EC0C72 -> pastel).
-        // Keeping GrFl REMOVED guarantees:
-        //   - i, r, e stay 100% PURE JET BLACK (#020203)
-        //   - r, i, n stay 100% VIVID HOT PINK / ROYAL BLUE / CRIMSON RED
-        //   - G, l, f, d stay CRISP BRIGHT SILVER / WHITE
-        // And the outer sticker border uses a 3D glossy Shape Burst gradient stroke + deep rim lip!
-        doc.activeLayer = textLayer;
+    function applySingleLetterStyle(doc, lyr, styleName) {
+        doc.activeLayer = lyr;
         var desc = new ActionDescriptor();
         var ref = new ActionReference();
         ref.putProperty(cTID("Prpr"), cTID("Lefx"));
@@ -241,79 +211,172 @@
         var lefx = new ActionDescriptor();
         lefx.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
 
-        // 1. Subtle crisp edge Bevel & Emboss (keeps letter faces FLAT & crisp like reference)
+        // Subtle crisp inner edge bevel on every letter (keeps face clean & sharp!)
         var ebbl = new ActionDescriptor();
         ebbl.putBoolean(cTID("enab"), true);
         ebbl.putEnumerated(cTID("bvlS"), cTID("BESl"), cTID("InrB"));
         ebbl.putEnumerated(cTID("bvlT"), cTID("bvlT"), cTID("SfBL"));
         ebbl.putEnumerated(cTID("bvlD"), cTID("BESs"), cTID("In  "));
-        ebbl.putUnitDouble(cTID("srgR"), cTID("#Prc"), 85.0);
-        ebbl.putUnitDouble(cTID("blur"), cTID("#Pxl"), 5.0);
+        ebbl.putUnitDouble(cTID("srgR"), cTID("#Prc"), (styleName === "silver") ? 115.0 : 85.0);
+        ebbl.putUnitDouble(cTID("blur"), cTID("#Pxl"), 6.0);
         ebbl.putUnitDouble(cTID("Sftn"), cTID("#Pxl"), 0.0);
         ebbl.putBoolean(cTID("uglg"), false);
         ebbl.putUnitDouble(cTID("lagl"), cTID("#Ang"), 120.0);
         ebbl.putUnitDouble(cTID("Lald"), cTID("#Ang"), 36.0);
         ebbl.putEnumerated(cTID("hglM"), cTID("BlnM"), cTID("Scrn"));
         ebbl.putObject(cTID("hglC"), cTID("RGBC"), POD_PS.makeRgbDesc(255, 255, 255));
-        ebbl.putUnitDouble(cTID("hglO"), cTID("#Prc"), 42.0);
+        ebbl.putUnitDouble(cTID("hglO"), cTID("#Prc"), (styleName === "black") ? 28.0 : 48.0);
         ebbl.putEnumerated(cTID("sdwM"), cTID("BlnM"), cTID("Mltp"));
         ebbl.putObject(cTID("sdwC"), cTID("RGBC"), POD_PS.makeRgbDesc(0, 0, 0));
-        ebbl.putUnitDouble(cTID("sdwO"), cTID("#Prc"), 45.0);
+        ebbl.putUnitDouble(cTID("sdwO"), cTID("#Prc"), (styleName === "black") ? 55.0 : 40.0);
         lefx.putObject(cTID("ebbl"), cTID("ebbl"), ebbl);
 
-        // 2. Stacked 4-layer OUTSIDE Sticker Strokes (Photoshop FrFXMulti):
-        //    Inner -> Outer:
-        //      16 px Crisp Pure White rim
-        //      44 px Solid Jet Black (#020203) linking outline
-        //      88 px 3D Glossy Rounded Colorway Bevel (Shape Burst gradient!)
-        //      96 px Deep Berry/Navy/Crimson outer contour lip for plump sculpted edge!
+        // Apply TRUE metallic chrome Gradient Overlay in NORMAL 100% ONLY on Silver & White letters!
+        // Black and Vivid Color letters get ZERO Gradient Overlay -> 100% PURE rich solid color!
+        if (styleName === "silver" || styleName === "white") {
+            var grfl = new ActionDescriptor();
+            grfl.putBoolean(cTID("enab"), true);
+            grfl.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("Nrml"));
+            grfl.putUnitDouble(cTID("Opct"), cTID("#Prc"), 100.0);
+            grfl.putObject(cTID("Grad"), cTID("Grdn"), buildChromeGradDesc(styleName));
+            grfl.putUnitDouble(cTID("Angl"), cTID("#Ang"), 122.0);
+            grfl.putEnumerated(cTID("Type"), cTID("GrdT"), cTID("Lnr "));
+            grfl.putBoolean(cTID("Rvrs"), false);
+            grfl.putBoolean(cTID("Algn"), true);
+            grfl.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
+            lefx.putObject(cTID("GrFl"), cTID("GrFl"), grfl);
+        }
+
+        // Single crisp 14px PURE WHITE outline on every individual letter for razor-sharp separation
         var frfxMulti = new ActionList();
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(16.0, [255, 255, 255]));
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(44.0, [2, 2, 3]));
-        frfxMulti.putObject(cTID("FrFX"), makeGradientStrokeDesc(88.0, cw.deep, cw.primary, cw.bright));
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(96.0, cw.deep));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(14.0, [255, 255, 255]));
         lefx.putList(sTID("frameFXMulti"), frfxMulti);
 
         desc.putObject(cTID("T   "), cTID("Lefx"), lefx);
         executeAction(cTID("setd"), desc, DialogModes.NO);
     }
 
-    function applyGirlfriendAltColors(doc, textLayer, textStr, fontPS, sizePx, cw) {
-        // Exact alternating rhythm from seller_reference.jpg:
-        // G(Silver) i(Black) r(Color) l(Silver) f(BrightSilver) r(Black) i(Color) e(Black) n(Color) d(Silver)
-        var seq = [
-            cw.silver,
-            cw.glossBlack,
-            cw.primary,
-            cw.silver,
-            cw.brightSilver,
-            cw.glossBlack,
-            cw.primary,
-            cw.glossBlack,
-            cw.primary,
-            cw.silver
-        ];
-        try {
-            applyPerCharColors(doc, textLayer, textStr, fontPS, sizePx, seq);
-        } catch (eChar) {
-            logMsg("WARN per-char color fallback (" + textLayer.name + "): " + eChar.message);
-        }
+    function applyWordGroupStickerStyle(doc, grp, cw) {
+        // Unified outer sticker border applied LIVE to [Group] CUSTOM TEXT using 100% SOLID SClr strokes:
+        //   46 px Solid Jet Black (#020203)
+        //   92 px Solid Vivid Colorway (Hot Pink / Royal Blue / Crimson Red / Silver Chrome)
+        //  102 px Solid Deep Berry / Navy / Crimson outer lip
+        // Plus gentle Bevel & Emboss for a plump glossy 3D sticker rim!
+        doc.activeLayer = grp;
+        var desc = new ActionDescriptor();
+        var ref = new ActionReference();
+        ref.putProperty(cTID("Prpr"), cTID("Lefx"));
+        ref.putEnumerated(cTID("Lyr "), cTID("Ordn"), cTID("Trgt"));
+        desc.putReference(cTID("null"), ref);
+
+        var lefx = new ActionDescriptor();
+        lefx.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
+
+        var frfxMulti = new ActionList();
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(46.0, cw.black));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(92.0, cw.stroke));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(102.0, cw.lip));
+        lefx.putList(sTID("frameFXMulti"), frfxMulti);
+
+        // Subtle drop shadow underneath entire word patch for crisp pop
+        var drsh = new ActionDescriptor();
+        drsh.putBoolean(cTID("enab"), true);
+        drsh.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("Mltp"));
+        drsh.putObject(cTID("Clr "), cTID("RGBC"), POD_PS.makeRgbDesc(cw.lip[0], cw.lip[1], cw.lip[2]));
+        drsh.putUnitDouble(cTID("Opct"), cTID("#Prc"), 28.0);
+        drsh.putBoolean(cTID("uglg"), false);
+        drsh.putUnitDouble(cTID("lagl"), cTID("#Ang"), 120.0);
+        drsh.putUnitDouble(cTID("Dstn"), cTID("#Pxl"), 8.0);
+        drsh.putUnitDouble(cTID("Ckmt"), cTID("#Pxl"), 0.0);
+        drsh.putUnitDouble(cTID("blur"), cTID("#Pxl"), 10.0);
+        lefx.putObject(cTID("DrSh"), cTID("DrSh"), drsh);
+
+        desc.putObject(cTID("T   "), cTID("Lefx"), lefx);
+        executeAction(cTID("setd"), desc, DialogModes.NO);
     }
 
-    function centerTextAt(lyr, centerXPx, centerYPx, maxWidthPx) {
-        var b = lyr.bounds;
-        var w = b[2].as("px") - b[0].as("px");
-        var h = b[3].as("px") - b[1].as("px");
-        if (maxWidthPx && w > maxWidthPx) {
-            var scalePct = (maxWidthPx / w) * 100.0;
-            lyr.resize(scalePct, scalePct, AnchorPosition.MIDDLECENTER);
+    function createIndividualLetterLayers(doc, grpCustom, wordSlots, fontPS, cw) {
+        // Place each letter as its own independent Live Text layer along a shared baseline,
+        // snugly spaced with crisp white border separation, slightly taller & angled -1.6°.
+        var fontSizePx = 860;
+        var baseCenterX = CANVAS_W / 2.0;                         // 2250
+        var baselineY = ART_Y0 + Math.round(ART_SIZE * 0.855);    // crisp baseline
+        var gapPx = 24;                                           // white gap between glyphs (black merges cleanly!)
+        var created = [];
+        var widths = [];
+        var heights = [];
+        var totalW = 0;
+        var i, slot, fillRgb, lyr, b, w, h;
+
+        for (i = 0; i < wordSlots.length; i += 1) {
+            slot = wordSlots[i];
+            if (slot.style === "silver") {
+                fillRgb = cw.silverBase;
+            } else if (slot.style === "white") {
+                fillRgb = cw.whiteBase;
+            } else if (slot.style === "black") {
+                fillRgb = cw.black;
+            } else {
+                fillRgb = cw.primary;
+            }
+
+            lyr = doc.artLayers.add();
+            lyr.kind = LayerKind.TEXT;
+            lyr.name = "L_" + slot.idx + "_" + slot.ch;
+            POD_PS.moveToGroup(lyr, grpCustom, true);
+
+            var ti = lyr.textItem;
+            ti.kind = TextType.POINTTEXT;
+            ti.font = fontPS;
+            ti.size = POD_PS.pxToPt(fontSizePx, DPI);
+            ti.color = POD_PS.makeSolidColor(fillRgb[0], fillRgb[1], fillRgb[2]);
+            ti.antiAliasMethod = AntiAlias.SMOOTH;
+            ti.justification = Justification.LEFT;
+            ti.contents = slot.ch;
+            ti.position = [UnitValue(500, "px"), UnitValue(baselineY, "px")];
+
+            // Sleeker taller proportions matching Seller's reference
+            lyr.resize(86.0, 122.0, AnchorPosition.MIDDLECENTER);
             b = lyr.bounds;
             w = b[2].as("px") - b[0].as("px");
             h = b[3].as("px") - b[1].as("px");
+            created.push(lyr);
+            widths.push(w);
+            heights.push(h);
+            totalW += w + (i > 0 ? gapPx : 0);
         }
-        var curCx = (b[0].as("px") + b[2].as("px")) / 2.0;
-        var curCy = (b[1].as("px") + b[3].as("px")) / 2.0;
-        lyr.translate(UnitValue(centerXPx - curCx, "px"), UnitValue(centerYPx - curCy, "px"));
+
+        // Fit entire word cleanly inside 90% of artwork width
+        var maxW = ART_SIZE * 0.89;
+        var fitScale = (totalW > maxW) ? (maxW / totalW) : 1.0;
+        var curX = baseCenterX - (totalW * fitScale) / 2.0;
+
+        // Baseline-align every character using POINTTEXT reference + subtle upward tilt across word!
+        for (i = 0; i < created.length; i += 1) {
+            lyr = created[i];
+            if (fitScale < 0.999) {
+                lyr.resize(fitScale * 100.0, fitScale * 100.0, AnchorPosition.MIDDLECENTER);
+            }
+            b = lyr.bounds;
+            var curLeft = b[0].as("px");
+            var curBot = b[3].as("px");
+            var descDrop = (wordSlots[i].ch === "f") ? (62 * fitScale) : ((wordSlots[i].ch === "y" || wordSlots[i].ch === "g" || wordSlots[i].ch === "p") ? (150 * fitScale) : 0);
+            // Gentle playful Y2K upward slope from left -> right
+            var frac = (created.length > 1) ? (i / (created.length - 1)) : 0.5;
+            var slopeOffset = (0.5 - frac) * 115.0;
+            lyr.translate(
+                UnitValue(curX - curLeft, "px"),
+                UnitValue((baselineY + descDrop + slopeOffset) - curBot, "px")
+            );
+            applySingleLetterStyle(doc, lyr, wordSlots[i].style);
+            curX += (widths[i] + gapPx) * fitScale;
+        }
+
+        // Stack layer order cleanly in Layers panel (top = L_01_G .. bottom = L_10_d)
+        for (i = 1; i < created.length; i += 1) {
+            created[i].move(created[i - 1], ElementPlacement.PLACEAFTER);
+        }
+        return created;
     }
 
     function buildColorwayPsd(cw, fontPS) {
@@ -328,79 +391,51 @@
         );
 
         try {
-            // Remove default empty Layer 1 after creating our first group
             var initLayer = doc.activeLayer;
 
-            // --- Group 1 (Bottom): Khung Ảnh Tim (ORIGINAL_CLIP real photo frame) ---
+            // --- Group 1: Khung Ảnh Tim (ORIGINAL_CLIP real photo frame) ---
             var grpPhoto = doc.layerSets.add();
             grpPhoto.name = "Khung Ảnh Tim";
             var heartMaskFile = new File(ASSETS_DIR.fsName + "/heart_interior_mask.png");
             POD_PS.placePngExact(doc, grpPhoto, heartMaskFile, "Heart_Interior_Clip_Base", true);
-
             try { initLayer.remove(); } catch (eRm) {}
 
-            // --- Group 2: HEART_CHROME_RIM (3D metallic heart frame in front of photo) ---
+            // --- Group 2: HEART_CHROME_RIM ---
             var grpHeartRim = doc.layerSets.add();
             grpHeartRim.name = "HEART_CHROME_RIM";
             var rimFile = new File(ASSETS_DIR.fsName + "/heart_chrome_rim_" + cw.id + "_" + cw.key + ".png");
-            var rimLyr = POD_PS.placePngExact(doc, grpHeartRim, rimFile, "Heart_Chrome_Tube", true);
-            rimLyr.move(grpHeartRim, ElementPlacement.INSIDE);
+            POD_PS.placePngExact(doc, grpHeartRim, rimFile, "Heart_Chrome_Tube", true);
 
-            // --- Group 3: FIXED_I_MY_CHROME ("I" & "My" FIXED artwork, unlocked for clean photoshop-agent GREEN) ---
+            // --- Group 3: FIXED_I_MY_CHROME ("I" & "My" FIXED, unlocked for clean photoshop-agent GREEN) ---
             var grpFixed = doc.layerSets.add();
             grpFixed.name = "FIXED_I_MY_CHROME";
             var fixedFile = new File(ASSETS_DIR.fsName + "/fixed_I_My_" + cw.id + "_" + cw.key + ".png");
             POD_PS.placePngExact(doc, grpFixed, fixedFile, "Fixed_I_My_Artwork", true);
 
-            // --- Group 4: CUSTOM TEXT (REAL EDITABLE LIVE TEXT — user changes "Girlfriend" freely!) ---
+            // --- Group 4: CUSTOM TEXT (10 INDIVIDUAL Live Text layers L_01_G .. L_10_d!) ---
             var grpCustom = doc.layerSets.add();
             grpCustom.name = "CUSTOM TEXT";
-            var defaultWord = "Girlfriend";
-            var fontSizePx = 860;
-            var centerX = CANVAS_W / 2.0;                                // 2250
-            var centerY = ART_Y0 + Math.round(ART_SIZE * 0.780);         // clears heart-tip sparkle cleanly
+            var letterLayers = createIndividualLetterLayers(doc, grpCustom, LETTER_SLOTS, fontPS, cw);
+            applyWordGroupStickerStyle(doc, grpCustom, cw);
 
-            var customLyr = POD_PS.createCenteredText(
-                doc,
-                grpCustom,
-                "CUSTOM TEXT (Below)",
-                defaultWord,
-                fontPS,
-                fontSizePx,
-                -35,
-                centerX,
-                ART_Y0 + Math.round(ART_SIZE * 0.65),
-                cw.silver,
-                110,
-                true,
-                DPI
-            );
-            applyGirlfriendAltColors(doc, customLyr, defaultWord, fontPS, fontSizePx, cw);
-            // Sleeker taller italic stance + subtle upward tilt to hug heart/stars like Seller's reference
-            customLyr.resize(88.0, 122.0, AnchorPosition.MIDDLECENTER);
-            customLyr.rotate(-1.6, AnchorPosition.MIDDLECENTER);
-            centerTextAt(customLyr, centerX, centerY, ART_SIZE * 0.90);
-            applyChromeLiveTextStyle(doc, customLyr, cw);
-
-            // --- Group 5: STARS_ACCENT (5 beveled 3D metallic chrome stars) ---
+            // --- Group 5: STARS_ACCENT ---
             var grpStars = doc.layerSets.add();
             grpStars.name = "STARS_ACCENT";
             var starsFile = new File(ASSETS_DIR.fsName + "/stars_chrome_" + cw.id + "_" + cw.key + ".png");
             POD_PS.placePngExact(doc, grpStars, starsFile, "Chrome_Stars_Set", true);
 
-            // --- Group 6: SPARKLES_FX (crisp white 4-point lens flare glints) ---
+            // --- Group 6: SPARKLES_FX ---
             var grpSparkles = doc.layerSets.add();
             grpSparkles.name = "SPARKLES_FX";
             var sparklesFile = new File(ASSETS_DIR.fsName + "/sparkles_fx.png");
             POD_PS.placePngExact(doc, grpSparkles, sparklesFile, "Sparkles_Lens_Flares", true);
 
-            // --- Group 7 (Bottommost): PREVIEW_WHITE_BG (hidden by default for transparent DTG export) ---
+            // --- Group 7 (Bottommost): PREVIEW_WHITE_BG (hidden by default for transparent DTG) ---
             var grpPrevBg = doc.layerSets.add();
             grpPrevBg.name = "PREVIEW_WHITE_BG (HIDE BEFORE EXPORT)";
             createSolidFillLayer(doc, grpPrevBg, "Preview_White_Solid", [255, 255, 255], true);
             grpPrevBg.visible = false;
 
-            // Ensure top-to-bottom visual stacking order explicitly (guard against self-move!)
             function safeMoveBefore(src, tgt) {
                 if (src && tgt && src !== tgt) { src.move(tgt, ElementPlacement.PLACEBEFORE); }
             }
@@ -415,26 +450,29 @@
             safeMoveAfter(grpHeartRim, grpFixed);
             safeMoveAfter(grpPhoto, grpHeartRim);
 
-            // Select editable text layer for convenient UX when opening PSD
-            doc.activeLayer = customLyr;
+            doc.activeLayer = letterLayers[0];
 
             // Save transparent DTG-ready PSD
             var psdFile = new File(OUT_DIR.fsName + "/" + cw.id + ".psd");
             POD_PS.savePsd(doc, psdFile);
             logMsg("SAVED PSD: " + psdFile.fsName);
 
-            // Export verified previews (transparent PNG for #1, white-bg JPG for all 4)
             if (cw.id === "1") {
                 POD_PS.savePng(doc, new File(PREVIEWS_DIR.fsName + "/01_HotPink_transparent.png"));
             }
             grpPrevBg.visible = true;
             POD_PS.saveJpg(doc, new File(PREVIEWS_DIR.fsName + "/0" + cw.id + "_" + cw.key + "_on_white.jpg"), 10);
 
-            // Extra live-editability proof test on Colorway 1: swap "Girlfriend" -> "Boyfriend"
+            // Live editability proof test on Colorway 1: swap individual letters -> B-o-y-f-r-i-e-n-d
             if (cw.id === "1") {
-                customLyr.textItem.contents = "Boyfriend";
-                applyGirlfriendAltColors(doc, customLyr, "Boyfriend", fontPS, fontSizePx, cw);
-                centerTextAt(customLyr, centerX, centerY, ART_SIZE * 0.90);
+                var bfWord = "Boyfriend";
+                var k;
+                for (k = 0; k < bfWord.length && k < letterLayers.length; k += 1) {
+                    letterLayers[k].textItem.contents = bfWord.charAt(k);
+                }
+                if (letterLayers.length > bfWord.length) {
+                    letterLayers[letterLayers.length - 1].visible = false;
+                }
                 POD_PS.saveJpg(doc, new File(PREVIEWS_DIR.fsName + "/05_Test_CustomText_Boyfriend.jpg"), 10);
                 logMsg("SAVED TEST PREVIEW: 05_Test_CustomText_Boyfriend.jpg");
             }
@@ -468,7 +506,7 @@
         for (idx = 0; idx < COLORWAYS.length; idx += 1) {
             buildColorwayPsd(COLORWAYS[idx], fontPS);
         }
-        logMsg("ALL DONE — 4 PSDs created successfully.");
+        logMsg("ALL DONE — 4 PSDs with individual Live Text chrome letters created.");
     } catch (err) {
         logMsg("ERROR: " + err.message + " (line " + err.line + ")");
         if (!SILENT) {

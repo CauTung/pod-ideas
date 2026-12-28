@@ -32,11 +32,20 @@ Cây layer từ trên xuống dưới trong mỗi file:
 │   └── Sparkles_Lens_Flares
 ├── [Group] STARS_ACCENT                         # (Bật) 5 ngôi sao bevel 3D chrome + viền sticker
 │   └── Chrome_Stars_Set
-├── [Group] CUSTOM TEXT                          # (Bật) DÒNG CHỮ TUỲ CHỈNH ĐƯỢC!
-│   └── [Text] CUSTOM TEXT (Below)               # Live Text thật (font Georgia-BoldItalic, scale 88%x122%, nghiêng -1.6°)
-│                                                # Nội dung mặc định: "Girlfriend"
-│                                                # Màu xen kẽ chuẩn gốc (Bạc/Đen tuyền/Màu rực) + Multiply Chrome
-│                                                # + Bevel phẳng sắc nét (4px) + Viền kép 3 lớp live (14/42/88px) qua FrFXMulti
+├── [Group] CUSTOM TEXT                          # (Bật) 10 LAYER CHỮ RIÊNG LẺ + viền sticker liền khối 3 lớp SOLID!
+│   │                                            #   - 46 px Đen tuyền (#020203)
+│   │                                            #   - 92 px Màu rực (Hồng / Xanh / Đỏ / Bạc)
+│   │                                            #   - 102 px Mép màu đậm (Deep Lip) + bóng đổ nhẹ tạo độ nổi 3D
+│   ├── L_01_G   [Live Text]                     # Liquid Silver Chrome (GrFl NORMAL 100%) + viền Trắng 14px
+│   ├── L_02_i   [Live Text]                     # Jet Black #020203 (KHÔNG GrFl) + viền Trắng 14px
+│   ├── L_03_r   [Live Text]                     # Vivid Colorway (KHÔNG GrFl) + viền Trắng 14px
+│   ├── L_04_l   [Live Text]                     # Liquid Silver Chrome + viền Trắng 14px
+│   ├── L_05_f   [Live Text]                     # Pearl White Chrome + viền Trắng 14px
+│   ├── L_06_r   [Live Text]                     # Jet Black #020203 + viền Trắng 14px
+│   ├── L_07_i   [Live Text]                     # Vivid Colorway + viền Trắng 14px
+│   ├── L_08_e   [Live Text]                     # Jet Black #020203 + viền Trắng 14px
+│   ├── L_09_n   [Live Text]                     # Vivid Colorway + viền Trắng 14px
+│   └── L_10_d   [Live Text]                     # Liquid Silver Chrome + viền Trắng 14px
 ├── [Group] FIXED_I_MY_CHROME                    # (Bật) DÒNG "I" & "My" CỐ ĐỊNH
 │   └── Fixed_I_My_Artwork                       # (Không khoá để photoshop-agent chạy sạch 0 cảnh báo; không phải TypeLayer)
 ├── [Group] HEART_CHROME_RIM                     # (Bật) Viền tim ống 3D chrome (nằm TRÊN ảnh khách)
@@ -47,7 +56,7 @@ Cây layer từ trên xuống dưới trong mỗi file:
     └── Preview_White_Solid
 ```
 
-> **Cách tự đổi chữ `Girlfriend` trong Photoshop:** Chọn layer **`CUSTOM TEXT (Below)`** → công cụ `T` → gõ từ mới (`Boyfriend`, `Wife`, `Husband`, `Mom`, `Bestie`...). Toàn bộ bóng bevel, gradient chrome và viền kép 3 lớp **Trắng → Đen → Màu** tự ôm theo chữ mới! *(Lưu ý: nếu muốn đổi màu xen kẽ từng chữ cái khi số ký tự khác `"Girlfriend"`, quét chọn từng chữ rồi đổi màu fill ngay trên Text layer).*
+> **Cách tự đổi chữ custom trong Photoshop:** Mở group **`CUSTOM TEXT`** → double-click từng layer **`L_01_G`..`L_10_d`** để điền chữ cái mới (ví dụ `B`, `o`, `y`, `f`, `r`, `i`, `e`, `n`, `d` — ẩn bớt các layer thừa nếu từ ngắn như `Wife`, `Mom`, `Dad`). Muốn đổi kiểu màu của chữ nào chỉ cần chuột phải → **`Copy Layer Style`** từ 1 chữ Bạc/Đen/Màu rồi **`Paste Layer Style`**! Viền **Đen / Màu / Deep Lip** ở ngoài group sẽ tự động ôm theo liền khối.
 
 > **Cách chèn ảnh khách vào khung tim:** Đặt ảnh khách vào trong group **`Khung Ảnh Tim`**, nằm **ngay phía trên** `Heart_Interior_Clip_Base`, rồi nhấn `Ctrl+Alt+G` (`Create Clipping Mask`). Ảnh tự lọt khít dưới viền ống chrome không hở khe trắng!
 
