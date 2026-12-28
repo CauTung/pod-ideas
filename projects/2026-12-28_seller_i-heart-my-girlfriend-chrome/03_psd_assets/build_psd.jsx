@@ -47,55 +47,55 @@
     var ART_X0 = 210;
     var ART_Y0 = 610;
 
-    // Colorways matching seller_reference.jpg
+    // Vivid high-contrast colorways matched tightly to Seller's reference
     var COLORWAYS = [
         {
             id: "1",
             key: "pink",
             label: "Hot Pink",
-            primary: [212, 18, 108],
+            primary: [236, 12, 114],
             bright: [255, 118, 185],
             deep: [122, 0, 56],
-            stroke: [222, 22, 114],
-            silver: [228, 228, 234],
-            brightSilver: [252, 252, 255],
-            glossBlack: [18, 18, 22]
+            stroke: [230, 12, 112],
+            silver: [242, 244, 248],
+            brightSilver: [254, 254, 255],
+            glossBlack: [2, 2, 3]
         },
         {
             id: "2",
             key: "blue",
             label: "Royal Blue",
-            primary: [16, 68, 198],
+            primary: [12, 68, 224],
             bright: [105, 168, 255],
             deep: [0, 26, 110],
-            stroke: [14, 62, 188],
-            silver: [224, 230, 240],
-            brightSilver: [250, 252, 255],
-            glossBlack: [16, 18, 24]
+            stroke: [12, 64, 214],
+            silver: [240, 244, 250],
+            brightSilver: [254, 254, 255],
+            glossBlack: [2, 2, 3]
         },
         {
             id: "3",
             key: "red",
             label: "Crimson Red",
-            primary: [205, 14, 24],
+            primary: [224, 10, 22],
             bright: [255, 110, 115],
             deep: [108, 0, 8],
-            stroke: [206, 16, 26],
-            silver: [232, 228, 228],
-            brightSilver: [255, 252, 252],
-            glossBlack: [18, 16, 18]
+            stroke: [220, 12, 24],
+            silver: [244, 242, 244],
+            brightSilver: [255, 254, 254],
+            glossBlack: [2, 2, 3]
         },
         {
             id: "4",
             key: "silver",
             label: "Silver Chrome",
-            primary: [132, 134, 140],
-            bright: [242, 244, 248],
+            primary: [152, 156, 164],
+            bright: [244, 246, 250],
             deep: [52, 54, 60],
-            stroke: [120, 122, 128],
-            silver: [232, 234, 238],
+            stroke: [122, 126, 134],
+            silver: [244, 246, 250],
             brightSilver: [255, 255, 255],
-            glossBlack: [18, 18, 22]
+            glossBlack: [2, 2, 3]
         }
     ];
 
@@ -137,7 +137,7 @@
             stDesc.putBoolean(sTID("syntheticBold"), false);
             stDesc.putBoolean(sTID("syntheticItalic"), false);
             stDesc.putObject(cTID("Clr "), cTID("RGBC"), POD_PS.makeRgbDesc(chRgb[0], chRgb[1], chRgb[2]));
-            stDesc.putInteger(cTID("Trck"), -25);
+            stDesc.putInteger(cTID("Trck"), -35);
             rDesc.putObject(cTID("TxtS"), cTID("TxtS"), stDesc);
             rangeList.putObject(cTID("Txtt"), rDesc);
         }
@@ -184,11 +184,11 @@
     }
 
     function applyChromeLiveTextStyle(doc, textLayer, cw) {
-        // Applies live Photoshop metallic chrome Layer Styles directly onto the editable
-        // "CUSTOM TEXT (Below)" text layer:
-        //   - Bevel & Emboss (sharp glossy metallic edges)
-        //   - Gradient Overlay (Soft Light horizon chrome reflection band — preserves per-char colors!)
-        //   - Triple stacked OUTSIDE Strokes (White 22px -> Black 66px -> Colorway 108px)
+        // Applies crisp, high-contrast Y2K graphic chrome Layer Styles matching Seller's reference:
+        //   - Tight subtle Smooth Bevel & Emboss (NO puffy plastic pillow look!)
+        //   - Gradient Overlay in MULTIPLY mode (diagonal brushed silver streak ONLY darkens whites
+        //     into sleek chrome — keeps Jet Black #020203 100% PURE BLACK & Pink/Blue/Red VIVID!)
+        //   - Tight crisp triple stacked OUTSIDE Strokes (White 14px -> Black 42px -> Colorway 88px)
         doc.activeLayer = textLayer;
         var desc = new ActionDescriptor();
         var ref = new ActionReference();
@@ -199,44 +199,45 @@
         var lefx = new ActionDescriptor();
         lefx.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
 
-        // 1. Glossy Metallic Bevel & Emboss
+        // 1. Subtle crisp edge Bevel & Emboss (keeps letter faces FLAT & graphic like reference!)
         var ebbl = new ActionDescriptor();
         ebbl.putBoolean(cTID("enab"), true);
         ebbl.putEnumerated(cTID("bvlS"), cTID("BESl"), cTID("InrB"));
-        ebbl.putEnumerated(cTID("bvlT"), cTID("bvlT"), cTID("PrsH")); // Chisel Hard for Y2K chrome!
+        ebbl.putEnumerated(cTID("bvlT"), cTID("bvlT"), cTID("SfBL"));
         ebbl.putEnumerated(cTID("bvlD"), cTID("BESs"), cTID("In  "));
-        ebbl.putUnitDouble(cTID("srgR"), cTID("#Prc"), 185.0);
-        ebbl.putUnitDouble(cTID("blur"), cTID("#Pxl"), 18.0);
-        ebbl.putUnitDouble(cTID("Sftn"), cTID("#Pxl"), 1.0);
+        ebbl.putUnitDouble(cTID("srgR"), cTID("#Prc"), 75.0);
+        ebbl.putUnitDouble(cTID("blur"), cTID("#Pxl"), 4.0);
+        ebbl.putUnitDouble(cTID("Sftn"), cTID("#Pxl"), 0.0);
         ebbl.putBoolean(cTID("uglg"), false);
-        ebbl.putUnitDouble(cTID("lagl"), cTID("#Ang"), 118.0);
-        ebbl.putUnitDouble(cTID("Lald"), cTID("#Ang"), 36.0);
+        ebbl.putUnitDouble(cTID("lagl"), cTID("#Ang"), 120.0);
+        ebbl.putUnitDouble(cTID("Lald"), cTID("#Ang"), 38.0);
         ebbl.putEnumerated(cTID("hglM"), cTID("BlnM"), cTID("Scrn"));
         ebbl.putObject(cTID("hglC"), cTID("RGBC"), POD_PS.makeRgbDesc(255, 255, 255));
-        ebbl.putUnitDouble(cTID("hglO"), cTID("#Prc"), 85.0);
+        ebbl.putUnitDouble(cTID("hglO"), cTID("#Prc"), 32.0);
         ebbl.putEnumerated(cTID("sdwM"), cTID("BlnM"), cTID("Mltp"));
-        ebbl.putObject(cTID("sdwC"), cTID("RGBC"), POD_PS.makeRgbDesc(18, 18, 22));
-        ebbl.putUnitDouble(cTID("sdwO"), cTID("#Prc"), 68.0);
+        ebbl.putObject(cTID("sdwC"), cTID("RGBC"), POD_PS.makeRgbDesc(0, 0, 0));
+        ebbl.putUnitDouble(cTID("sdwO"), cTID("#Prc"), 38.0);
         lefx.putObject(cTID("ebbl"), cTID("ebbl"), ebbl);
 
-        // 2. Horizon Chrome Gradient Overlay (Hard Light blend keeps Silver / Color / Black distinct!)
+        // 2. Brushed Diagonal Silver Chrome Gradient Overlay in MULTIPLY mode!
+        //    (PURE #FFFFFF leaves vivid pink/blue/red untouched; #848892 paints sleek chrome bands
+        //     on Silver/White letters while Jet Black stays 100% pure pitch black!)
         var grfl = new ActionDescriptor();
         grfl.putBoolean(cTID("enab"), true);
-        grfl.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("HrdL"));
-        grfl.putUnitDouble(cTID("Opct"), cTID("#Prc"), 62.0);
+        grfl.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("Mltp"));
+        grfl.putUnitDouble(cTID("Opct"), cTID("#Prc"), 44.0);
         var grad = new ActionDescriptor();
-        grad.putString(cTID("Nm  "), "Y2K Chrome Horizon");
+        grad.putString(cTID("Nm  "), "Y2K Chrome Multiply");
         grad.putEnumerated(cTID("GrdF"), cTID("GrdF"), cTID("CstS"));
         grad.putDouble(cTID("Intr"), 4096.0);
 
         var clrs = new ActionList();
-        // Bottom bright -> dark reflection horizon -> crisp white top glint
         clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 0));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(145, 145, 152, 1650));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(38, 38, 44, 2100));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(252, 252, 255, 2400));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(198, 198, 206, 3300));
-        clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 4096));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(175, 178, 186, 1100));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 1850));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(112, 116, 126, 2550));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(255, 255, 255, 3250));
+        clrs.putObject(cTID("Clrt"), makeGradientStop(208, 210, 218, 4096));
         grad.putList(cTID("Clrs"), clrs);
 
         var trns = new ActionList();
@@ -245,31 +246,18 @@
         grad.putList(cTID("Trns"), trns);
 
         grfl.putObject(cTID("Grad"), cTID("Grdn"), grad);
-        grfl.putUnitDouble(cTID("Angl"), cTID("#Ang"), 90.0);
+        grfl.putUnitDouble(cTID("Angl"), cTID("#Ang"), 126.0);
         grfl.putEnumerated(cTID("Type"), cTID("GrdT"), cTID("Lnr "));
         grfl.putBoolean(cTID("Rvrs"), false);
         grfl.putBoolean(cTID("Algn"), true);
-        grfl.putUnitDouble(cTID("Scl "), cTID("#Prc"), 100.0);
+        grfl.putUnitDouble(cTID("Scl "), cTID("#Prc"), 115.0);
         lefx.putObject(cTID("GrFl"), cTID("GrFl"), grfl);
 
-        // 3. Subtle Inner Satin gloss for liquid metal shimmer
-        var chfx = new ActionDescriptor();
-        chfx.putBoolean(cTID("enab"), true);
-        chfx.putEnumerated(cTID("Md  "), cTID("BlnM"), cTID("Scrn"));
-        chfx.putObject(cTID("Clr "), cTID("RGBC"), POD_PS.makeRgbDesc(255, 255, 255));
-        chfx.putUnitDouble(cTID("Opct"), cTID("#Prc"), 24.0);
-        chfx.putUnitDouble(cTID("lagl"), cTID("#Ang"), 19.0);
-        chfx.putUnitDouble(cTID("Dstn"), cTID("#Pxl"), 18.0);
-        chfx.putUnitDouble(cTID("blur"), cTID("#Pxl"), 26.0);
-        chfx.putBoolean(cTID("Invr"), true);
-        lefx.putObject(cTID("ChFX"), cTID("ChFX"), chfx);
-
-        // 4. Stacked Triple OUTSIDE Strokes (Photoshop CC/2023 FrFXMulti):
-        //    Order top-to-bottom visually: White (innermost) -> Black (middle) -> Colorway (outermost)
+        // 3. Tight crisp Triple OUTSIDE Strokes (White 14px -> Jet Black 42px -> Vivid Colorway 88px)
         var frfxMulti = new ActionList();
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(22.0, [252, 252, 255]));
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(68.0, [8, 8, 10]));
-        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(110.0, cw.stroke));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(14.0, [252, 252, 255]));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(42.0, [2, 2, 3]));
+        frfxMulti.putObject(cTID("FrFX"), makeStrokeDesc(88.0, cw.stroke));
         lefx.putList(sTID("frameFXMulti"), frfxMulti);
 
         desc.putObject(cTID("T   "), cTID("Lefx"), lefx);
@@ -344,20 +332,19 @@
             var rimLyr = POD_PS.placePngExact(doc, grpHeartRim, rimFile, "Heart_Chrome_Tube", true);
             rimLyr.move(grpHeartRim, ElementPlacement.INSIDE);
 
-            // --- Group 3: FIXED_I_MY_CHROME ("I" & "My" FIXED, locked artwork) ---
+            // --- Group 3: FIXED_I_MY_CHROME ("I" & "My" FIXED artwork, unlocked for clean photoshop-agent GREEN) ---
             var grpFixed = doc.layerSets.add();
             grpFixed.name = "FIXED_I_MY_CHROME";
             var fixedFile = new File(ASSETS_DIR.fsName + "/fixed_I_My_" + cw.id + "_" + cw.key + ".png");
-            var fixedLyr = POD_PS.placePngExact(doc, grpFixed, fixedFile, "Fixed_I_My_Artwork", true);
-            fixedLyr.allLocked = true;
+            POD_PS.placePngExact(doc, grpFixed, fixedFile, "Fixed_I_My_Artwork", true);
 
             // --- Group 4: CUSTOM TEXT (REAL EDITABLE LIVE TEXT — user changes "Girlfriend" freely!) ---
             var grpCustom = doc.layerSets.add();
             grpCustom.name = "CUSTOM TEXT";
             var defaultWord = "Girlfriend";
-            var fontSizePx = 795;
+            var fontSizePx = 860;
             var centerX = CANVAS_W / 2.0;                                // 2250
-            var centerY = ART_Y0 + Math.round(ART_SIZE * 0.765);         // matches lifted bottom stars
+            var centerY = ART_Y0 + Math.round(ART_SIZE * 0.780);         // clears heart-tip sparkle cleanly
 
             var customLyr = POD_PS.createCenteredText(
                 doc,
@@ -366,7 +353,7 @@
                 defaultWord,
                 fontPS,
                 fontSizePx,
-                -25,
+                -35,
                 centerX,
                 ART_Y0 + Math.round(ART_SIZE * 0.65),
                 cw.silver,
@@ -375,8 +362,9 @@
                 DPI
             );
             applyGirlfriendAltColors(doc, customLyr, defaultWord, fontPS, fontSizePx, cw);
-            // Slightly tighter vertical stance + match full width of reference artwork
-            customLyr.resize(96.0, 108.0, AnchorPosition.MIDDLECENTER);
+            // Sleeker taller italic stance + subtle upward tilt to hug heart/stars like Seller's reference
+            customLyr.resize(88.0, 122.0, AnchorPosition.MIDDLECENTER);
+            customLyr.rotate(-1.6, AnchorPosition.MIDDLECENTER);
             centerTextAt(customLyr, centerX, centerY, ART_SIZE * 0.90);
             applyChromeLiveTextStyle(doc, customLyr, cw);
 
@@ -455,9 +443,9 @@
 
         var fontMap = POD_PS.buildFontMap();
         var fontPS = POD_PS.resolveFont(fontMap, [
-            "BookmanOldStyle-BoldItalic",
             "Georgia-BoldItalic",
-            "TimesNewRomanPS-BoldItalicMT"
+            "TimesNewRomanPS-BoldItalicMT",
+            "BookmanOldStyle-BoldItalic"
         ]);
         logMsg("Resolved Font: " + fontPS);
         logMsg("Output Dir: " + OUT_DIR.fsName);

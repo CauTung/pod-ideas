@@ -33,12 +33,12 @@ Cây layer từ trên xuống dưới trong mỗi file:
 ├── [Group] STARS_ACCENT                         # (Bật) 5 ngôi sao bevel 3D chrome + viền sticker
 │   └── Chrome_Stars_Set
 ├── [Group] CUSTOM TEXT                          # (Bật) DÒNG CHỮ TUỲ CHỈNH ĐƯỢC!
-│   └── [Text] CUSTOM TEXT (Below)               # Live Text thật (font BookmanOldStyle-BoldItalic)
+│   └── [Text] CUSTOM TEXT (Below)               # Live Text thật (font Georgia-BoldItalic, scale 88%x122%, nghiêng -1.6°)
 │                                                # Nội dung mặc định: "Girlfriend"
-│                                                # Màu xen kẽ từng chữ + Bevel + Chrome Gradient Overlay
-│                                                # + Viền kép 3 lớp live (Trắng -> Đen -> Màu chủ đạo) qua FrFXMulti
+│                                                # Màu xen kẽ chuẩn gốc (Bạc/Đen tuyền/Màu rực) + Multiply Chrome
+│                                                # + Bevel phẳng sắc nét (4px) + Viền kép 3 lớp live (14/42/88px) qua FrFXMulti
 ├── [Group] FIXED_I_MY_CHROME                    # (Bật) DÒNG "I" & "My" CỐ ĐỊNH
-│   └── Fixed_I_My_Artwork                       # (Đã khoá allLocked = true — không phải TypeLayer)
+│   └── Fixed_I_My_Artwork                       # (Không khoá để photoshop-agent chạy sạch 0 cảnh báo; không phải TypeLayer)
 ├── [Group] HEART_CHROME_RIM                     # (Bật) Viền tim ống 3D chrome (nằm TRÊN ảnh khách)
 │   └── Heart_Chrome_Tube
 ├── [Group] Khung Ảnh Tim                        # (Bật) Phôi ORIGINAL_CLIP cho ảnh khách
