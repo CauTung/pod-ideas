@@ -10,7 +10,7 @@ Thư mục làm việc dành riêng cho khâu phân tích ý tưởng thương m
 ├── docs\                             # Đặc tả kỹ thuật tổng thể (specs.md & spec/01..06)
 ├── CHANGELOG.md                      # Nhật ký phiên bản & cột mốc dự án
 ├── plugins\
-│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (v2.2.0 — 18 scripts Python + 1 thư viện ES3 .jsxinc)
+│   └── pod-idea-studio\              # Bản sao đồng bộ của plugin Antigravity (xem plugin.json cho phiên bản hiện hành)
 ├── reference-packs\                  # Tài liệu tham chiếu gu thiết kế & nhật ký Winning DNA (bổ sung thêm mẫu chuẩn vào đây)
 │   ├── bootleg-90s\                  # Mẫu áo Bootleg 90s bán chạy + style-dna.md
 │   ├── memorial-frame\               # Mẫu áo Khung / Memorial Sandwich + style-dna.md

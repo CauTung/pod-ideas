@@ -1,6 +1,6 @@
 # Spec 06 — Danh mục Script tái sử dụng & Dự án mẫu (`v2.2.0`)
 
-Tổng hợp đầy đủ **18 script Python + 1 thư viện ES3 `.jsxinc`** đóng gói trong `plugins/pod-idea-studio/skills/*/scripts/` và **9 dự án thực tế** trong `projects/`.
+Tổng hợp các script Python và thư viện ES3 `.jsxinc` đóng gói trong `plugins/pod-idea-studio/skills/*/scripts/`, cùng danh mục dự án minh hoạ. Nguồn sự thật về script là thư mục `scripts/` và về dự án là thư mục `projects/`; khi bảng lệch thực tế thì lấy thư mục làm chuẩn.
 
 ---
 

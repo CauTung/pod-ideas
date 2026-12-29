@@ -26,7 +26,7 @@ Plugin hỗ trợ quy trình thiết kế sản phẩm POD cá nhân hoá trên 
 - Không cần chuẩn bị trước để bắt đầu (**Zero-setup**: thư mục trống vẫn chạy ngay).
 - Khi có mẫu thắng hoặc bài học gu riêng theo từng ngách, lưu vào `bootleg-90s\`, `memorial-frame\`, `character-skin\`, `monogram-alphabet\`, `wallet-card\`, `car-visor-clip\` (hoặc tạo thư mục ngách mới) kèm cập nhật `Winning Insights & Anti-Patterns` trong `style-dna.md` — tách biệt khỏi luật chung của plugin để plugin không bị bó hẹp theo một mẫu hay đơn hàng đơn lẻ.
 
-## 3. Bộ 18 Script Python + 1 Thư viện ES3 `.jsxinc` tái sử dụng đi kèm
+## 3. Bộ Script Python + Thư viện ES3 `.jsxinc` tái sử dụng đi kèm
 
 1. `skills/seller-idea-remix/scripts/prepare_concepts_4x5.py` — Chuyển ảnh `3:4` `.jpg` sang `4:5` `.png` bằng `reflect` padding không sọc viền + ghép bảng so sánh có nhãn tiêu đề cho Seller duyệt (hỗ trợ xuất `.jpg` q91 nhẹ cho Git hoặc `.png`).
 2. `skills/seller-idea-remix/scripts/build_showcase_sheet.py` — Ghép bảng showcase/so sánh đa tỷ lệ (`auto`, `4:5`, `1:1`, thẻ ví `1.6:1`; lưới `2×2`, `5×2`, `3×2`) tự động xuất JPEG q91 (nhẹ hơn 5–8× PNG để tránh phình Git).
