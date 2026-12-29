@@ -22,14 +22,15 @@ Unicode-safe Windows I/O: uses PIL (`Image.open` / `Image.save`) for all disk re
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import cv2
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -440,6 +441,16 @@ def _parse_xy(spec: str) -> Tuple[int, int]:
     return (int(round(float(parts[0]))), int(round(float(parts[1]))))
 
 
+def _parse_box(spec: str) -> Tuple[int, int, int, int]:
+    parts = [p.strip() for p in spec.split(",")]
+    if len(parts) != 4:
+        raise ValueError(f"Expected X0,Y0,X1,Y1 box, got: {spec!r}")
+    x0, y0, x1, y1 = (int(round(float(p))) for p in parts)
+    if x1 <= x0 or y1 <= y0:
+        raise ValueError(f"Invalid box coordinates (must satisfy x1>x0, y1>y0): {spec!r}")
+    return (x0, y0, x1, y1)
+
+
 def _parse_bulb(spec: str) -> Tuple[float, float, float]:
     parts = [p.strip() for p in spec.split(",")]
     if len(parts) != 3:
@@ -447,32 +458,381 @@ def _parse_bulb(spec: str) -> Tuple[float, float, float]:
     return (float(parts[0]), float(parts[1]), float(parts[2]))
 
 
+def _load_ui_font(size: int) -> ImageFont.ImageFont:
+    for cand in (
+        r"C:\Windows\Fonts\segoeuib.ttf",
+        r"C:\Windows\Fonts\arialbd.ttf",
+        r"C:\Windows\Fonts\segoeui.ttf",
+        r"C:\Windows\Fonts\arial.ttf",
+    ):
+        if Path(cand).is_file():
+            try:
+                return ImageFont.truetype(cand, size)
+            except Exception:
+                pass
+    return ImageFont.load_default()
+
+
+# ---------------------------------------------------------------------------
+# Phase 2 Additions: Anchor Math, #808080 Hand Extractor & 2x Zoom QA Strip
+# ---------------------------------------------------------------------------
+
+def compute_anchor_width(product_cm: float, anchor_px: float, anchor_cm: float, scene_width: Optional[int] = None) -> int:
+    """Compute target pixel width strictly from a real-world physical anchor."""
+    if product_cm <= 0 or anchor_px <= 0 or anchor_cm <= 0:
+        raise ValueError("product_cm, anchor_px, and anchor_cm must all be positive.")
+    px_per_cm = float(anchor_px) / float(anchor_cm)
+    target_w = max(1, int(round(float(product_cm) * px_per_cm)))
+    pct_note = f" ({(100.0 * target_w / scene_width):.1f}% of scene width)" if scene_width else ""
+    print(f"[ANCHOR] px/cm={px_per_cm:.2f} (anchor {anchor_px:.1f}px / {anchor_cm:.2f}cm) -> target_w={target_w}px{pct_note}")
+    return target_w
+
+
+def _catmull_rom_closed(points: np.ndarray, samples_per_seg: int = 6) -> np.ndarray:
+    """Pure-NumPy closed centripetal-uniform Catmull-Rom spline smoother."""
+    n = len(points)
+    if n < 4:
+        return points.astype(np.float32)
+    out = []
+    t = np.linspace(0.0, 1.0, samples_per_seg, endpoint=False, dtype=np.float32)[:, None]
+    t2 = t * t
+    t3 = t2 * t
+    for i in range(n):
+        p0 = points[(i - 1) % n]
+        p1 = points[i]
+        p2 = points[(i + 1) % n]
+        p3 = points[(i + 2) % n]
+        seg = 0.5 * (
+            (2.0 * p1)
+            + (-p0 + p2) * t
+            + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
+            + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+        )
+        out.append(seg)
+    return np.vstack(out).astype(np.float32)
+
+
+def _fill_enclosed_holes(mask_u8: np.ndarray) -> np.ndarray:
+    """Fill interior highlight/nail pinholes inside a binary 0/255 mask via cv2.floodFill."""
+    h, w = mask_u8.shape
+    padded = np.zeros((h + 2, w + 2), dtype=np.uint8)
+    inv = cv2.bitwise_not(mask_u8)
+    ff = inv.copy()
+    # Flood exterior background starting from border pixels (top-left of padded canvas)
+    cv2.floodFill(ff, padded, (0, 0), 0)
+    # Any remaining 255 pixel inside `ff` is an enclosed hole -> fill it in mask
+    holes = (ff == 255)
+    # Restore wait: if (0,0) in inv was 0 (mask touched top-left corner), also scan all borders
+    if inv[0, 0] == 0:
+        ff2 = inv.copy()
+        for x in range(w):
+            if ff2[0, x] == 255:
+                cv2.floodFill(ff2, np.zeros((h + 2, w + 2), dtype=np.uint8), (x, 0), 0)
+            if ff2[h - 1, x] == 255:
+                cv2.floodFill(ff2, np.zeros((h + 2, w + 2), dtype=np.uint8), (x, h - 1), 0)
+        for y in range(h):
+            if ff2[y, 0] == 255:
+                cv2.floodFill(ff2, np.zeros((h + 2, w + 2), dtype=np.uint8), (0, y), 0)
+            if ff2[y, w - 1] == 255:
+                cv2.floodFill(ff2, np.zeros((h + 2, w + 2), dtype=np.uint8), (w - 1, y), 0)
+        holes = (ff2 == 255)
+    filled = mask_u8.copy()
+    filled[holes] = 255
+    return filled
+
+
+def extract_hand_occlusion_from_gray_card(
+    scene_rgb_u8: np.ndarray,
+    gray_roi: Optional[Tuple[int, int, int, int]] = None,
+    rb_thresh: float = 24.0,
+    supersample: int = 4,
+) -> Image.Image:
+    """Extract clean RGBA foreground hand/finger occlusion over a matte #808080 blank card.
+
+    Steps:
+      1. Separate warm skin/nail pixels from matte neutral gray blank inside `gray_roi`
+         using R-B delta + YCrCb chrominance while excluding neutral gray card pixels.
+      2. Fill interior specular nail/skin highlight pinholes via `cv2.floodFill`.
+      3. Smooth contour edges with 4x supersampled Catmull-Rom closed spline + subtle AA.
+    """
+    h, w, _ = scene_rgb_u8.shape
+    if gray_roi is None:
+        x0, y0, x1, y1 = 0, 0, w, h
+    else:
+        rx0, ry0, rx1, ry1 = gray_roi
+        x0 = max(0, min(w - 1, rx0))
+        y0 = max(0, min(h - 1, ry0))
+        x1 = max(x0 + 1, min(w, rx1))
+        y1 = max(y0 + 1, min(h, ry1))
+
+    roi = scene_rgb_u8[y0:y1, x0:x1]
+    roi_f = roi.astype(np.float32)
+    r, g, b = roi_f[..., 0], roi_f[..., 1], roi_f[..., 2]
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+
+    rb_delta = r - b
+    ycrcb = cv2.cvtColor(roi, cv2.COLOR_RGB2YCrCb)
+    cr = ycrcb[..., 1].astype(np.float32)
+    cb = ycrcb[..., 2].astype(np.float32)
+
+    is_neutral_gray = (np.abs(r - g) < 14.0) & (np.abs(g - b) < 14.0) & (lum >= 80.0) & (lum <= 185.0)
+    skin_cond = ((rb_delta >= rb_thresh) | ((cr >= 136.0) & (cb <= 126.0))) & (~is_neutral_gray)
+    raw_mask = (skin_cond.astype(np.uint8)) * 255
+
+    # Clean tiny dust speckles while keeping thin finger tips intact
+    kernel_sm = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    raw_mask = cv2.morphologyEx(raw_mask, cv2.MORPH_OPEN, kernel_sm, iterations=1)
+    raw_mask = cv2.morphologyEx(raw_mask, cv2.MORPH_CLOSE, kernel_sm, iterations=1)
+    filled = _fill_enclosed_holes(raw_mask)
+
+    # Smooth contours with 4x supersampled Catmull-Rom closed spline
+    rh, rw = filled.shape
+    ss = max(1, int(supersample))
+    ss_mask = np.zeros((rh * ss, rw * ss), dtype=np.uint8)
+    contours, hierarchy = cv2.findContours(filled, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    if contours and hierarchy is not None:
+        hier = hierarchy[0]
+        # Draw outer contours first, then punch back any remaining non-hole interior cutouts
+        for pass_hole in (False, True):
+            for idx, cnt in enumerate(contours):
+                is_hole = hier[idx][3] >= 0
+                if is_hole != pass_hole:
+                    continue
+                if cv2.contourArea(cnt) < 12.0:
+                    continue
+                approx = cv2.approxPolyDP(cnt, epsilon=1.6, closed=True)
+                pts = approx.reshape(-1, 2).astype(np.float32)
+                if len(pts) >= 4:
+                    smooth_pts = _catmull_rom_closed(pts, samples_per_seg=6)
+                else:
+                    smooth_pts = pts
+                poly = np.round(smooth_pts * ss).astype(np.int32).reshape(-1, 1, 2)
+                cv2.fillPoly(ss_mask, [poly], 0 if is_hole else 255)
+        alpha_roi = cv2.resize(ss_mask, (rw, rh), interpolation=cv2.INTER_AREA)
+    else:
+        alpha_roi = filled
+
+    alpha_roi = cv2.GaussianBlur(alpha_roi.astype(np.float32), (0, 0), sigmaX=0.8, sigmaY=0.8)
+    alpha_roi_u8 = np.clip(alpha_roi, 0.0, 255.0).astype(np.uint8)
+
+    full_rgba = np.zeros((h, w, 4), dtype=np.uint8)
+    full_rgba[y0:y1, x0:x1, :3] = roi
+    full_rgba[y0:y1, x0:x1, 3] = alpha_roi_u8
+    return Image.fromarray(full_rgba, mode="RGBA")
+
+
+def save_zoom_audit_strip(
+    final_rgb_u8: np.ndarray,
+    item_bboxes: Sequence[Tuple[str, Tuple[int, int, int, int]]],
+    out_path: Path,
+    zoom: float = 2.0,
+    patch_radius: int = 80,
+) -> Path:
+    """Save a labeled 2x corner/contact zoom strip for 1-call read_file optical QA."""
+    h, w, _ = final_rgb_u8.shape
+    src_im = Image.fromarray(final_rgb_u8, mode="RGB")
+    font = _load_ui_font(18)
+    title_font = _load_ui_font(22)
+
+    tile_src = patch_radius * 2
+    tile_dst = max(64, int(round(tile_src * zoom)))
+    pad = 16
+    label_h = 30
+    header_h = 46
+
+    rows = max(1, len(item_bboxes))
+    cols = 4
+    canvas_w = pad + cols * (tile_dst + pad)
+    canvas_h = header_h + rows * (tile_dst + label_h + pad) + pad
+    strip = Image.new("RGB", (canvas_w, canvas_h), (24, 26, 30))
+    dr = ImageDraw.Draw(strip)
+    dr.text((pad, 11), f"OPTICAL MOCKUP {zoom:.1f}x CORNER & CONTACT AUDIT ({w}x{h}px)", font=title_font, fill=(240, 242, 246))
+
+    for r_idx, (item_label, (x0, y0, x1, y1)) in enumerate(item_bboxes):
+        corners = [
+            ("TL", (x0, y0)),
+            ("TR", (x1, y0)),
+            ("BL", (x0, y1)),
+            ("BR", (x1, y1)),
+        ]
+        row_y = header_h + r_idx * (tile_dst + label_h + pad)
+        for c_idx, (tag, (cx, cy)) in enumerate(corners):
+            lx0 = cx - patch_radius
+            ly0 = cy - patch_radius
+            lx1 = cx + patch_radius
+            ly1 = cy + patch_radius
+            # Pad with dark neutral if crop extends outside frame
+            patch = Image.new("RGB", (tile_src, tile_src), (20, 20, 24))
+            sx0, sy0 = max(0, lx0), max(0, ly0)
+            sx1, sy1 = min(w, lx1), min(h, ly1)
+            if sx1 > sx0 and sy1 > sy0:
+                crop = src_im.crop((sx0, sy0, sx1, sy1))
+                patch.paste(crop, (sx0 - lx0, sy0 - ly0))
+            zoomed = patch.resize((tile_dst, tile_dst), Image.LANCZOS)
+            tx = pad + c_idx * (tile_dst + pad)
+            strip.paste(zoomed, (tx, row_y + label_h))
+            dr.rectangle([tx - 1, row_y + label_h - 1, tx + tile_dst, row_y + label_h + tile_dst], outline=(90, 96, 108), width=1)
+            dr.text((tx + 4, row_y + 5), f"{item_label} - {tag} ({cx},{cy})", font=font, fill=(220, 224, 232))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.suffix.lower() in (".jpg", ".jpeg"):
+        strip.save(out_path, "JPEG", quality=92, subsampling=0, optimize=True)
+    else:
+        strip.save(out_path, "PNG", optimize=True)
+    print(f"[QA] Saved {zoom:.1f}x zoom audit strip: {out_path} ({canvas_w}x{canvas_h})")
+    return out_path
+
+
+def _load_scene_config(cfg_path: Path) -> Dict[str, object]:
+    """Load reusable scene_calibration.json and resolve relative asset paths."""
+    data = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+    base_dir = cfg_path.resolve().parent
+    for key in ("scene_image", "foreground_rgba"):
+        val = data.get(key)
+        if val:
+            p = Path(str(val))
+            data[key] = p if p.is_absolute() else (base_dir / p)
+    return data
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Photorealistic Listing Mockup Compositor (Photo-Driven Multiply Shadows & Camera Optics)"
+        description="Photorealistic Listing Mockup Compositor (Clean-Scene-First, Anchor Math, Multiply Shadows & Camera Optics)"
     )
-    parser.add_argument("--scene", type=Path, required=True, help="Clean real photographed background plate (PNG/JPG)")
-    parser.add_argument("--item", type=Path, action="append", required=True, help="Transparent RGBA print export PNG (repeatable for Front + Back)")
-    parser.add_argument("--center", type=str, action="append", required=True, help="Item center X,Y on scene (repeatable, matches --item order)")
-    parser.add_argument("--width", type=int, action="append", required=True, help="Target item pixel width on scene (repeatable)")
+    parser.add_argument("--scene-config", type=Path, help="Reusable scene_calibration.json config (loads scene, calibration, slots, fg, bulbs)")
+    parser.add_argument("--scene", type=Path, help="Clean real photographed background plate (PNG/JPG)")
+    parser.add_argument("--item", type=Path, action="append", help="Transparent RGBA print export PNG (repeatable for Front + Back)")
+    parser.add_argument("--center", type=str, action="append", help="Item center X,Y on scene (repeatable, matches --item order)")
+    parser.add_argument("--width", type=int, action="append", help="Target item pixel width on scene (repeatable; optional with Anchor Math or --scene-config)")
+    parser.add_argument("--product-cm", type=float, help="Anchor Math: real physical product width in cm")
+    parser.add_argument("--anchor-px", type=float, help="Anchor Math: measured pixel width/length of real reference anchor in scene")
+    parser.add_argument("--anchor-cm", type=float, help="Anchor Math: real physical width/length of reference anchor in cm")
+    parser.add_argument("--upscale-scene", type=float, default=None, help="Upscale background scene by factor via Lanczos BEFORE placing items (scales coords automatically)")
     parser.add_argument("--angle", type=float, action="append", help="Counter-clockwise rotation degrees (repeatable, default 0)")
     parser.add_argument("--tilt", choices=("none", "left", "right"), action="append", help="Subtle 3D keystone tilt side (repeatable)")
-    parser.add_argument("--plush-wisps", type=int, default=0, help="Bottom real-plush tuck band in px (0 disables, 16-20 for plush fur)")
+    parser.add_argument("--plush-wisps", type=int, default=None, help="Bottom real-plush tuck band in px (0 disables, 16-20 for plush fur)")
     parser.add_argument("--led-bulb", type=str, action="append", help="Warm LED spill bulb X,Y,RADIUS (repeatable)")
-    parser.add_argument("--foreground-rgba", type=Path, help="Optional real foreground occlusion RGBA PNG (e.g. leather wallet pocket)")
-    parser.add_argument("--neutral-bounce", action="store_true", help="Use luminance-only neutral edge bounce (prevents pink/warm tint on brushed silver or white cards near skin/wood)")
-    parser.add_argument("--out", type=Path, required=True, help="Output composite PNG or JPG path")
+    parser.add_argument("--foreground-rgba", type=Path, help="Optional real foreground occlusion RGBA PNG (e.g. hand/wallet pocket)")
+    parser.add_argument("--extract-hand-fg", type=Path, help="Extract RGBA hand occlusion from matte #808080 blank card scene and save to this path")
+    parser.add_argument("--gray-roi", type=str, help="ROI box X0,Y0,X1,Y1 around matte #808080 blank card for --extract-hand-fg")
+    parser.add_argument("--rb-thresh", type=float, default=24.0, help="R-B skin separation threshold for --extract-hand-fg (default: 24.0)")
+    parser.add_argument("--neutral-bounce", action="store_true", default=None, help="Use luminance-only neutral edge bounce (prevents pink/warm tint on brushed silver or white cards near skin/wood)")
+    parser.add_argument("--zoom-audit-out", type=Path, help="Optional output path for labeled 2x corner/contact zoom QA strip")
+    parser.add_argument("--zoom-factor", type=float, default=2.0, help="Zoom factor for --zoom-audit-out (default: 2.0)")
+    parser.add_argument("--out", type=Path, help="Output composite PNG or JPG path")
     parser.add_argument("--jpg-quality", type=int, default=93, help="JPEG quality when --out ends in .jpg/.jpeg")
     args = parser.parse_args()
 
+    cfg: Dict[str, object] = _load_scene_config(args.scene_config) if args.scene_config else {}
+
+    scene_path: Optional[Path] = args.scene or cfg.get("scene_image")  # type: ignore[assignment]
+    if not scene_path:
+        raise SystemExit("ERROR: Provide --scene or --scene-config containing 'scene_image'.")
+
+    bg_im = Image.open(scene_path).convert("RGB")
+
+    # Standalone or inline matte #808080 hand extraction (runs in native scene coordinates before upscale)
+    extracted_fg_im: Optional[Image.Image] = None
+    if args.extract_hand_fg:
+        roi_box = _parse_box(args.gray_roi) if args.gray_roi else None
+        if roi_box is None and args.center and args.width:
+            cx0, cy0 = _parse_xy(args.center[0])
+            tw0 = args.width[0]
+            th0 = int(round(tw0 / 1.601))
+            pad_x = int(round(tw0 * 0.12))
+            pad_y = int(round(th0 * 0.18))
+            roi_box = (cx0 - tw0 // 2 - pad_x, cy0 - th0 // 2 - pad_y, cx0 + tw0 // 2 + pad_x, cy0 + th0 // 2 + pad_y)
+        extracted_fg_im = extract_hand_occlusion_from_gray_card(
+            np.asarray(bg_im, dtype=np.uint8),
+            gray_roi=roi_box,
+            rb_thresh=args.rb_thresh,
+        )
+        args.extract_hand_fg.parent.mkdir(parents=True, exist_ok=True)
+        extracted_fg_im.save(args.extract_hand_fg, "PNG", optimize=True)
+        alpha_np = np.asarray(extracted_fg_im.split()[3], dtype=np.uint8)
+        fg_pct = 100.0 * float((alpha_np > 128).sum()) / float(alpha_np.size)
+        print(f"[HAND-FG] Extracted RGBA hand mask ({fg_pct:.2f}% opaque): {args.extract_hand_fg}")
+        if not args.out:
+            return 0
+
+    if not args.out:
+        raise SystemExit("ERROR: --out is required when compositing a mockup.")
+    if not args.item:
+        raise SystemExit("ERROR: At least one --item PNG is required.")
+
+    upscale = args.upscale_scene if args.upscale_scene is not None else float(cfg.get("upscale_scene") or 1.0)
+    if upscale > 1.0:
+        new_w = max(1, int(round(bg_im.size[0] * upscale)))
+        new_h = max(1, int(round(bg_im.size[1] * upscale)))
+        print(f"[UPSCALE] Upscaling scene {bg_im.size[0]}x{bg_im.size[1]} -> {new_w}x{new_h} (factor={upscale:.2f}x Lanczos)")
+        bg_im = bg_im.resize((new_w, new_h), Image.LANCZOS)
+
+    cfg_slots = list(cfg.get("slots") or [])  # type: ignore[arg-type]
     n_items = len(args.item)
-    if len(args.center) != n_items or len(args.width) != n_items:
-        raise SystemExit("ERROR: --item, --center, and --width must be provided the same number of times.")
 
-    angles = args.angle or []
-    tilts = args.tilt or []
+    centers: List[Tuple[int, int]] = []
+    widths: List[int] = []
+    angles: List[float] = []
+    tilts: List[str] = []
+    roles: List[str] = []
 
-    bg_im = Image.open(args.scene).convert("RGB")
+    anchor_args = (args.product_cm, args.anchor_px, args.anchor_cm)
+    anchor_width_val: Optional[int] = None
+    if all(v is not None for v in anchor_args):
+        scaled_anchor_px = float(args.anchor_px) * (upscale if upscale > 1.0 else 1.0)  # type: ignore[arg-type]
+        anchor_width_val = compute_anchor_width(
+            float(args.product_cm),  # type: ignore[arg-type]
+            scaled_anchor_px,
+            float(args.anchor_cm),  # type: ignore[arg-type]
+            scene_width=bg_im.size[0],
+        )
+    elif any(v is not None for v in anchor_args):
+        raise SystemExit("ERROR: Provide all three Anchor Math flags together: --product-cm, --anchor-px, --anchor-cm.")
+
+    for idx in range(n_items):
+        slot = cfg_slots[idx] if idx < len(cfg_slots) else {}
+        if args.center and idx < len(args.center):
+            cx, cy = _parse_xy(args.center[idx])
+        elif "center" in slot:
+            cx, cy = int(round(float(slot["center"][0]))), int(round(float(slot["center"][1])))
+        else:
+            raise SystemExit(f"ERROR: Missing center coordinate for item #{idx + 1} (pass --center or slot in --scene-config).")
+
+        if args.width and idx < len(args.width):
+            tw = int(args.width[idx])
+        elif anchor_width_val is not None:
+            tw = anchor_width_val
+            # Anchor width is already scaled by `upscale`
+            scaled_cx = int(round(cx * upscale)) if upscale > 1.0 else cx
+            scaled_cy = int(round(cy * upscale)) if upscale > 1.0 else cy
+            centers.append((scaled_cx, scaled_cy))
+            widths.append(tw)
+            angles.append(args.angle[idx] if (args.angle and idx < len(args.angle)) else float(slot.get("angle", 0.0)))
+            tilts.append(args.tilt[idx] if (args.tilt and idx < len(args.tilt)) else str(slot.get("tilt", "none")))
+            roles.append(str(slot.get("role", f"item_{idx + 1}")))
+            continue
+        elif "width" in slot:
+            tw = int(round(float(slot["width"])))
+        else:
+            raise SystemExit(f"ERROR: Missing width for item #{idx + 1} (pass --width, Anchor Math flags, or slot.width in --scene-config).")
+
+        if upscale > 1.0:
+            cx = int(round(cx * upscale))
+            cy = int(round(cy * upscale))
+            tw = max(1, int(round(tw * upscale)))
+
+        centers.append((cx, cy))
+        widths.append(tw)
+        angles.append(args.angle[idx] if (args.angle and idx < len(args.angle)) else float(slot.get("angle", 0.0)))
+        tilts.append(args.tilt[idx] if (args.tilt and idx < len(args.tilt)) else str(slot.get("tilt", "none")))
+        roles.append(str(slot.get("role", f"item_{idx + 1}")))
+
+    plush_wisps = args.plush_wisps if args.plush_wisps is not None else int(cfg.get("plush_wisps") or 0)
+    if upscale > 1.0 and plush_wisps > 0:
+        plush_wisps = max(1, int(round(plush_wisps * upscale)))
+
+    neutral_bounce = args.neutral_bounce if args.neutral_bounce is not None else bool(cfg.get("neutral_bounce", False))
+
     clean_bg_f32 = np.asarray(bg_im, dtype=np.float32)
     canvas_f32 = clean_bg_f32.copy()
     h, w, _ = canvas_f32.shape
@@ -482,12 +842,13 @@ def main() -> int:
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
 
     combined_mask = np.zeros((h, w), dtype=np.float32)
+    item_bboxes: List[Tuple[str, Tuple[int, int, int, int]]] = []
     for idx in range(n_items):
         item_im = Image.open(args.item[idx]).convert("RGBA")
-        ang = angles[idx] if idx < len(angles) else 0.0
-        t_side = tilts[idx] if idx < len(tilts) else "none"
-        cx, cy = _parse_xy(args.center[idx])
-        tw = args.width[idx]
+        ang = angles[idx]
+        t_side = tilts[idx]
+        cx, cy = centers[idx]
+        tw = widths[idx]
 
         styled = apply_camera_optics(
             item_im,
@@ -495,7 +856,7 @@ def main() -> int:
             tilt_side=t_side,
             bounce_rgb=bounce_rgb,
             seed=idx + 1,
-            neutral_bounce=args.neutral_bounce,
+            neutral_bounce=neutral_bounce,
         )
         canvas_f32, item_mask = place_item_with_multiply_shadows(
             canvas_f32,
@@ -509,18 +870,33 @@ def main() -> int:
             grid_x=xx,
             grid_y=yy,
         )
-        if args.plush_wisps > 0:
+        if plush_wisps > 0:
             canvas_f32 = apply_plush_bottom_wisps(
-                canvas_f32, clean_bg_f32, item_mask, relief, band_px=args.plush_wisps, seed=idx + 7
+                canvas_f32, clean_bg_f32, item_mask, relief, band_px=plush_wisps, seed=idx + 7
             )
+        ys, xs = np.where(item_mask > 0.2)
+        if xs.size > 0 and ys.size > 0:
+            item_bboxes.append((roles[idx], (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))))
         combined_mask = np.maximum(combined_mask, item_mask)
 
+    bulbs: List[Tuple[float, float, float]] = []
     if args.led_bulb:
         bulbs = [_parse_bulb(b) for b in args.led_bulb]
+    elif cfg.get("led_bulbs"):
+        for b in cfg["led_bulbs"]:  # type: ignore[index]
+            bulbs.append((float(b[0]), float(b[1]), float(b[2])))
+    if bulbs:
+        if upscale > 1.0:
+            bulbs = [(bx * upscale, by * upscale, br * upscale) for bx, by, br in bulbs]
         canvas_f32 = apply_led_light_spill(canvas_f32, combined_mask, bulbs=bulbs)
 
-    if args.foreground_rgba:
-        fg_im = Image.open(args.foreground_rgba).convert("RGBA")
+    fg_path: Optional[Path] = args.foreground_rgba or cfg.get("foreground_rgba")  # type: ignore[assignment]
+    fg_im: Optional[Image.Image] = None
+    if extracted_fg_im is not None:
+        fg_im = extracted_fg_im
+    elif fg_path:
+        fg_im = Image.open(fg_path).convert("RGBA")
+    if fg_im is not None:
         if fg_im.size != (w, h):
             fg_im = fg_im.resize((w, h), Image.LANCZOS)
         fg_arr = np.asarray(fg_im, dtype=np.float32)
@@ -528,12 +904,16 @@ def main() -> int:
         canvas_f32 = canvas_f32 * (1.0 - fg_a) + fg_arr[..., :3] * fg_a
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    out_im = Image.fromarray(np.clip(canvas_f32, 0.0, 255.0).astype(np.uint8), mode="RGB")
+    final_u8 = np.clip(canvas_f32, 0.0, 255.0).astype(np.uint8)
+    out_im = Image.fromarray(final_u8, mode="RGB")
     if args.out.suffix.lower() in (".jpg", ".jpeg"):
         out_im.save(args.out, "JPEG", quality=args.jpg_quality, subsampling=0, optimize=True)
     else:
         out_im.save(args.out, "PNG", optimize=True)
-    print(f"[OK] Saved photorealistic mockup ({w}x{h}): {args.out}")
+    print(f"[OK] Saved photorealistic mockup ({w}x{h}, neutral_bounce={neutral_bounce}): {args.out}")
+
+    if args.zoom_audit_out and item_bboxes:
+        save_zoom_audit_strip(final_u8, item_bboxes, args.zoom_audit_out, zoom=args.zoom_factor)
     return 0
 
 
