@@ -16,7 +16,7 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept POD
 
 > **Cổng Duyệt Mẫu Visual (`Visual-First Gate` & `Calibrated Check-in`):**
 > - Mặc định skill này chỉ xuất **bản mẫu Concept visual** để duyệt mắt. Chỉ sang GĐ 2 (`approved-to-psd-assets`) sau khi Seller chốt 1 mẫu (hoặc ở nhánh tắt *Direct Productize* khi Seller gửi sẵn Ideal đã chốt + Note mapping chữ).
-> - **Kể cả khi dự án đã có file PSD ở GĐ 2**, nếu Seller/Designer phản hồi *"xấu / rối / đổi phong cách / sáng tạo hướng khác"* → **LẬP TỨC DỪNG** mọi thao tác Python/JSX/PSD lẫn việc gọi `image-generator` ngay lập tức; dừng 1 nhịp phản biện chốt hướng + thang mật độ (thoáng → vừa → đậm) rồi mới vẽ.
+> - **Kể cả khi dự án đã có file PSD ở GĐ 2**, nếu Seller/Designer phản hồi chưa đạt thẩm mỹ, quá rối, hoặc yêu cầu đổi phong cách / mở hướng mới → **LẬP TỨC DỪNG** mọi thao tác Python/JSX/PSD lẫn việc gọi `image-generator` ngay lập tức; dừng 1 nhịp phản biện chốt hướng + thang mật độ (thoáng → vừa → đậm) rồi mới vẽ.
 > - **CẤM dùng code (Python Pillow / JSX)** để vẽ giả artwork hay khung nghệ thuật thay cho `image-generator`.
 > - **Không đưa lại mẫu đã bị bác bỏ** vào các bảng showcase hay artifact mới gửi người dùng.
 
@@ -26,7 +26,7 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept POD
 1. Đọc kỹ ảnh tham khảo của Seller (`read_file` nếu có đường dẫn) và toàn bộ ghi chú yêu cầu / phản hồi chê-khen từ Seller.
 2. Xác định đúng **tỷ lệ & kích thước vật lý thật của carrier** (không ép cứng `4:5` hay ép 1 mức độ chi tiết chung cho mọi sản phẩm):
    - Áo thun DTG: `4:5` (`bootleg_shirt`, `frame_memorial_shirt`, `character_skin_variant_toggle`, `monogram_alphabet`).
-   - Quà cá nhân hoá phi áo: thẻ ví kim loại (`3.35×2.1 in` ngang), kẹp chắn nắng ô tô `car-visor` (acrylic `4:5`/`1:1` hoặc gỗ cắt laser 2 lớp `1:1`), plaque/tranh/khung (`4:5` hoặc `1:1`), ornament (`1:1`), cốc (`wrap` ngang hoặc mockup `1:1`).
+   - Quà cá nhân hoá phi áo: thẻ ví kim loại (`3.35×2.1 in` ngang), phụ kiện treo/kẹp (`car-visor` bằng acrylic, gỗ, kim loại... tỷ lệ `4:5` hoặc `1:1`), plaque/tranh/khung (`4:5` hoặc `1:1`), ornament (`1:1`), cốc (`wrap` ngang hoặc mockup `1:1`).
 3. Xác định thư mục dự án tại `<repo-root>\projects\<YYYY-MM-DD>_<seller-slug>_<topic-slug>\`:
    - Tạo `01_seller_input\` (lưu bản sao ảnh gốc nếu cần và `brief.md`).
    - Tạo `02_concepts\` (lưu `concept_01.png` .. `concept_05.png` và bảng so sánh nếu có).
@@ -40,11 +40,11 @@ Biến ảnh tham khảo + ghi chú từ Seller thành **3–5 bản Concept POD
 - [idea-analysis-framework.md](./references/idea-analysis-framework.md) (Insight/Tension, thang cảm xúc Tier 1–3, Market Benchmark, Scale-Proportionate Density & Thumbnail 200px, Copy Mỹ, Ma sát Custom)
 - [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md) (`Vision & Taste Decomposer`, `Style DNA`, `De-Slop`, `Visual Reject Checklist` 8 cầu chì)
 
-Thực hiện 5 đầu mục gọn, đi thẳng vào điểm ra tiền:
+Thực hiện 5 đầu mục gọn, tập trung trực tiếp vào giá trị thương mại:
 1. **Phân loại phôi `photoshop-agent` / carrier:** `bootleg_shirt`, `frame_memorial_shirt` (`ORIGINAL_CLIP` hoặc `Cutout Sandwich`), `character_skin_variant_toggle`, `monogram_alphabet`, hoặc `non-shirt gift carrier` (ghi rõ kích thước vật lý thật và chất liệu xưởng nếu có).
 2. **Đối chiếu thị trường thật (`Market-Grounded Calibration`):** Khi gặp dòng sản phẩm mới, phong cách mở (*"vintage"*, *"minimal"*, *"classy"*, *"cute"*), hoặc khi cần đổi hướng sau lượt bị chê → chạy `search_web` nhanh trên **Etsy / Amazon / Pinterest** để đo ngưỡng thẩm mỹ & mức mật độ (thoáng / vừa / dày) mà khách hàng thật đang trả tiền trong ngách đó, tránh tự suy diễn xa rời thị trường.
 3. **Insight / Tension & Mật độ theo cỡ thật (`Scale-Proportionate Density` + `200px`):** Viết 1 câu Insight (`[Đối tượng] muốn X, nhưng Y cản trở, vì Z`), xác định cảm xúc mục tiêu (**Tier 2–3**), kiểm tra thứ tự hút mắt `1→2→3`, ngân sách trọng tâm (`Focal Budget` để trang trí không tranh vai chủ thể), và độ đọc nét ở `200px` phù hợp kích thước thật của carrier.
-4. **Taste Spec từ ảnh Seller (nếu có ảnh):** Ghi ngắn gọn `Feels / Palette (HEX + %) / Rules (tương quan %) / Signature / Avoid`. Chẩn đoán thẳng vì sao mẫu cũ chưa đạt (nếu Seller có chê).
+4. **Taste Spec từ ảnh Seller (nếu có ảnh):** Ghi ngắn gọn `Feels / Palette (HEX + %) / Rules (tương quan %) / Signature / Avoid`. Chỉ rõ nguyên nhân mẫu tham khảo/lượt trước chưa đạt (nếu có phản hồi điều chỉnh).
 5. **US Copy, Độ ma sát & Quét rủi ro IP:** Đề xuất 2–3 hook tiếng Anh bản xứ Mỹ (tách ô bắt buộc tối thiểu vs ô tùy chọn có mặc định đẹp). Nếu phát hiện rủi ro Trademark / Copyright → xuất mục **`🔴 Cảnh báo bản quyền / Rủi ro IP`** rõ ràng (không hard-block, luôn để Designer chọn phương án đi tiếp).
 
 ### Bước 3 — Nạp Kho Style Mẫu theo cấp tiến (`Progressive Reference Pack`)
@@ -53,7 +53,7 @@ Thực hiện 5 đầu mục gọn, đi thẳng vào điểm ra tiền:
    - Có ảnh mẫu → chọn 1–2 ảnh hợp gu nhất nạp kèm ảnh Seller cho `image-generator`.
    - Thư mục trống (Zero-setup) → chạy thẳng dựa trên `style-dna.md`, Market Benchmark, Taste Spec và [prompt-patterns.md](./references/prompt-patterns.md).
 
-### Bước 4 — Đẻ Idea Đa Phương Pháp, Quay Seed Theo Thang Mật Độ & Khóa `Style DNA`
+### Bước 4 — Phát triển ý tưởng Đa Phương Pháp, Quay Seed Theo Thang Mật Độ & Khóa `Style DNA`
 Chạy **bắt buộc trước khi gọi `image-generator`**:
 1. **Phá mode collapse bằng [`scripts/pod_style_roulette.py`](./scripts/pod_style_roulette.py):** Khi brainstorm các concept phân kỳ hoặc khi bí ý, chạy script với `--density <auto|light|balanced|rich>` khớp mật độ thị trường / yêu cầu của Seller:
    ```powershell
@@ -74,14 +74,14 @@ Chạy **bắt buộc trước khi gọi `image-generator`**:
 6. **Khóa 4 dòng `Style DNA` cho từng finalist** (`Core look`, `Material language`, `Structural rule`, `Color direction`) theo [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md).
 7. **Nhịp Phản biện Linh hoạt (`Calibrated Check-in Gate`):**
    - *Brief rõ ràng, đã thống nhất gu:* Ghi nhanh vào `brief.md` rồi chạy thẳng Bước 5.
-   - *Brief mơ hồ / ảnh lỗi nặng / IP cao / **vừa bị Seller hoặc Designer chê xấu ở lượt trước**:* **BẮT BUỘC dừng trước khi gọi `image-generator`**, xuất ngắn gọn (a) kết quả soi thị trường thật (nếu có) + lý do lượt cũ chưa đạt, (b) **3–5 hướng 1 câu trải theo thang mật độ (nhẹ/thoáng → vừa → đậm chi tiết)** dùng `ask_question` để người dùng tick chốt gu 1 nhịp rồi mới vẽ (tránh bẻ lái quá tay và tránh đốt quota `429`).
+   - *Brief mơ hồ / ảnh lỗi nặng / IP cao / **vừa bị từ chối hoặc yêu cầu điều chỉnh hướng ở lượt trước**:* **BẮT BUỘC dừng trước khi gọi `image-generator`**, xuất ngắn gọn (a) kết quả soi thị trường thật (nếu có) + lý do lượt cũ chưa đạt, (b) **3–5 hướng 1 câu trải theo thang mật độ (nhẹ/thoáng → vừa → đậm chi tiết)** dùng `ask_question` để người dùng tick chốt gu 1 nhịp rồi mới vẽ (tránh bẻ lái quá tay và tránh đốt quota `429`).
 
 ### Bước 5 — Sinh ảnh `De-Slop` theo lô nhỏ & Tự soi `Visual Reject Checklist` (8 cầu chì)
 1. Áp dụng cấu trúc prompt văn xuôi tự nhiên (đặt chữ in trong ngoặc kép, không tag-soup từ rác `4K/8K/masterpiece/stunning`, không nhồi nhiều hệ chi tiết xung đột) từ [prompt-patterns.md](./references/prompt-patterns.md) và [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md).
 2. **Cấm** dùng script Python/JSX tự vẽ khung hay artwork thay cho `image-generator`.
 3. **Tiết kiệm Quota (`Quota Conservation`), Zero-Banana Layout Swap & Zero-Cost Gemini Web Fallback:**
    - **Giảm lượt gọi không cần thiết:** Chỉ gọi `image-generator` sau khi đã chốt hướng, copy và 4 dòng `Style DNA` bằng chữ. Mặc định vẽ **1 concept dẫn đường trước** (tối đa 1–2 ảnh/đợt; **tuần tự 1 ảnh/lượt** nếu vừa gặp `HTTP 503`). Mọi việc biến thể màu, collage 4/6 ảnh, bảng so sánh, ghép chữ sống, resize `4:5` đều đẩy sang script Python/JSX (**0 tốn lượt Banana**).
-   - **Zero-Banana Layout Swap Preview:** Khi Seller đã duyệt 1 concept tổng thể và chỉ yêu cầu đổi bố cục vùng ảnh bên trong (VD: chuyển từ `1 ảnh` sang `4 ảnh 2×2 full-bleed` hoặc đổi ảnh demo), **dựng ngay preview bằng Python từ concept đã duyệt (0 lượt Banana)** để giữ nguyên 100% màu sắc, tỷ lệ và typography thay vì gọi AI vẽ lại toàn thẻ.
+   - **Zero-Banana Layout Swap Preview:** Khi Seller đã duyệt 1 concept tổng thể và chỉ yêu cầu đổi bố cục vùng ảnh bên trong (VD: đổi giữa đơn ảnh và lưới đa ảnh, hoặc thay ảnh minh hoạ), **dựng ngay preview bằng Python từ concept đã duyệt (0 lượt Banana)** để giữ nguyên 100% màu sắc, tỷ lệ và typography thay vì gọi AI vẽ lại toàn thẻ.
    - Đính kèm ảnh tham khảo rõ phần cần giữ vs phần cần thay đổi để hạn chế phải vẽ lại.
    - **Khi vừa dính `429 RESOURCE_EXHAUSTED` / `503` (hoặc người dùng muốn dùng hạn mức miễn phí Gemini Web):** **dừng retry ngay lập tức**, không gọi API trả phí và không dùng cookie/Playwright/MCP bridge vào Gemini Web. Xuất ngay **`02_concepts\gemini_web_prompt_pack.md`** cho từng concept chưa vẽ xong (đủ 5 mục: tên file lưu đích, tỷ lệ/phôi, file cần đính kèm, prompt De-Slop trong code block, lưu ý `Redo with Pro` / `Settings > Media Watermark`) **VÀ đề xuất ngay cho người dùng**:
      - Báo rõ số concept đã xong / còn thiếu.
@@ -90,7 +90,7 @@ Chạy **bắt buộc trước khi gọi `image-generator`**:
      - Sau khi ảnh về `02_concepts\`, chạy tiếp Bước 5.4 (`read_file` soi 8 cầu chì) và Bước 5.5 (`prepare_concepts_4x5.py`).
 4. **Cổng tự soi BẮT BUỘC (`Visual Reject Checklist` — 8 cầu chì):**
    - Sau mỗi ảnh `image-generator` trả về, **BẮT BUỘC mở ảnh bằng `read_file`** (khuyến khích xuất kèm dải kiểm định 1 ảnh qua [`scripts/build_qa_audit_strip.py`](./scripts/build_qa_audit_strip.py) gồm ảnh gốc + **thumbnail `200px` đúng tỷ lệ 1:1** + 4 ô zoom `2.5×` khóa tự động vào vùng chi tiết cao nhất) và chấm đủ **8 cầu chì** trong [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md), đọc chính tả từng chữ.
-   - **Trượt dù chỉ 1 mục** → **LOẠI NGAY**, chỉ sửa đúng lỗi đó trong prompt theo tinh thần `Edit, Don't Re-roll`, rồi chạy lại (tối đa **1 lượt thử lại** khi cần tiết kiệm quota, hoặc tối đa **2 lượt** khi còn dư quota). Tuyệt đối không giao ảnh xấu chưa qua tự soi.
+   - **Trượt dù chỉ 1 mục** → **LOẠI NGAY**, chỉ sửa đúng lỗi đó trong prompt theo tinh thần `Edit, Don't Re-roll`, rồi chạy lại (tối đa **1 lượt thử lại** khi cần tiết kiệm quota, hoặc tối đa **2 lượt** khi còn dư quota). Tuyệt đối không bàn giao ảnh chưa vượt qua bước tự kiểm định.
 5. Lưu các ảnh đạt chuẩn vào `02_concepts\`. Nếu cần chuẩn hoá tỷ lệ áo `4:5` (`.png`, `reflect` padding; cấm `np.repeat`), dùng [`scripts/prepare_concepts_4x5.py`](./scripts/prepare_concepts_4x5.py). Khi ghép **bảng tổng hợp showcase / so sánh nhiều mẫu gửi Seller duyệt** (mọi tỷ lệ: `4:5`, `1:1`, thẻ ví `1.6:1`, lưới `2×2`/`5×2`), ưu tiên xuất **`.jpg` (quality 91)** qua [`scripts/build_showcase_sheet.py`](./scripts/build_showcase_sheet.py) (hoặc `--sheet-out *.jpg`) để giữ repo Git nhẹ hơn **5–8×** so với PNG khổng lồ (chỉ giữ `.png` cho asset RGBA tách nền/mask). Không đưa lại các mẫu đã bị bác bỏ vào bảng so sánh mới.
 
 ### Bước 6 — Bàn giao cho Seller duyệt & Đúc kết về đúng tầng tri thức
@@ -112,8 +112,8 @@ Chạy **bắt buộc trước khi gọi `image-generator`**:
    ```powershell
    python "<plugin>/skills/seller-idea-remix/scripts/build_showcase_sheet.py" `
      --input-dir "03_psd_assets/previews/full_bleed" --glob "fb_*.png" `
-     --cols 5 --title "Full-Bleed 5 Editions (1 Photo vs 4 Photos)" `
-     --out "03_psd_assets/previews/full_bleed/FULLBLEED_5_EDITIONS_SHOWCASE.jpg"
+     --cols 5 --title "Variant Comparison Showcase" `
+     --out "03_psd_assets/previews/SHOWCASE.jpg"
    ```
 3. **[`scripts/pod_style_roulette.py`](./scripts/pod_style_roulette.py)** — Quay seed ngẫu nhiên mật mã (`secrets.SystemRandom`, không thư viện ngoài) chống mode collapse theo `--carrier`, `--mode` và **thang mật độ `--density` (`auto | light | balanced | rich`)** + **kiểm toán tương phản WCAG bằng toán** (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất thẳng `style_dna_seed` 4 dòng và `anti_cliche_bans`:
    ```powershell

@@ -74,7 +74,7 @@ Dùng tài liệu này để viết `03_psd_assets\psd-handoff-checklist.md` kh�
 
 ## 2B. Phôi Memorial Cutout kiểu Sandwich (`frame_memorial_cutout_sandwich`)
 
-Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) mà **ảnh khách được tách nền đứng giữa bố cục** và **phần chân áo khách hòa vào cụm hoa/ánh sáng tiền cảnh** (kẹp ảnh khách giữa lớp Back và lớp Front).
+Dùng cho các mẫu Memorial hoặc bố cục chân dung 4 tầng (lớp hậu cảnh khí quyển/biểu tượng → chủ thể tách nền ở giữa → lớp trang trí tiền cảnh phủ đáy ảnh → chữ sống trên cùng).
 
 ### Cây layer PSD chuẩn (`1.psd` .. `9.psd` giữ nguyên `structural_sig`)
 ```text
@@ -100,7 +100,7 @@ Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) m
 - [ ] Cả `01_back_wings_glow` và `02_front_flowers_glow` đều là PNG RGBA tách sạch nền đen (in DTG áo đen/màu tối không bị khung hộp) và xuất từ cùng 1 Master qua `recolor_variants.py` để khớp từng pixel giữa `1.psd..9.psd`.
 - [ ] Group `Ảnh Khách` nằm đúng **giữa** `01_back_wings_glow` và `02_front_flowers_glow`, có mask/feather mềm vùng đáy để chân áo hòa vào ánh sáng phía sau cụm hoa.
 - [ ] `Sunrise` / `Sunset` (hoặc `Born` / `Passed`) tách riêng khỏi `00-00-0000`; `Custom quote` giữ nguyên live Text.
-- [ ] Đã ẩn/xoá `MẪU PREVIEW` trước khi lưu file chính thức lên Google Drive `G:`.
+- [ ] Đã ẩn/xoá `MẪU PREVIEW` trước khi lưu file chính thức vào kho lưu trữ sản xuất.
 
 ### Amazon Custom Fields gợi ý cho Seller
 | Tên ô Custom Field (Amazon) | Loại | Mục đích & Lưu ý |
@@ -111,7 +111,7 @@ Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) m
 | `Sunset Date` | Text Input | Ngày mất (khớp cột `Sunset`) |
 | `Enter Name` | Text Input | Tên người được tưởng nhớ (`Name Here`) |
 | `Enter Custom Quote` | Text Input | Câu quote phía đáy (`CUSTOM QUOTES`) |
-| `Upload Photo` | Image Upload | Ảnh chân dung khách (tách nền tự động trước khi kẹp giữa cánh & hoa) |
+| `Upload Photo` | Image Upload | Ảnh chân dung khách (tách nền tự động trước khi kẹp giữa lớp hậu cảnh và lớp tiền cảnh) |
 
 ---
 
@@ -156,13 +156,13 @@ Dùng cho các mẫu Memorial (cánh thiên thần, mây trời, vòng hoa...) m
 Khi xuất `psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat` vào `03_psd_assets\`:
 - **Canvas mặc định:** `4500 × 5400 px @ 300 DPI` (`RGB 8-bit`, `maximizeCompatibility = ALWAYS`), artwork `4:5` tự scale vừa khít (`4320 × 5400`) và khóa tọa độ `0.00 px` lệch giữa các file `1.psd..9.psd`.
 - **Group `Ảnh Khách`:** Chứa layer hướng dẫn căn tỷ lệ đặt tên `DEMO` (vùng 40%–50% trung tâm, opacity 25%) + tự gắn Layer Mask gradient mờ đáy trên Group `Ảnh Khách` với phôi `frame_memorial_cutout_sandwich`.
-- **Thư mục xuất:** Mặc định lưu vào `projects/<du-an>/04_psd_output/` (đã ignore khỏi Git trong `.gitignore`); hỗ trợ truyền đích tùy chọn qua `run_build_psd.bat "G:\SKU_NAME"`.
+- **Thư mục xuất:** Mặc định lưu vào `projects/<du-an>/04_psd_output/` (đã ignore khỏi Git trong `.gitignore`); hỗ trợ truyền đích tùy chọn qua `run_build_psd.bat "<thu-muc-dich>\SKU_NAME"`.
 
 ---
 
-## 5. Phôi Sản Phẩm 2 Mặt / In Phôi Sẵn Không Nền (VD: Printway Metal Wallet Card)
+## 5. Phôi Sản Phẩm 2 Mặt / In Phôi Sẵn Không Nền (VD: Thẻ ví kim loại / Quà in 2 mặt)
 
-Dùng khi xưởng có sẵn nhiều phôi màu (`Black` / `Silver` / `Gold`) và yêu cầu **xuất file nền trong suốt (transparent)** kèm template `.tif` / `.psd` chuẩn kích thước.
+Dùng khi xưởng có sẵn nhiều phôi màu (VD: phôi tối màu, kim loại sáng, ánh kim) và yêu cầu **xuất file nền trong suốt (transparent)** kèm template `.tif` / `.psd` chuẩn kích thước.
 
 ### Quy ước bắt buộc
 - **Đọc template xưởng ở chế độ chỉ đọc:** Lấy đúng kích thước canvas, DPI, viền cắt (`die-cut`) và vùng an toàn (`safe-zone`) trực tiếp từ file `.tif`/`.psd` xưởng (VD: `Tag 37724 ImageSourceData` trong TIFF Photoshop); tuyệt đối không ghi đè file template gốc.
@@ -176,7 +176,7 @@ Dùng khi xưởng có sẵn nhiều phôi màu (`Black` / `Silver` / `Gold`) v�
 
 ## 5B. Phôi 2 Mặt Full-Bleed Cắt Gọn Die-Cut (`Matched Front↔Back Editions`)
 
-Dùng khi sản phẩm 2 mặt in tràn nền theo template xưởng (VD: `1022 × 1288 px @ 300 DPI`) có các phối màu Front ↔ Back đảo chiều khớp bộ và tách **mỗi colorway thành 1 file PSD riêng**.
+Dùng khi sản phẩm 2 mặt in tràn nền theo template xưởng (kích thước & DPI theo template xưởng) có các phối màu Front ↔ Back đảo chiều khớp bộ và tách **mỗi colorway thành 1 file PSD riêng**.
 
 ### Quy ước bắt buộc
 - **Cắt sạch `0 px` tràn ngoài viền cắt xưởng:** Dùng `inspect_vendor_template.py --diecut-masks-out` tách đúng mặt nạ lòng viền cắt (`front_diecut_mask.png`, `back_diecut_mask.png`, `combined_diecut_mask.png`). Toàn bộ nền, mask ảnh và đường rãnh đều cắt gọn bên trong mặt nạ; kiểm chứng lại bằng `run_and_verify_psd.py --diecut-mask combined_diecut_mask.png --max-outside-pixels 0`.
@@ -185,13 +185,13 @@ Dùng khi sản phẩm 2 mặt in tràn nền theo template xưởng (VD: `1022 
 - **Tách tùy chọn tiêu đề & bố cục ảnh 1-click:**
   - Gom bố cục ảnh `1_Photo_Full` và `4_Photos_Full` (lưới 2×2 rãnh `6 px`, mỗi ô có cặp `PHOTO_N_MASK` + `PHOTO_N_IMAGE` clip sẵn) trong group `PHOTOS`, kèm 1 Adjustment Layer `Black & White` clip trực tiếp vào `PHOTOS`.
   - Các option chữ chọn sẵn của Seller (`Headline`, `Venue Label`) tách thành các sub-layer Live Text chọn 1 trong N để không phải gõ lại.
-  - Khi mẫu có trường lặp lại giữa 2 mặt (như `Anniversary Date (Front)` và `Couple Names & Since Date (Back)`), đặt tên rõ vai trò và ghi chú đồng bộ trong `psd-handoff-checklist.md`.
+  - Khi mẫu có trường lặp lại giữa 2 mặt (mốc thời gian / tên cá nhân hoá lặp lại giữa mặt trước và mặt sau), đặt tên rõ vai trò và ghi chú đồng bộ trong `psd-handoff-checklist.md`.
 
 ---
 
 ## 5C. Phôi Cắt Hình Hữu Cơ / Đa Lớp 3D & Collage Tự Động (`Shaped Plaques / Visor Clips`)
 
-Dùng cho các sản phẩm cắt CNC / laser theo biên dạng đặc biệt hoặc in UV đa ảnh (`1200×1200` hoặc `1800×1800 px @ 300 DPI` theo template xưởng chỉ đọc, có khung `SAFE ZONE`).
+Dùng cho các sản phẩm cắt CNC / laser theo biên dạng đặc biệt hoặc in UV đa ảnh (kích thước theo template xưởng ở `300 DPI`, có vùng `SAFE ZONE`).
 
 ### Quy ước bắt buộc
 - **Không phóng bitmap AI 1K làm phôi 300 DPI:** Trích biên dạng từ mẫu Concept đã duyệt rồi làm mượt bằng **Cubic B-Spline `4×`** (`vector_smooth_3d_assets.py`) để đường cắt mượt như vector ở mức zoom 100–200%; bề mặt vân chất liệu phải sinh ở độ phân giải gốc `>= 300 DPI`.

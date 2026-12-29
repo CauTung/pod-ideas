@@ -3,7 +3,7 @@
 ## 1. Cấu trúc thư mục chuẩn
 
 ```text
-<repo-root>/   (máy bàn: d:\Tài Liệu\pod-ideas\ | laptop: c:\Users\laptop\Documents\pod-ideas\)
+<repo-root>/
 ├── AGENTS.md                         # Quy tắc cấp repo (đồng bộ plugin, Git, ranh giới photoshop-agent)
 ├── README.md                         # Hướng dẫn nhanh
 ├── CHANGELOG.md                      # Lịch sử phiên bản & thay đổi
@@ -27,7 +27,7 @@
         ├── 01_seller_input/          # Ảnh gốc Seller + brief.md
         ├── 02_concepts/              # GĐ 1: ảnh Concept + bảng showcase (.jpg) + prompt pack (nếu 429/503)
         ├── 03_psd_assets/            # GĐ 2: RGBA assets, die-cut masks, Auto-PSD .jsx/.bat, checklist
-        └── 04_psd_output/            # (Gitignored) Thành phẩm .psd nặng lưu local / Google Drive G:
+        └── 04_psd_output/            # (Gitignored) Thành phẩm .psd nặng lưu cục bộ hoặc kho lưu trữ sản xuất
 ```
 
 > **Lý do đặt tại `plugins/pod-idea-studio/`:** Tránh để Antigravity tự động nạp trùng plugin cùng tên với bản global `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\` (trường hợp xảy ra nếu đặt ở `.agents/plugins/`).
@@ -38,7 +38,7 @@
 
 Hai bản bắt buộc giống nhau 100% (ngoại trừ `__pycache__/` và `*.pyc`):
 - **Bản live (đang chạy):** `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\`
-- **Bản repo (sao lưu & chia sẻ giữa máy bàn ↔ laptop):** `<repo-root>\plugins\pod-idea-studio\`
+- **Bản repo (sao lưu & đồng bộ giữa các máy làm việc):** `<repo-root>\plugins\pod-idea-studio\`
 
 Lệnh đồng bộ bắt buộc sau mỗi lần tạo, sửa hoặc xoá bất kỳ tệp nào trong plugin (trước khi Auto-Commit & Auto-Push):
 
@@ -47,7 +47,7 @@ robocopy "<repo-root>\plugins\pod-idea-studio" "$env:USERPROFILE\.gemini\config\
 ```
 
 - Mã thoát `robocopy`: `0`–`7` là thành công; `>= 8` là lỗi.
-- Khi chuyển máy (laptop ↔ máy bàn): bấm đúp [`sync_plugin.bat`](../../sync_plugin.bat) (hỗ trợ `--no-pause` và `--skip-pull`), sau đó mở phiên chat Antigravity mới để nạp đủ rule/skill mới.
+- Khi chuyển máy (giữa các máy làm việc): bấm đúp [`sync_plugin.bat`](../../sync_plugin.bat) (hỗ trợ `--no-pause` và `--skip-pull`), sau đó mở phiên chat Antigravity mới để nạp đủ rule/skill mới.
 
 ---
 

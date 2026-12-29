@@ -16,7 +16,7 @@
   - Nền trắng `#FFFFFF` → `remove_white_bg.py` (`--remove-interior`, `--preserve-box`, `--resize`, `--verify-dark`).
   - Nền đen `#000000` (glow/cánh/lửa/khói) → `remove_black_bg.py` (Screen-to-Alpha un-premultiplication, `--black-floor`, `--gamma`, `--edge-fade`).
   - Monogram A–Z → `generate_monogram_az.py` (pattern liền mạch, mũi khâu `--stitch`, căn topper tự động lên đỉnh từng glyph A–Z, contact sheet).
-  - Biên cắt hữu cơ & vân gỗ khắc 3D ở `300 DPI` → `vector_smooth_3d_assets.py` (khử răng cưa biên cắt bằng Cubic B-Spline `4×`, mở rộng mask ảnh `--expand-px 3` luồn dưới gờ gỗ chống hở khe, và sinh vân gỗ thật `300 DPI`; tuyệt đối không phóng trực tiếp bitmap AI `1K` lên canvas in `300 DPI`).
+  - Biên cắt hữu cơ & bề mặt vân vật liệu nổi 3D ở `300 DPI` → `vector_smooth_3d_assets.py` (khử răng cưa biên cắt bằng Cubic B-Spline `4×`, mở rộng mask ảnh `--expand-px 3` luồn dưới gờ khung chống hở khe, và sinh vân vật liệu gốc `300 DPI`; tuyệt đối không phóng trực tiếp bitmap AI `1K` lên canvas in `300 DPI`).
   - Cấu kiện hình học / UI kỹ thuật (`Dual-Engine Boundary`) → `parametric_ui_assets.py` (`4×` supersampled RGBA: `rounded-frame`, `photo-masks 1|2|4|6`, `music-player-ui` safe-generic không dính nhãn hiệu, `ticket-perforation`).
 
 ---
@@ -35,7 +35,7 @@
    - Dùng tên rõ vai trò: `Enter Custom Text (Above)`, `Enter Nickname (Below)`, `Enter Custom Quote`, `Select Background Color`, `Select Letter`, `Upload Photo 1`..`N`.
    - Không trộn `Shirt Color` vào `Background Color`; không đặt tên ô nhập chữ là `Note for Seller`, `Font`, hay `Orientation`.
 
-### Bảng tóm tắt 6 phôi chuẩn
+### Bảng tóm tắt 7 nhóm phôi chuẩn
 
 | Phôi | Cơ chế / Canvas mặc định | Quy ước cây layer bắt buộc |
 |---|---|---|
@@ -44,14 +44,14 @@
 | **`frame_memorial_cutout_sandwich`** | 4 tầng Sandwich, `4500×5400 @ 300 DPI` | (1) `01_back_wings_glow` → (2) `Ảnh Khách` (có soft-fade mask đáy) → (3) `02_front_flowers_glow` (RGBA tiền cảnh đè lên đáy ảnh) → (4) nhóm Live Text. |
 | **`character_skin_variant_toggle`** | Toggle màu da, `4500×5400 @ 300 DPI` | Group rõ giới tính/vị trí (`Woman`/`Female`/`Right`, `Man`/`Male`/`Left`); **layer con chỉ dùng token thuần** (`Light`, `Medium`, `Tan`, `Dark`, `Fair` — **KHÔNG** tiền tố `Skin ` để khớp `_isKnownSkinToneToken`); cùng tư thế & bounding box; chữ bảng đáy rộng `<= 73%` canvas. |
 | **`monogram_alphabet`** | A–Z RGBA, `4500×5400 @ 300 DPI` | 26 chữ cái `A..Z` gom trong group `Alphabet` (hoặc `A-Z`, `Letters`, `Initials`); Amazon field `Select Letter`; tách dòng phụ `Since ...` / `Est. ...`. |
-| **Quà 2 mặt (`No-BG` & `Full-Bleed Die-Cut`)** | Theo template xưởng (VD: Printway `1022×1288 @ 300 DPI`) | **No-BG:** nền trong suốt mặc định; gom nền mô phỏng vào `PREVIEW_METAL_BG (HIDE BEFORE EXPORT)` & `TEMPLATE_GUIDES (HIDE BEFORE EXPORT)` (ẩn mặc định). **Full-Bleed:** cắt sạch **`0 px` tràn viền die-cut** (`combined_diecut_mask.png`), tách từng colorway thành 1 PSD giống nhau 100% cây layer, ghi chú `(OFF for Raw Blank)` cho nền có thể tắt. Cả 2 đều hỗ trợ `Black & White` Adjustment Layer clip vào `PHOTOS` và Solid Fill `#141414` clip vào group chữ/icon để đổi màu chữ 1-click. |
-| **Die-Cut Hữu Cơ / Đa Lớp 3D & Collage Tự Động** | Theo template xưởng (`1200×1200` hoặc `1800×1800 @ 300 DPI`) | **Đa lớp 3D:** tách lớp đế (`allowOuterFX: false` giữ `outside_diecut == 0 px`) + lớp viền/khảm nổi thứ 2 (`Bevel & Emboss` + `Drop Shadow` nội bộ); `PHOTO_MASK` nở `+3 px` + `Inner_Recess_Shadow [CLIP]`. **Collage tự động:** `BG_COLLAGE_BW` gắn Group Layer Mask + clip `Black & White` Adjustment Layer tự chuyển nhiều ô ảnh nền sang B&W trong khi `HERO_PHOTO_COLOR` giữ màu gốc. |
+| **Quà 2 mặt (`No-BG` & `Full-Bleed Die-Cut`)** | Kích thước & DPI theo template xưởng | **No-BG:** nền trong suốt mặc định; gom nền mô phỏng vào `PREVIEW_METAL_BG (HIDE BEFORE EXPORT)` & `TEMPLATE_GUIDES (HIDE BEFORE EXPORT)` (ẩn mặc định). **Full-Bleed:** cắt sạch **`0 px` tràn viền die-cut** (`combined_diecut_mask.png`), tách từng colorway thành 1 PSD giống nhau 100% cây layer, ghi chú `(OFF for Raw Blank)` cho nền có thể tắt. Cả 2 đều hỗ trợ `Black & White` Adjustment Layer clip vào `PHOTOS` và Solid Fill `#141414` clip vào group chữ/icon để đổi màu chữ 1-click. |
+| **Die-Cut Hữu Cơ / Đa Lớp 3D & Collage Tự Động** | Kích thước theo template xưởng ở `300 DPI` (thường `1:1` hoặc `4:5`) | **Đa lớp 3D:** tách lớp đế (`allowOuterFX: false` giữ `outside_diecut == 0 px`) + lớp viền/khảm nổi thứ 2 (`Bevel & Emboss` + `Drop Shadow` nội bộ); `PHOTO_MASK` nở `+3 px` + `Inner_Recess_Shadow [CLIP]`. **Collage tự động:** `BG_COLLAGE_BW` gắn Group Layer Mask + clip `Black & White` Adjustment Layer tự chuyển nhiều ô ảnh nền sang B&W trong khi `HERO_PHOTO_COLOR` giữ màu gốc. |
 
 ---
 
 ## 3. Bộ Auto-PSD `.jsx`, Bẫy ExtendScript ES3 300 DPI & Thư viện chung
 
-- **`generate_psd_builder.py`** sinh bộ 3 file trong `03_psd_assets/`: `psd_spec.json`, `build_psd.jsx` (thuần ES3, hỗ trợ cờ `._silent_run.tmp` để không treo `alert()`), và `run_build_psd.bat` (mặc định xuất vào `04_psd_output/`, hỗ trợ truyền đích `run_build_psd.bat "G:\SKU_NAME"`). Hỗ trợ **4 phôi áo (`4500×5400`) + 3 phôi phi áo** (`wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief` đọc `--template-json` / `--colorways-json`).
+- **`generate_psd_builder.py`** sinh bộ 3 file trong `03_psd_assets/`: `psd_spec.json`, `build_psd.jsx` (thuần ES3, hỗ trợ cờ `._silent_run.tmp` để không treo `alert()`), và `run_build_psd.bat` (mặc định xuất vào `04_psd_output/`, hỗ trợ truyền đích `run_build_psd.bat "<thu-muc-dich>\SKU_NAME"`). Hỗ trợ **4 phôi áo (`4500×5400`) + 3 phôi phi áo** (`wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief` đọc `--template-json` / `--colorways-json`).
 - **`ps_common_es3.jsxinc` (`v2.1.0`)** đóng gói hàm lõi dùng chung (`POD_PS.*`; ưu tiên `#include` tương đối trỏ về plugin thay vì copy rời; bổ sung `autoFitTextWidth`, `createMultilineCenteredText`):
   - `cTID/sTID` (chỉ truyền đúng 4 ký tự vào `charIDToTypeID`), `makeRgbDesc`.
   - `pxToPt(px)` quy đổi `px * 72.0 / DPI` tránh phóng đại `4.167×` ở 300 DPI.

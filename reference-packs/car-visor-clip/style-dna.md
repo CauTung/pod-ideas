@@ -4,16 +4,16 @@
 
 ## Đặc trưng sản phẩm & 2 dòng phôi xưởng chủ lực
 
-- **Ngữ cảnh sử dụng:** Quà kỷ niệm gắn tấm chắn nắng ô tô (`Car Sun Visor`) bằng kẹp kim loại sau lưng — tệp khách mua tặng chồng/vợ/người yêu/bố mẹ với thông điệp lái xe an toàn (`"Drive Safe, I Love You"`), bán chạy quanh năm (Valentine, Anniversary, Father's Day, Christmas).
+- **Ngữ cảnh sử dụng:** Quà kỷ niệm gắn tấm chắn nắng ô tô (`Car Sun Visor`) bằng kẹp kim loại sau lưng — tệp khách mua tặng người thân, bạn đời hoặc thành viên gia đình với thông điệp lái xe an toàn (`"Drive Safe, I Love You"`), bán chạy quanh năm (nhiều dịp tặng quanh năm).
 - **2 chuẩn template xưởng phổ biến (luôn đọc chỉ đọc, xuất PNG nền trong suốt `outside_diecut: 0 px`):**
-  1. **Dòng A — Clear Beveled Acrylic Music Player / Collage Clip (`1200 × 1200 px @ 300 DPI`):**
-     - Khớp template xưởng khung đứng bo góc (`SAFE ZONE 50..1149`, tỷ lệ thực tế `~4:5`).
-     - Cấu trúc ăn khách nhất: **1 ảnh Hero màu gốc ở chính giữa (`≈48%–56%` chiều ngang)** nổi bật trên nền **collage 7–8 ảnh kỷ niệm tự động chuyển Đen Trắng** (`BG_COLLAGE_BW` gắn Layer Mask bo góc + 1 Adjustment Layer `Black & White` clip trực tiếp vào group `BG_COLLAGE_BW` để ảnh chính `HERO_PHOTO_COLOR` giữ nguyên màu), bên dưới là hộp player tối mờ (`#141316` ~84%) và pill đen chứa mã sóng âm trắng.
-  2. **Dòng B — 2-Layer 3D-Relief Wooden Heart & Infinity Clip (`1800 × 1800 px @ 300 DPI`):**
-     - Khớp template xưởng gỗ vuông `1:1` (`SAFE ZONE 76..1724`, chiều ngang phôi gỗ `≈1510 px`).
-     - Cấu trúc ăn khách nhất: Khung ảnh **trái tim hữu cơ đầy đặn ở trên (`≈64%` chiều cao, ảnh chiếm `~45%` trọng tâm)** nối liền khối mượt mà xuống **dấu vô cực `∞` nét thư pháp thanh–đậm (`Calligraphic Ribbon`, `≈36%` dưới)** với 2 ô chữ ngắn trái/phải và tên cặp đôi uốn cong trên vành tim.
+  1. **Dòng A — Phôi Acrylic trong suốt / ghép ảnh đa ô (`Clear Beveled Acrylic Clip`):**
+     - Template xưởng tỷ lệ đứng/vuông `@ 300 DPI`.
+     - Cấu trúc hiệu quả: **1 ảnh chính giữ màu (`HERO_PHOTO_COLOR`)** nổi bật trên nền **lưới ảnh phụ tự động chuyển Đen Trắng** (`BG_COLLAGE_BW` gắn Group Mask + 1 Adjustment Layer `Black & White` clip trực tiếp để ảnh chính giữ nguyên màu), kết hợp cụm thông tin/giao diện trang trí tương phản cao ở đáy.
+  2. **Dòng B — Phôi cắt hình hữu cơ / nổi 3D đa lớp (`Multi-Layer 3D-Relief Shaped Clip`):**
+     - Template xưởng tỷ lệ `1:1 @ 300 DPI`.
+     - Cấu trúc hiệu quả: hình khối liền mạch nối vùng khung ảnh với vùng trang trí/chữ bằng **đường nét thư pháp hữu cơ biến thiên độ dày**, tách rõ lớp đế (`Base_Plaque`) và lớp khảm/viền nổi thứ 2 (`Top_Inlay_Layer`).
 
-## Bộ 6 phối màu vân gỗ 3D nổi/chìm đã kiểm chứng (`1800 × 1800 @ 300 DPI`)
+## Bộ 6 phối màu vân gỗ 3D nổi/chìm tham khảo
 
 | Mã màu | Lớp gỗ đế (`Base_Plaque`) | Lớp viền/khảm nổi thứ 2 (`Top_Inlay_Layer`) | Chữ & hiệu ứng khắc (`CUSTOM_TEXT_3D`) |
 |---|---|---|---|
@@ -26,21 +26,21 @@
 
 ## Rủi ro IP & Hợp đồng `photoshop-agent` đặc thù của ngách Car Visor
 
-1. **Cấm từ khóa `"Spotify"` & logo 3 vạch sóng tròn:** Amazon quét rất gắt nhãn hiệu Spotify. Luôn thay bằng **icon tai nghe (headphone) trong vòng tròn + vạch sóng âm đối xứng** và đặt tên field trên listing là **`Scannable Music Code` / `Custom Soundwave Bar` / `Enter Song Link / Code`**.
-2. **Gỡ 100% tên nghệ sĩ / tên bài hát có bản quyền trên ảnh mẫu tham khảo:** tránh dính Right of Publicity; thay bằng hook tình cảm chung (`"OUR FIRST VALENTINE"`, `"OUR FAVORITE SONG"`, `"EVERY MILE WITH YOU"`).
+1. **Cấm tên nền tảng phát nhạc & biểu tượng thương hiệu bên thứ ba:** Các sàn thương mại điện tử kiểm duyệt chặt nhãn hiệu âm nhạc/streaming. Luôn thay bằng **biểu tượng âm thanh trung tính (safe-generic, VD: icon tai nghe đơn giản + vạch sóng âm đối xứng)** và đặt tên field trên listing là **`Custom Audio Code` / `Custom Soundwave Bar` / `Enter Song Link / Code`**.
+2. **Gỡ 100% tên nghệ sĩ / tên bài hát có bản quyền trên ảnh mẫu tham khảo:** tránh dính Right of Publicity; thay bằng thông điệp cảm xúc dùng quanh năm, không gắn nhãn hiệu hay bản quyền.
 3. **Bẫy khóa chữ tĩnh `isProtectedStaticDesignText` với cụm `"Drive Safe"`:** Trong `photoshop-agent`, mọi layer Text có nội dung mẫu mở đầu bằng `"Drive safe"` sẽ bị hệ thống nhận diện là câu thiết kế tĩnh và khóa không cho đơn tự động ghi đè.
    - *Ở GĐ 1 (Concept Mode):* Vẫn hiển thị `"Drive Safe"` / `"Drive Safe, I Love You"` để Seller duyệt đúng cảm xúc sản phẩm.
    - *Ở GĐ 2 (PSD Handoff):* Khi nối đơn tự động HapiTrack, đổi nội dung mặc định trên layer cho phép khách sửa thành placeholder trung tính (`"Custom Text Here"`, `"Custom Left 1"`, `"Custom Right 1"`).
 
 ## Winning Insights & Anti-Patterns (Nhật ký đúc kết)
 
-- **Đường nét thư pháp hữu cơ thắng tuyệt đối form hình học cứng:** Với phôi gỗ trái tim + vô cực, bản dựng bằng hình học đối xứng đều nét trông thô và rẻ tiền (đã bị loại ở v1); chuyển sang **dải ruy-băng thư pháp thanh–đậm (`Calligraphic Ribbon`) có độ nổi/chìm gỗ 3D thật** giúp chốt gu ngay lập tức.
+- **Đường nét thư pháp hữu cơ nổi bật hơn form hình học cứng:** Với phôi cắt hình hữu cơ liền khối, bản dựng bằng hình học đối xứng đều nét dễ trông thô cứng; chuyển sang **dải nét thư pháp biến thiên độ dày (`Calligraphic Ribbon`) có độ nổi/chìm 3D thật** tạo sức hút thẩm mỹ cao hơn.
 - **Độ ma sát upload ảnh trên Mobile (`Buyer Friction Tiers`):**
-  - Mẫu Acrylic `8–9 ảnh` hút mắt nhưng ma sát upload cao trên điện thoại → khi đề xuất Safe Remix (`>= 40%`), luôn kèm phương án giảm số ảnh (VD: `4 ảnh` dạng lưới gọn + 1 ảnh chính lớn, hoặc `1 ảnh` thoáng trong suốt) để tăng tỷ lệ chuyển đổi mobile.
-- **Kỹ thuật dựng PSD gỗ 3D sắc nét ở zoom 200% (`Zero Jagged AI Cutout`):**
-  - Không bao giờ cắt trực tiếp bitmap gỗ từ ảnh AI `1K` phóng lên `1800×1800` (bị răng cưa mép, bokeh cắn sáng và vân gỗ nhòe).
-  - Công thức chuẩn: làm mượt biên cắt bằng **Cubic B-Spline `4×` (`7200×7200` → Lanczos `1800×1800`)** + sinh **vân gỗ gốc `300 DPI`** (`vector_smooth_3d_assets.py`), tách 2 layer rời (`Base_Plaque` + `Top_Inlay_Layer`) gắn **Live Photoshop `Bevel & Emboss`**, mở rộng `PHOTO_MASK` **`+3 px`** luồn dưới gờ gỗ và thêm `Inner_Recess_Shadow [CLIP]`.
+  - Bố cục nhiều ảnh nền hút mắt nhưng ma sát upload cao trên điện thoại → khi đề xuất Safe Remix (`>= 40%`), luôn kèm phương án giảm số ảnh (VD: dạng lưới gọn ít ảnh + 1 ảnh chính lớn, hoặc 1 ảnh thoáng trong suốt) để tăng tỷ lệ chuyển đổi mobile.
+- **Kỹ thuật dựng PSD nổi 3D sắc nét ở zoom 200% (`Zero Jagged AI Cutout`):**
+  - Không cắt trực tiếp bitmap từ ảnh AI `1K` phóng lên canvas in `300 DPI` (dễ răng cưa mép, bokeh cắn sáng và vân bề mặt nhòe).
+  - Công thức chuẩn: làm mượt biên cắt bằng **Cubic B-Spline `4×`** + sinh **bề mặt vân vật liệu gốc `300 DPI`** (`vector_smooth_3d_assets.py`), tách 2 layer rời (`Base_Plaque` + `Top_Inlay_Layer`) gắn **Live Photoshop `Bevel & Emboss`**, mở rộng `PHOTO_MASK` **`+3 px`** luồn dưới gờ khung và thêm `Inner_Recess_Shadow [CLIP]`.
 - **Anti-Patterns cần tránh:**
   - Tuyệt đối không bật `Drop Shadow` ngoài hoặc `Outside Stroke` trên lớp biên cắt ngoài (`Base_Plaque` / `plaque_mask`) vì sẽ gây rò pixel mờ ngoài đường cắt laser và trượt kiểm tra `outside_diecut: 0 px`.
-  - Không tách rời trái tim và dấu vô cực thành 2 mảnh treo lủng lẳng (sai kết cấu phôi kẹp liền khối của xưởng và vướng tầm nhìn lái xe).
+  - Không tách rời các mảng hình khối của phôi liền khối thành nhiều mảnh treo rời (sai kết cấu phôi kẹp của xưởng và dễ vướng tầm nhìn lái xe).
   - Không dùng font script nét quá mảnh trên nền vân gỗ sẫm — dễ mất chữ ở thumbnail `200px`.

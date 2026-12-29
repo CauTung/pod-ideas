@@ -1,6 +1,6 @@
-# Khung Phân Tích & Đẻ Idea POD Thương Mại (GĐ 1 — Creative Director Engine)
+# Khung Phân Tích & Phát Triển Ý Tưởng POD Thương Mại (GĐ 1 — Creative Director Engine)
 
-Dùng tài liệu này trong `seller-idea-remix` để: (1) mổ xẻ **vì sao một mẫu bán được tiền**, (2) ép bộ não AI **thoát khỏi 3 ý đầu sáo rỗng** bằng các công cụ sáng tạo cấu trúc, (3) tự chém ý yếu bằng tiêu chuẩn **Creative Director**, và (4) xuất **4 hướng Concept có giả thuyết test thị trường rõ rệt** — trước khi đụng vào `image-generator` hay PSD.
+Dùng tài liệu này trong `seller-idea-remix` để: (1) mổ xẻ **yếu tố cốt lõi tạo nên sức hút thương mại**, (2) giúp AI **thoát khỏi 3 ý đầu sáo rỗng** bằng các công cụ sáng tạo cấu trúc, (3) **sàng lọc khắt khe các ý tưởng yếu** bằng tiêu chuẩn **Creative Director**, và (4) xuất **4 hướng Concept có giả thuyết test thị trường rõ rệt** — trước khi đụng vào `image-generator` hay PSD.
 
 > Xem thêm [visual-taste-and-deslop.md](./visual-taste-and-deslop.md) cho khóa `Style DNA`, trích gu `Vision & Taste Decomposer`, luật cấm code vẽ mỹ thuật, và `Visual Reject Checklist`.
 
@@ -17,7 +17,7 @@ Trước khi khóa hướng thiết kế cho một dòng sản phẩm mới, m�
 Không dừng ở câu mô tả phẳng ("người mua thích tặng quà có ảnh"). Bắt buộc viết **1 câu Insight đúng cấu trúc**:
 > **`[Người mua / Người dùng]` muốn `[X]`, nhưng `[Y cản trở / sáo mòn của ngành hàng]`, bởi vì `[Z — sự thật ngầm hiểu]`.**
 
-Kiểm tra nhanh 3 loại Tension để móc đúng cảm xúc rút ví:
+Kiểm tra nhanh 3 loại Tension để chạm đúng động lực mua hàng:
 - **Human Tension:** điều người nhận muốn giữ nhưng ngại sến / ngại phô trương quá mức.
 - **Category Tension:** khoảng cách giữa lời hứa của ngành hàng POD ("kỷ vật bền đẹp / quà cá nhân hoá tinh tế") và trải nghiệm sản phẩm đại trà thiếu thẩm mỹ ngoài thị trường.
 - **Cultural Tension:** sự tương phản giữa thói quen số hoá hiện đại và cảm xúc gắn bó với một vật kỷ niệm hữu hình mang bên mình hoặc mặc hàng ngày.
@@ -45,9 +45,9 @@ Không chấp nhận cảm xúc chung chung kiểu AI:
 ### 2.1 Rà soát Copy tiếng Anh thị trường Mỹ (`US Copy Check`)
 - Bắt lỗi chính tả, ngữ pháp, văn phong dịch word-by-word kiểu non-native, hoặc câu quá nặng nề bó hẹp 1 dịp mặc duy nhất.
 - Đề xuất **2–3 câu Hook/Quote tự nhiên như người Mỹ viết** (ngắn gọn, dễ đọc ở 200px, dùng bền quanh năm):
-  - *Memorial:* Thay vì chỉ `"In Loving Memory"`, gợi ý thêm `"I Have An Angel Watching Over Me — I Call Her Mom"` hoặc `"Always In My Heart, Forever By My Side"`.
-  - *Dad / Wallet / Keepsake:* Tránh kiểu thiệp sến quá dài; ưu tiên giọng trầm ấm thật sự (`"Wherever life takes you, take us with you."` / `"You're our favorite place to be."`).
-  - *Couple / Family:* Ưu tiên neo thời gian/tên gọn đắt giá (`"Together Since 2018"`, `"Blessed Mom Est. 2021"`).
+  - *Nhóm tưởng nhớ:* Ưu tiên thông điệp ấm áp, tự hào nhẹ nhàng thay vì chỉ lặp lại các cụm mở đầu quá quen thuộc.
+  - *Nhóm quà tặng kỷ niệm / mang theo người:* Giữ giọng trầm ấm, cô đọng và chân thực; tránh câu dài sáo mòn kiểu thiệp chúc mừng.
+  - *Nhóm gia đình / cặp đôi:* Neo vào mốc thời gian, vai trò hoặc danh xưng gọn gàng để dễ cá nhân hoá và dùng quanh năm.
 
 ### 2.2 Kiểm toán Độ ma sát nhập Custom (`Buyer Friction Audit`)
 - **Bắt buộc tối thiểu (`Core Required`):** Chỉ giữ 1–2 ô tạo giá trị cốt lõi (VD: `Upload Photo 1` + `Enter Name`).
@@ -56,9 +56,9 @@ Không chấp nhận cảm xúc chung chung kiểu AI:
 
 ---
 
-## 3. Lõi Đẻ Idea Đa Phương Pháp (`Systematic Ideation & Anti-Cliché Engine`)
+## 3. Lõi Phát Triển Ý Tưởng Đa Phương Pháp (`Systematic Ideation & Anti-Cliché Engine`)
 
-**Cấm** nghĩ đại 4 concept ngay từ lượt đầu — não AI mặc định sẽ nhả ra **giá trị trung bình sáo mòn nhất** của từ khóa đó. Bắt buộc chạy nội bộ 3 bước này (kết hợp kết quả `Market-Grounded Calibration` ở mục 1.1) trước khi chốt finalist:
+**Cấm** nghĩ đại 4 concept ngay từ lượt đầu — não AI mặc định sẽ tạo ra **giá trị trung bình sáo mòn nhất** của từ khóa đó. Bắt buộc chạy nội bộ 3 bước này (kết hợp kết quả `Market-Grounded Calibration` ở mục 1.1) trước khi chốt finalist:
 
 ### Bước A — Sinh 8–10 hướng thô bằng 3 nhóm công cụ khác nhau
 Phải trộn ít nhất **1 công cụ từ mỗi nhóm**:
@@ -71,15 +71,15 @@ Phải trộn ít nhất **1 công cụ từ mỗi nhóm**:
 3. **Đảo ngược (`Inversion`):**
    - Liệt kê thứ **mọi shop POD trong ngách đang làm giống hệt nhau**, rồi thử đi ngược lại có chủ đích (về độ thoáng/đậm, tỷ lệ ảnh/chữ, hoặc góc kể chuyện).
 
-### Bước B — Luật `Remove the Obvious` (Vứt 3 ý đầu tiên)
+### Bước B — Luật `Remove the Obvious` (Loại bỏ 3 ý tưởng mặc định đầu tiên)
 - Đánh nhãn **3 ý đầu tiên (#1–#3)** là **`Conventional Warmup`** (các lối mòn quen tay đầu tiên ai cũng nghĩ tới).
-- **Ưu tiên nhặt finalist từ ý #4–#10**. Chỉ giữ lại hướng gần gốc nếu nó thực sự là *Polish Winner* (Concept 01) và vẫn vượt qua được `Visual Reject Checklist`.
+- **Ưu tiên tuyển chọn ứng viên từ ý #4–#10**. Chỉ giữ lại hướng gần gốc nếu nó thực sự là *Polish Winner* (Concept 01) và vẫn vượt qua được `Visual Reject Checklist`.
 
-### Bước C — Bộ lọc tàn nhẫn (`Critic, Not Fan` + `Kill Your Darlings`)
+### Bước C — Bộ lọc phản biện nghiêm ngặt (`Critic, Not Fan` + `Kill Your Darlings`)
 Chấm nội bộ từng ứng viên trước khi chọn finalist:
 1. **`Saturation Cap` (Trần bão hòa):** Tự hỏi *"Đưa brief này cho 10 seller / 10 AI khác, có 9 bên ra đúng kiểu này không?"* Nếu **Có** → **khóa originality `<= 6/10` và loại thẳng**.
 2. **`Scale & Simplicity Check` (`Simplicity as Violence`):** Hướng này có khớp **kích thước vật lý thật** của sản phẩm không, và có giải thích gọn được trong **1 câu + 1 `Signature Moment`** không? Nếu nhồi quá nhiều tầng chi tiết so với cỡ thật → cắt bớt hoặc loại.
-3. **`Kill Your Darlings`:** Với mỗi concept định chọn, viết sẵn **1 lý do sắc nhất để chê/giết nó**. Nếu lý do chê thắng thuyết phục hơn giá trị của concept → loại và lấy ứng viên kế tiếp trong pool #4–#10.
+3. **`Kill Your Darlings`:** Với mỗi concept định chọn, viết sẵn **1 lý do sắc nhất để bác bỏ nó**. Nếu lý do bác bỏ thắng thuyết phục hơn giá trị của concept → loại và lấy ứng viên kế tiếp trong pool #4–#10.
 
 ---
 
@@ -99,7 +99,7 @@ Các finalist cuối cùng bắt buộc mang **các giả thuyết bán hàng kh
 ## 5. Chế độ Phản biện Linh hoạt (`Calibrated Check-in Gate`) & `Visual-First Gate`
 
 1. **Cổng `Visual-First Gate` (luật bất di bất dịch):**
-   - Bất kể dự án đang ở giai đoạn nào (kể cả **đã dựng xong PSD ở GĐ 2**), hễ Seller hoặc người dùng nói *"xấu / rối / đổi phong cách / sáng tạo hướng khác"* → **dừng ngay mọi việc sửa code Python / JSX / PSD**, quay lại GĐ 1 làm bản mẫu visual duyệt mắt trước.
+   - Bất kể dự án đang ở giai đoạn nào (kể cả **đã dựng xong PSD ở GĐ 2**), hễ Seller hoặc người dùng phản hồi chưa đạt thẩm mỹ, quá rối, hoặc yêu cầu đổi phong cách / mở hướng mới → **dừng ngay mọi việc sửa code Python / JSX / PSD**, quay lại GĐ 1 làm bản mẫu visual duyệt mắt trước.
 2. **Chế độ Nhanh 1 Lượt (Brief rõ ràng, đã thống nhất gu & mật độ):**
    - *Khi nào dùng:* Ảnh tham khảo rõ + note đủ ý (hoặc nhánh *Direct Productize* đã chốt Ideal + Note).
    - *Cách chạy:* Ghi tóm tắt Market Benchmark (nếu cần), Insight, ý đã loại, `Style DNA` 4 dòng vào `brief.md` → chạy `image-generator` theo **lô nhỏ 1–2 ảnh/đợt** → tự soi `Visual Reject Checklist` (8 cầu chì) bằng `read_file` trước khi giao.
@@ -114,7 +114,7 @@ Các finalist cuối cùng bắt buộc mang **các giả thuyết bán hàng kh
 
 - **Không** sửa luật chung của plugin theo lỗi riêng của 1 đơn hàng cụ thể.
 - Mỗi khi chốt 1 đơn lớn hoặc nhận feedback khen/chê đặc thù của **1 dòng sản phẩm**, cập nhật **3–5 gạch đầu dòng cô đọng** vào mục `## Winning Insights & Anti-Patterns` trong `reference-packs/<ten-dong>/style-dna.md` tương ứng (ví dụ `bootleg-90s/`, `memorial-frame/`, `wallet-card/`...):
-  - **Công thức ăn tiền:** Cấu trúc bố cục, mức mật độ phù hợp kích thước vật lý, ẩn dụ vật thể hoặc cơ chế biến thể nào giúp chốt nhanh / ra nhiều đơn.
+  - **Cấu trúc mang lại hiệu quả thương mại:** Cấu trúc bố cục, mức mật độ phù hợp kích thước vật lý, ẩn dụ vật thể hoặc cơ chế biến thể nào giúp chốt nhanh / đạt hiệu quả chuyển đổi cao.
   - **Lỗi cần tránh (`Anti-pattern`):** Những hướng bị Seller chê ở riêng dòng sản phẩm đó, lỗi chữ nhỏ 200px, hoặc điểm ma sát khách hay hỏi lại.
   - **Copy / Hook bản xứ hiệu quả:** Những câu tiếng Anh hoặc cặp Custom Field đã chứng minh dễ hiểu với khách Amazon Mỹ.
 

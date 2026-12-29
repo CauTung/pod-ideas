@@ -2,9 +2,9 @@
 
 ## 1. Tổng quan dự án
 
-- Đây là kho lưu trữ dữ liệu ý tưởng thiết kế áo POD (máy bàn ở `d:\Tài Liệu\pod-ideas\` / `d:\pod-ideas\`, laptop ở `c:\Users\laptop\Documents\pod-ideas\`):
+- Đây là kho lưu trữ dữ liệu ý tưởng thiết kế sản phẩm POD (`<repo-root>`):
   - `projects/`: Lưu theo từng đơn/mẫu (`YYYY-MM-DD_seller_<ten-mau>/` gồm `01_seller_input/`, `02_concepts/`, `03_psd_assets/`).
-  - `reference-packs/`: Kho ảnh mẫu neo và `style-dna.md` theo từng dòng (`bootleg-90s/`, `memorial-frame/`, `character-skin/`).
+  - `reference-packs/`: Kho ảnh mẫu neo và `style-dna.md` theo từng dòng (`bootleg-90s/`, `memorial-frame/`, `character-skin/`, `monogram-alphabet/`, `wallet-card/`, `car-visor-clip/`...).
   - `plugins/pod-idea-studio/`: Bản sao đồng bộ của plugin `pod-idea-studio` (cố tình đặt ở `plugins/` thay vì `.agents/plugins/` để không bị Antigravity nạp trùng với bản global).
 - Các quy tắc chuyên môn về **Amazon IP & Safe Remix**, **Nano Banana (Concept / Asset Mode)** và **hợp đồng PSD `photoshop-agent`** được quản lý trong plugin `pod-idea-studio` (không lặp lại tại đây).
 - **Đúc kết tri thức bằng ngôn ngữ trung tính (`Sample-Agnostic`):** Sau khi làm xong 1 hoặc nhiều mẫu, mọi bài học, mindset, lý luận và quy tắc rút ra để lưu vào tài liệu tri thức (`plugins/pod-idea-studio/**`, `docs/spec/*.md`, `reference-packs/*/style-dna.md`) phải được diễn đạt bằng từ ngữ trung tính, tổng quát — không bám theo mã mẫu, tên riêng, đạo cụ hay chi tiết cá biệt của riêng một mẫu nào. Lịch sử cụ thể từng dự án chỉ lưu trong `CHANGELOG.md`, bảng danh mục dự án ở `docs/spec/06-scripts-cli-reference.md` và thư mục `projects/<ten-du-an>/`.
@@ -14,14 +14,14 @@
 ## 2. Quy tắc đồng bộ bản sao plugin `pod-idea-studio` & vị trí đặt script
 
 - **Hai bản phải luôn giống nhau 100%** (trừ `__pycache__/` và `*.pyc`):
-  - Bản đang chạy (live): `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\` (trên máy bàn là `C:\Users\Admin\...`, trên laptop là `C:\Users\laptop\...`).
+  - Bản đang chạy (live): `%USERPROFILE%\.gemini\config\plugins\pod-idea-studio\`.
   - Bản sao lưu trong repo: `<repo-root>\plugins\pod-idea-studio\`.
 - Hễ Agent tạo, sửa hoặc xoá bất kỳ tệp nào trong plugin (rule, skill, script, README...), **bắt buộc đồng bộ ngay** giữa bản live và bản repo trước khi chạy bước Auto-Commit & Auto-Push:
   ```powershell
   robocopy "<repo-root>\plugins\pod-idea-studio" "$env:USERPROFILE\.gemini\config\plugins\pod-idea-studio" /MIR /XD __pycache__ /XF *.pyc
   ```
   *(Nếu sửa trực tiếp ở bản live thì chạy chiều ngược lại; `robocopy` trả về mã thoát `0`–`7` là thành công; `>= 8` mới là lỗi).*
-- **Khi đổi máy làm việc khác (ví dụ từ laptop sang máy bàn hoặc ngược lại):** Bấm đúp file [sync_plugin.bat](sync_plugin.bat) ở gốc repo (hoặc chạy `git pull --rebase origin main` rồi `robocopy` như trên) rồi mở phiên chat Antigravity mới để nhận đủ bản plugin mới nhất.
+- **Khi chuyển sang máy làm việc khác:** Bấm đúp file [sync_plugin.bat](sync_plugin.bat) ở gốc repo (hoặc chạy `git pull --rebase origin main` rồi `robocopy` như trên) rồi mở phiên chat Antigravity mới để nhận đủ bản plugin mới nhất.
 - **Quy ước đặt script:**
   - Script **tái sử dụng nhiều lần** (tạo bộ chữ A–Z, tách nền trắng/đen RGBA, recolor biến thể màu, ghép `COLOR DESIGN OPTION` sheet, xử lý ảnh hàng loạt...) → đặt trong `pod-idea-studio/skills/<ten-skill>/scripts/` (tự động đồng bộ trong `plugins\pod-idea-studio\`).
   - Script **đặc thù chạy 1 lần** cho riêng 1 đơn hàng → đặt thẳng trong `projects/<ten-du-an>/`.
@@ -44,7 +44,7 @@ Trước khi kết thúc **bất kỳ lượt chat nào** mà Agent có tạo, s
      - Kiểm tra kích thước tệp thay đổi: nếu phát hiện tệp đơn lẻ vượt **90 MB** (gần ngưỡng giới hạn 100 MB của GitHub, đặc biệt với `.psd`/`.psb`) hoặc nghi ngờ lộ secret, **dừng commit/push và báo rõ cho người dùng**.
    - Stage và commit toàn bộ thay đổi hợp lệ:
      - `git add -A`
-     - `git commit -m "<type>: <mô tả ngắn gọn>"` (ví dụ: `feat(christmas-plaid): ...`, `docs: ...`, `chore: ...`).
+     - `git commit -m "<type>: <mô tả ngắn gọn>"` (ví dụ: `feat(<scope>): ...`, `docs: ...`, `chore: ...`).
    - Push lên remote:
      - `git push origin main` (hoặc nhánh hiện tại đang track).
    - Xử lý nếu remote có commit mới hơn (ví dụ push từ máy khác):

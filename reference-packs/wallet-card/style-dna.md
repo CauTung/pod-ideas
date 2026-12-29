@@ -4,17 +4,14 @@
 
 ## Đặc trưng sản phẩm & xưởng mặc định
 - **Kích thước vật lý:** Chuẩn thẻ ATM ngang **`3.35 × 2.1 in`** (`~85.6 × 54 mm`, tỷ lệ `~1.6:1`, bo góc tròn).
-- **Template Printway 2 mặt (`1022 × 1288 px @ 300 DPI`):** Nửa trên `FRONT` (`y = 0..644`), nửa dưới `BACK` (`y = 644..1288`). Có **2 chế độ xuất file in**:
-  1. **Không nền (`No-BG Transparent`):** Xuất **PNG-24 nền trong suốt** (chỉ chứa ảnh & nét in/khắc, không bake nền kim loại vào file in — dùng cho 3 phôi kim loại sẵn `Black` / `Silver` / `Gold`).
-  2. **In tràn nền 2 mặt cắt gọn die-cut (`Full-Bleed Matched Front↔Back Editions`):** Toàn bộ artwork cắt gọn **`0 px` tràn ngoài lòng khung cắt tím Printway** (`inspect_vendor_template.py --diecut-masks-out` + `run_and_verify_psd.py --diecut-mask`), vùng ngoài bo góc giữ trong suốt 100%, và vẫn gắn ghi chú tắt mắt layer nền (`OFF for Raw Blank`) phòng khi xưởng in trực tiếp lên phôi Bạc/Đen thô.
-- **3 phôi kim loại thật:** Đen mờ (`Black Metal` — mực trắng/vàng nhạt), Bạc phay (`Silver Metal` — mực đen/xanh than), Vàng Champagne nhạt (`Gold Metal` — mực đen/espresso).
-- **Bộ 6 phối màu đảo chiều Front↔Back chuẩn (dòng Full-Bleed in tràn nền 2 mặt, tách riêng mỗi màu 1 PSD đồng nhất cây layer):**
-  1. `01_BurgundyCream` (Đỏ đô `#8E1728` ↔ Kem `#F6EFE2`, mực Đỏ đô `#7B1826`)
-  2. `02_BrownGoldCream` (Nâu Espresso `#342016` + Vàng `#D8B46C` ↔ Kem `#F5EDE0`, mực Nâu `#342016`)
-  3. `03_Black` (Đen phay `#15171A` ↔ Bạc phay `#E3E6EA`, mực Đen `#14161A`, ảnh `B&W` ON)
-  4. `04_White` (Trắng `#FAF9F6` ↔ Đen phay `#15171A`, mực Trắng `#F5F6F8`, ảnh `B&W` ON)
-  5. `05_Silver` (Bạc phay `#E3E6EA` ↔ Đen phay `#15171A`, mực Bạc `#D4DBE3`, ảnh `B&W` ON)
-  6. `06_CreamGoldBrown` (Kem `#F5EDE0` + Vàng trầm ↔ Nâu Espresso `#342016` + mực/tim Vàng sáng `#E2BE74` — bản đảo chiều ấm sang của `#02`)
+- **Template xưởng 2 mặt chuẩn (chia nửa trên `FRONT` và nửa dưới `BACK` ở `300 DPI`):** Có **2 chế độ xuất file in**:
+  1. **Không nền (`No-BG Transparent`):** Xuất **PNG-24 nền trong suốt** (chỉ chứa ảnh & nét in/khắc, không bake nền kim loại vào file in — dùng cho các phôi kim loại sẵn tối màu / sáng / ánh kim).
+  2. **In tràn nền 2 mặt cắt gọn die-cut (`Full-Bleed Matched Front↔Back Editions`):** Toàn bộ artwork cắt gọn **`0 px` tràn ngoài đường cắt khuôn die-cut** (`inspect_vendor_template.py --diecut-masks-out` + `run_and_verify_psd.py --diecut-mask`), vùng ngoài bo góc giữ trong suốt 100%, và vẫn gắn ghi chú tắt mắt layer nền (`OFF for Raw Blank`) phòng khi xưởng in trực tiếp lên phôi thô.
+- **3 nhóm phôi kim loại phổ biến:** Phôi tối mờ (mực sáng), phôi sáng phay (mực tối), phôi ánh kim trầm (mực tối ấm).
+- **Nguyên tắc phối màu đảo chiều 2 mặt (`Matched Front↔Back Contrast Editions` — tách riêng mỗi màu 1 PSD đồng nhất `structural_sig`):**
+  - *Cặp tương phản ấm – sáng:* Mặt trước tông trầm ấm (đỏ sẫm, nâu đậm...) ↔ mặt sau tông sáng trung tính (kem, ngà) hoặc đảo chiều ngược lại với mực tương phản cao.
+  - *Cặp đơn sắc (`Monochrome`):* Đen phay ↔ Bạc phay / Trắng ngà, mặc định bật Adjustment Layer `Black & White` clip vào group `PHOTOS` để đồng bộ ảnh khách với nền.
+  - *Đồng bộ cấu trúc:* Mọi file colorway giữ giống nhau 100% cây layer, chỉ khác màu nền/mực và cờ bật/tắt `Black & White`.
 - **Độ dài lời nhắn an toàn mặt sau:** Khuyến nghị **180–250 ký tự** (3–4 dòng) để nét khắc/UV rõ nét trên diện tích thẻ nhỏ; tránh để khách nhập 500 ký tự dễ bết nét.
 
 ## Ghi chú riêng của team (tự điền thêm khi cần)
@@ -45,4 +42,4 @@
 - **Anti-Pattern (tránh lặp lại ở dòng thẻ ví):**
   - Tránh viền hoa văn dày kín cả 4 cạnh (cuộn lá acanthus dày, ren guilloché dày đặc, Art Deco nhiều lớp, hoa văn góc Victorian) trừ khi Seller gửi mẫu yêu cầu đích danh — vì trên thẻ 8.5×5.4 cm chúng nuốt mất 25–35% diện tích, ép mặt ảnh và gây rối mắt ở cỡ thật lẫn thumbnail 200px.
   - Tránh dùng code Python Pillow vẽ viền hình học/tem răng cưa/filmstrip cơ học để làm concept duyệt mắt.
-  - Tránh thêm chữ rác ngoài brief (số serial giả, `35MM`, `KODAK`, năm giả, mã vạch).
+  - Tránh thêm chữ rác ngoài brief (số serial giả, tên/mã hiệu thương hiệu phim ảnh, năm bịa đặt, mã vạch).

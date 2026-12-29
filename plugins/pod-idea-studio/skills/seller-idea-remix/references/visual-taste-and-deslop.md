@@ -1,4 +1,4 @@
-# Chuẩn Gu Thị Giác, `Style DNA` & Diệt AI Slop (GĐ 1 — Bao Quát Mọi Dòng POD)
+# Chuẩn Gu Thị Giác, `Style DNA` & Loại Bỏ Đặc Trưng AI Thiếu Tự Nhiên (`De-Slop`) (GĐ 1 — Bao Quát Mọi Dòng POD)
 
 Tài liệu này là hàng rào thẩm mỹ chung trong `seller-idea-remix` để giữ chuẩn thiết kế thương mại cho **mọi dòng sản phẩm POD** (từ tối giản thoáng mắt đến giàu chi tiết, từ quà khổ nhỏ đến áo thun `4:5`), chặn 3 lỗi cốt lõi: **dùng code vẽ giả mỹ thuật**, **nhồi chi tiết lệch kích thước/cấu trúc**, và **giao ảnh chưa qua kiểm chuẩn cho Seller**.
 
@@ -49,7 +49,7 @@ Trước khi sinh mỗi Concept, bắt buộc viết xong **4 dòng Style DNA** 
 ## 4. Kỷ luật `De-Slop` & gọi Nano Banana tiết kiệm quota
 
 ### 4.1 Danh sách từ rác AI bị CẤM trong mô tả tích cực
-Không nhồi các từ "bùa chú" đẩy model về kiểu bóng lộn nhựa giả hoặc nhồi chi tiết quá tay:
+Không nhồi các từ khóa sáo rỗng dễ đẩy ảnh về phong cách bóng nhựa giả tạo hoặc nhồi chi tiết quá mức:
 - **Cấm dùng:** `4K`, `8K`, `ultra-detailed`, `hyper-detailed`, `ultra-realistic`, `photorealistic render`, `masterpiece`, `best quality`, `stunning`, `flawless`, `perfect`, `intricate detail`, và `crisp` (khi tả ảnh chụp thật).
 - **Tránh nhồi tính từ trang trí dư thừa** (*Craft-Overload*): chỉ mô tả đúng số lớp chi tiết mà sản phẩm cần theo cỡ vật lý thật; với mẫu cần thoáng, ghi rõ tỷ lệ khoảng trống (negative space) thay vì liệt kê dài dòng hoa văn.
 - **Thay bằng:** tả **phương tiện in/chụp thật** + **1–3 đặc tính vật lý cụ thể** (ánh sáng tản tự nhiên, thớ bề mặt thật, độ lì của mực in/khắc).
@@ -71,11 +71,11 @@ Không nhồi các từ "bùa chú" đẩy model về kiểu bóng lộn nhựa 
 Ngay sau khi `image-generator` trả ảnh về, Agent **BẮT BUỘC mở từng ảnh bằng `read_file`** và chấm đủ **8 cầu chì bao quát** dưới đây. **Dính dù chỉ 1 mục là LOẠI NGAY** — sửa đúng lỗi đó trong prompt rồi sinh lại (tối đa **2 lần thử lại / concept**); **tuyệt đối không giao ảnh chưa đạt chuẩn cho người dùng**:
 
 1. **Trang trí rời rạc / đối kháng cấu trúc:** Chi tiết trang trí hoặc viền trông như dán gượng lên bề mặt thay vì ăn khớp với vật liệu và bố cục tổng thể.
-2. **Mùi template đại trà:** Nhìn giống mẫu dựng sẵn rẻ tiền, WordArt, tờ rơi sự kiện, bằng khen hay template thiếu gu thẩm mỹ.
+2. **Mùi template đại trà:** Nhìn giống mẫu dựng sẵn đại trà, bố cục tờ rơi hay khung trang trí thiếu tinh tế.
 3. **Đóng khung cứng làm đơ chủ thể:** Ảnh/chủ thể bị nhốt cứng trong ô vuông khô khan khi hướng thiết kế đòi hỏi sự hòa quyện, thoáng mở hoặc chiều sâu tự nhiên.
 4. **Chất liệu / texture giả:** Hạt grain, ánh kim hay hiệu ứng bề mặt nhìn như lớp filter phẳng dán đè lên trên thay vì ăn thật vào bề mặt in/vật liệu.
 5. **Typography nghiệp dư / sai chính tả:** Font lệch tông, tracking/leading chật hoặc rời rạc, sai chính tả/dấu, hoặc chữ phụ mất nét ở cỡ thu nhỏ **200px**.
-6. **Chi tiết bịa đặt ngoài brief (`Hallucinated Clutter`):** Tự đẻ logo, watermark, ngày tháng/số hiệu giả, nhãn hãng, khuôn mặt thừa, hoặc câu chữ không có trong brief.
+6. **Chi tiết bịa đặt ngoài brief (`Hallucinated Clutter`):** Tự sinh logo, watermark, ngày tháng/số hiệu giả, nhãn hãng, khuôn mặt thừa, hoặc câu chữ không có trong brief.
 7. **Lệch tông cảm xúc / tệp khách (`Mood Drift`):** Sắc thái hình ảnh lệch với người mua/người nhận hoặc dịp tặng mục tiêu.
 8. **Quá tải hoặc lệch mật độ theo kích thước thật (`Scale-Density Mismatch`):** Lượng chi tiết quá dày/rối so với kích thước vật lý ngoài đời của sản phẩm (khiến nét bị nhiễu/chật ở thumbnail **200px**), hoặc nhồi nhiều hệ trang trí tranh vai chủ thể chính.
 

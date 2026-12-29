@@ -8,7 +8,7 @@
 
 - **Không ép cứng tỷ lệ `4:5`** cho mọi sản phẩm; dùng đúng tỷ lệ vật lý thật:
   - Áo thun DTG: `4:5` (`bootleg_shirt`, `frame_memorial_shirt`, `character_skin_variant_toggle`, `monogram_alphabet`).
-  - Quà cá nhân hoá phi áo: thẻ ví kim loại `3.35×2.1 in` (ngang `~1.6:1`), kẹp chắn nắng ô tô `car-visor` (acrylic `4:5`/`1:1` hoặc gỗ cắt laser 2 lớp `1:1`), plaque/tranh (`4:5` hoặc `1:1`), ornament (`1:1`), cốc (`wrap` ngang hoặc mockup `1:1`).
+  - Quà cá nhân hoá phi áo: thẻ ví kim loại `3.35×2.1 in` (ngang `~1.6:1`), phụ kiện treo/kẹp (`car-visor` bằng acrylic, gỗ cắt laser, kim loại... tỷ lệ `4:5` hoặc `1:1`), plaque/tranh (`4:5` hoặc `1:1`), ornament (`1:1`), cốc (`wrap` ngang hoặc mockup `1:1`).
 - **Nhánh tắt `Direct Productize`:** Nếu Seller gửi sẵn bộ ảnh Ideal nhiều màu đã chốt kèm Note mapping chữ (`custom text`, `sunrise/sunset`, `name here`, `custom quotes`):
   1. Vẫn chạy quét rủi ro IP.
   2. Lập **Bảng Mapping Note Seller 3 chiều** trong `01_seller_input/brief.md` (*Chữ mẫu trên Ideal* → *Placeholder trên `COLOR DESIGN OPTION`* → *Amazon Custom Field*).
@@ -25,14 +25,14 @@
 3. **Thang cảm xúc 3 tầng (`3-Tier Emotion Hierarchy`):**
    - Tier 1 (chung chung: *vui, buồn, ý nghĩa*) → khóa trần điểm sáng tạo `<= 6/10`.
    - Tier 2 (cụ thể: *hoài niệm, tự hào, trêu chọc thân mật*) → `6–8/10`.
-   - Tier 3 (phức hợp có sức nặng: *tự hào trầm lắng*, *playful romantic devotion*) → `8–10/10`.
+   - Tier 3 (phức hợp có sức nặng: *tự hào trầm lắng*, *gắn kết thân mật pha nét hóm hỉnh*) → `8–10/10`.
 4. **Mật độ theo kích thước vật lý (`Scale-Proportionate Density`) & Thumbnail `200px`:**
    - Vật thể nhỏ (thẻ ví, móc khóa, ornament): tiết chế chi tiết trang trí, giữ khoảng thở rộng để nét không bết ở cỡ thật và `200px`.
    - Vật thể khổ lớn (áo `4:5`, plaque lớn, chăn): gánh được nhiều lớp đồ họa hơn miễn rõ thứ tự hút mắt `1 → 2 → 3`.
    - Chủ thể khách (chân dung/ảnh chính) giữ trọng tâm `35%–55%` (với phôi ảnh/chân dung).
 5. **US Copy Check & Buyer Friction Audit:**
    - Đề xuất 2–3 hook tiếng Anh bản xứ Mỹ tự nhiên, dùng bền quanh năm.
-   - Tách rõ **`Core Required`** (1–2 ô tạo giá trị chính) và **`Defaultable Optional`** (điền sẵn chữ mặc định đẹp để giảm bỏ giỏ hàng). Cảnh báo khi bắt khách upload 5–6 ảnh rời hoặc gõ 6–7 dòng dài.
+   - Tách rõ **`Core Required`** (1–2 ô tạo giá trị chính) và **`Defaultable Optional`** (điền sẵn chữ mặc định đẹp để giảm bỏ giỏ hàng). Cảnh báo khi bắt khách tải lên quá nhiều ảnh rời hoặc nhập nhiều dòng văn bản dài.
 
 ---
 
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Lõi đẻ Idea đa phương pháp & Ma trận phân kỳ
+## 4. Lõi phát triển ý tưởng đa phương pháp & Ma trận phân kỳ
 
 Trước khi gọi `image-generator`:
 1. Chạy `pod_style_roulette.py` (tùy chọn chống mode collapse, lọc lại theo `Market-Grounded Calibration`).
@@ -57,7 +57,7 @@ Trước khi gọi `image-generator`:
    - **Cấu trúc:** `SIT / TRIZ / SCAMPER` (Subtraction, Task Unification, Asymmetry, Reverse).
    - **Va chạm:** `Bisociation / Artifact Collision` (mượn ngôn ngữ vật thể/ấn phẩm thật đúng tệp khách).
    - **Đảo ngược:** `Inversion` (đi ngược thói quen bão hòa của trang 1).
-3. **`Remove the Obvious`:** Đánh nhãn 3 hướng đầu (#1–#3) là *Conventional Warmup*; ưu tiên nhặt finalist từ #4–#10.
+3. **`Remove the Obvious`:** Đánh nhãn 3 hướng đầu (#1–#3) là *Conventional Warmup*; ưu tiên tuyển chọn ứng viên từ #4–#10.
 4. **`Kill Your Darlings` + `Saturation Cap` + `Simplicity as Violence`:** Loại hướng trùng lặp 9/10 shop AI, lệch mật độ kích thước thật, hoặc không tóm tắt được trong 1 câu + 1 `Signature Moment`. Ghi 2–3 ý đã loại vào `brief.md`.
 
 ### Ma trận phân kỳ 4 Concept thương mại
@@ -67,7 +67,7 @@ Trước khi gọi `image-generator`:
 | **Concept 01** | `[Polish Winner]` | Giữ Winning DNA mẫu gốc, sửa sạch lỗi audit & qua 8 cầu chì. |
 | **Concept 02** | `[Structural Break — Safe Remix >= 40%]` | Đổi cấu trúc không gian bằng SIT/TRIZ/Inversion. |
 | **Concept 03** | `[Artifact Collision / Emotional Shift]` | Bisociation với vật thể thật + cảm xúc Tier 2–3 + US Copy. |
-| **Concept 04** | `[Mechanic / Option Hook]` | Nâng cấp cơ chế listing/layout (VD: đủ `1-2-4-6` ảnh nếu note Seller liệt kê). |
+| **Concept 04** | `[Mechanic / Option Hook]` | Nâng cấp cơ chế listing/layout (VD: minh hoạ đầy đủ các tuỳ chọn bố cục ảnh mà yêu cầu gốc liệt kê). |
 
 ---
 

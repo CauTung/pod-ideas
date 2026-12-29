@@ -48,5 +48,5 @@
 
 ## 2. Hợp đồng JSON dùng chung (`option_sheet_config.json` & `variants_manifest.json`)
 
-- `variants_manifest.json`: ánh xạ từng colorway (`1_gold`..`9_rainbow`) tới cặp file Back/Front RGBA tương ứng, được `generate_psd_builder.py` đọc trực tiếp để dựng đồng loạt `1.psd..9.psd`.
+- `variants_manifest.json`: ánh xạ từng colorway (theo preset màu mục tiêu, VD: `1_gold`..`9_rainbow`) tới cặp file Back/Front RGBA tương ứng, được `generate_psd_builder.py` đọc trực tiếp để dựng đồng loạt `1.psd..9.psd`.
 - `option_sheet_config.json`: nguồn sự thật duy nhất cấp chữ mặc định cho **cả** `COLOR DESIGN OPTION.png` lẫn `psd_spec.json` (`--option-config`).

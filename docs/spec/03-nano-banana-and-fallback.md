@@ -46,7 +46,7 @@ Trước khi gọi `image-generator` ở Concept Mode:
 Mọi ảnh do `image-generator` (hoặc Gemini Web) trả về **bắt buộc mở bằng `read_file`** để kiểm đủ 8 cầu chì; dính **>= 1 lỗi** là **LOẠI NGAY**:
 
 1. Trang trí rời rạc / đối kháng cấu trúc.
-2. Mùi template đại trà (WordArt, tờ rơi, bằng khen rẻ tiền).
+2. Cảm giác mẫu dựng sẵn đại trà (bố cục tờ rơi, khung trang trí thiếu thẩm mỹ).
 3. Đóng khung cứng làm đơ chủ thể.
 4. Chất liệu / texture giả như filter phẳng dán đè.
 5. Typography nghiệp dư / sai chính tả / mất nét ở `200px`.
@@ -61,7 +61,7 @@ Mọi ảnh do `image-generator` (hoặc Gemini Web) trả về **bắt buộc m
 ### Nguyên tắc tiết kiệm quota
 - **Text-First Lock:** Chốt brief, copy, bố cục, mật độ, `Style DNA` bằng chữ trước khi vẽ.
 - **1 ảnh/đợt dẫn đường:** Mặc định chạy 1 concept dẫn đường (tối đa 1–2 ảnh/đợt; tuần tự 1 ảnh khi có dấu hiệu `503`), tránh bắn song song 4–5 ảnh gây `HTTP 429 / 503`.
-- **Zero-Banana cho việc code làm được:** Recolor `bg1..bg9`, đổi bố cục ảnh bên trong concept đã duyệt (`1 ảnh → 4 ảnh 2×2`), collage, option sheet, bảng showcase `.jpg` q91 (`build_showcase_sheet.py`), resize `4:5` (`prepare_concepts_4x5.py`), ghép chữ sống → 100% Python/JSX.
+- **Zero-Banana cho việc code làm được:** Recolor `bg1..bg9`, đổi bố cục ảnh bên trong concept đã duyệt (VD: đơn ảnh ↔ lưới đa ảnh), collage, option sheet, bảng showcase `.jpg` q91 (`build_showcase_sheet.py`), resize `4:5` (`prepare_concepts_4x5.py`), ghép chữ sống → 100% Python/JSX.
 - **Retry có kỷ luật:** Tối đa 1 retry khi nghi ngờ cạn quota (tối đa 2 khi dư quota), sửa đúng 1 điểm lỗi.
 
 ### Giao thức khi gặp `429 RESOURCE_EXHAUSTED` / `503`

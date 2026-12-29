@@ -4,14 +4,14 @@ description: >-
   Use this skill when scaling an approved or winning personalized POD design into:
   (A) pixel-locked background/artwork colorways bg1..bg9 via Master Asset recoloring,
   (B) consistent character skin-tone / hair variants for character_skin_variant_toggle,
-  (C) cross-niche remixes (e.g. Dog Memorial -> Cat, Dad, Mom, Grandma),
+  (C) cross-niche remixes (e.g. adapting a winning layout across related recipient or theme niches),
   (D) automated Amazon COLOR DESIGN OPTION sheets rendered from one placeholder JSON config, or
   (E) photorealistic listing mockups composited onto real photographed scenes with photo-driven Multiply shadows and camera optics.
 ---
 
 # Shirt Variant Scaler (GĐ 2+ — Nhân bản mẫu thắng)
 
-Nhân bản nhanh 1 mẫu áo đã chốt hoặc đang bán chạy thành nhiều biến thể để tăng độ phủ listing mà vẫn giữ nguyên cấu trúc khớp `photoshop-agent`.
+Nhân bản nhanh 1 mẫu sản phẩm POD đã chốt hoặc đạt hiệu quả thương mại thành nhiều biến thể để tăng độ phủ listing mà vẫn giữ nguyên cấu trúc khớp `photoshop-agent`.
 
 ## Chọn chế độ nhân bản
 
@@ -19,10 +19,10 @@ Nhân bản nhanh 1 mẫu áo đã chốt hoặc đang bán chạy thành nhiề
 > **Quy tắc mặc định:** Dùng **1 Master Asset trung tính (Silver/White) + Script Recolor (`recolor_variants.py`)** thay vì gọi AI vẽ lại 9 lần, để 9 màu khớp nhau **100% từng pixel** và không bao giờ lệch `structural_sig`. Chỉ gọi `image-generator` riêng từng màu nếu mỗi màu cần đổi hoàn toàn họa tiết/chủ thể khác nhau.
 
 1. Lấy Master Asset trung tính (`master_back_..._rgba.png` và `master_front_..._rgba.png` nếu là phôi Sandwich).
-2. Chạy [`scripts/recolor_variants.py`](./scripts/recolor_variants.py) để đẻ đồng loạt 9 màu chuẩn (`1_gold`..`9_rainbow`) bằng Gradient Map theo độ sáng + phổ Rainbow đối xứng (bảo toàn 100% kênh Alpha trong suốt và vùng lõi sáng/chi tiết trắng trung tính):
+2. Chạy [`scripts/recolor_variants.py`](./scripts/recolor_variants.py) để tạo đồng bộ dải biến thể màu (VD: `1_gold`..`9_rainbow`) bằng Gradient Map theo độ sáng + phổ Rainbow đối xứng (bảo toàn 100% kênh Alpha trong suốt và vùng lõi sáng/chi tiết trắng trung tính):
    ```powershell
    python "<plugin>/skills/shirt-variant-scaler/scripts/recolor_variants.py" `
-     --input "01_master_transparent/master_back_wings_rgba.png" `
+     --input "01_master_transparent/master_back_layer_rgba.png" `
      --output-dir "02_variants_back_rgba" --presets all9
    ```
    *(Nếu có lớp tiền cảnh, truyền thêm `--combine-over "02_variants_back_rgba" --combined-out "04_variants_combined" --manifest-out "variants_manifest.json"` để xuất luôn bộ preview ghép hoàn chỉnh.)*
@@ -38,7 +38,7 @@ Dùng khi mẫu nhân vật cần thêm tông da (`Light`, `Medium`, `Tan`, `Dar
 4. Nhắc kiểm tra xếp chồng các layer màu da trong Photoshop sao cho khớp khít pixel, không xê dịch giữa các biến thể.
 
 ### Chế độ C — Remix chéo ngách (Cross-Niche Scaling)
-Dùng khi 1 bố cục đang ra đơn mạnh và muốn nhân từ một ngách chủ đề đang thắng sang các ngách tương đương:
+Dùng khi 1 bố cục đang đạt hiệu quả thương mại tốt và muốn nhân từ một ngách chủ đề đang thắng sang các ngách tương đương:
 1. Giữ nguyên **bộ xương bố cục** (vị trí khung ảnh, dải chữ 3D, tỷ lệ khoảng trống) của mẫu thắng làm reference.
 2. Quét rủi ro Amazon IP cho ngách mới (đặc biệt các câu quote/biểu tượng đặc thù của ngách mới).
 3. Chỉ thay đổi các họa tiết/icon đặc trưng của ngách mới và đề xuất bộ chữ mẫu mới phù hợp.
@@ -79,7 +79,7 @@ Dùng khi đã có bộ PNG thiết kế tách nền sạch và cần dựng b�
    ```powershell
    python "<plugin>/skills/shirt-variant-scaler/scripts/mockup_realism.py" `
      --scene "scenes/clean_bg.png" `
-     --item "previews/front.png" --center "540,790" --product-cm 8.5 --anchor-px 300 --anchor-cm 8.0 `
+     --item "previews/front.png" --center "<X>,<Y>" --product-cm <W_CM> --anchor-px <PX> --anchor-cm <CM> `
      --upscale-scene 1.5 --angle -5 --tilt left --neutral-bounce `
      --zoom-audit-out "mockups/_scratch/zoom_2x.jpg" --out "mockups/mockup_01.png"
    ```
