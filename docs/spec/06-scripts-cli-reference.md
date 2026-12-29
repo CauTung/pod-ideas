@@ -1,6 +1,6 @@
 # Spec 06 — Danh mục Script tái sử dụng & Dự án mẫu (`v2.2.0`)
 
-Tổng hợp đầy đủ **18 script Python + 1 thư viện ES3 `.jsxinc`** đóng gói trong `plugins/pod-idea-studio/skills/*/scripts/` và **8 dự án thực tế** trong `projects/`.
+Tổng hợp đầy đủ **18 script Python + 1 thư viện ES3 `.jsxinc`** đóng gói trong `plugins/pod-idea-studio/skills/*/scripts/` và **9 dự án thực tế** trong `projects/`.
 
 ---
 
@@ -55,4 +55,5 @@ Tổng hợp đầy đủ **18 script Python + 1 thư viện ES3 `.jsxinc`** đ�
 | `2026-12-26_seller_car-visor-music-clip` | Kẹp chắn nắng Acrylic Music Collage — `Template Mẫu.psd` (`1200×1200 @ 300 DPI`) | Hoàn tất GĐ 1 (brief, quét IP Spotify/ca sĩ, 3 hướng giảm ma sát upload 8→4→1 ảnh) & GĐ 2 PSD (`BG_COLLAGE_BW` tự động đen trắng + `HERO_PHOTO_COLOR` giữ màu ấm, `outside_diecut: 0 px`). |
 | `2026-12-26_seller_heart-infinity-wood-visor-clip` | Kẹp chắn nắng Gỗ 3D Khắc Nổi 2 Lớp — `car visor.psd` (`1800×1800 @ 300 DPI`) | Hoàn tất GĐ 1 (`Visual-First Gate`: v1 → v2 `Calligraphic Ribbon` → v3 `3D Relief Walnut`) & GĐ 2 bộ **6 PSD màu gỗ 3D** dựng bằng B-Spline `4×` + vân gỗ `300 DPI` + 2 lớp rời Live `Lefx` (`structural_sig=244808a9d0cacffc`, `outside_diecut: 0 px`). |
 | `2026-12-26_seller_music-player-wallet-card` | Quà 2 mặt không nền (Music Player UI safe-generic) — Printway `3.35×2.1 in` (`1022×1288 @ 300 DPI`) | Hoàn tất GĐ 1 (brief, Gemini Web pack, 2 concept audited + showcase `.jpg`) & GĐ 2 (2 PSD No-BG chữ Trắng/Đen + verified previews). |
+| `2026-12-28_seller_i-heart-my-girlfriend-chrome` | `bootleg_shirt` (4:5, `4500×5400 @ 300 DPI`) | Hoàn tất brief, quét IP, asset chrome `300 DPI`, `psd_spec.json`, `build_psd.jsx`, `run_build_psd.bat`, checklist (4 colorway, khung ảnh + chữ chrome tách nhiều layer Live Text). |
 | `2026-12-28_seller_ultrasound-hi-daddy-valentine-wallet-card` | Quà 2 mặt không nền (Siêu âm `"HI DADDY"` Valentine) — Printway `3.35×2.1 in` (`1022×1288 @ 300 DPI`) | Hoàn tất GĐ 1 (concepts + Gemini Web pack), GĐ 2 (2 PSD No-BG chữ Trắng/Đen kiểm chứng `GREEN`), và đúc kết **3 chuẩn vàng Mockup `Clean-Scene-First`** (Knit 3-Hands, Bedsheet Flatlay, Oak Wood Flatlay). |

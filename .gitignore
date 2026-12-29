@@ -17,7 +17,7 @@ __pycache__/
 .env.*
 !.env.example
 
-# Generated Photoshop deliverables (heavy binaries, store on Google Drive G:)
+# Generated Photoshop deliverables (heavy binaries, store locally or in production storage)
 04_psd_output/
 *.psd
 *.psb
