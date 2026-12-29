@@ -30,12 +30,13 @@ Không chấp nhận cảm xúc chung chung kiểu AI:
 
 **Luật giữ hồn:** Mọi Concept phải bám đúng tầng cảm xúc mục tiêu (chỉ cố ý dịch trục cảm xúc khi test nhánh **Concept 03**).
 
-### 1.4 Mật độ theo kích thước vật lý (`Scale-Proportionate Density`), `Focal Budget` & Bài test Thumbnail `200px`
-1. **Mật độ theo kích thước thật (`Scale-Proportionate Density`):** Không áp 1 mức mật độ cứng (luôn tối giản hoặc luôn cầu kỳ) cho mọi sản phẩm. Độ dày nét, lượng chi tiết và độ phức tạp trang trí phải **tỷ lệ thuận với kích thước vật lý thật** của sản phẩm:
+### 1.4 Mật độ theo kích thước vật lý (`Scale-Proportionate Density`), `Focal Budget`, `Listing-Thumbnail-Backwards` & Bài test Thumbnail `200px`
+1. **Thiết kế ngược từ Phễu Thumbnail Listing (`Listing-Thumbnail-Backwards`):** Trên sàn thương mại điện tử, khách quyết định bấm vào xem ở **ảnh mockup bối cảnh thật thu nhỏ `200px`**, không phải file thiết kế phẳng. Ngay ở GĐ 1, mỗi Concept cần kèm **1 dòng định hướng góc chụp Hero Mockup + Vật Neo Tỷ Lệ** (chọn nền tương phản tôn chất liệu thật và vật neo kích thước chuẩn để sản phẩm đọc rõ trong 2 giây).
+2. **Mật độ theo kích thước thật (`Scale-Proportionate Density`):** Không áp 1 mức mật độ cứng (luôn tối giản hoặc luôn cầu kỳ) cho mọi sản phẩm. Độ dày nét, lượng chi tiết và độ phức tạp trang trí phải **tỷ lệ thuận với kích thước vật lý thật** của sản phẩm:
    - *Vật thể nhỏ / khoảng nhìn hẹp* (thẻ ví, móc khóa, ornament, mặt dây...): ngân sách chi tiết trang trí cần tiết chế để không bết nét hay nuốt chủ thể khi cầm tay hoặc nhìn thumbnail.
    - *Vật thể khổ lớn* (áo thun mặt trước `4:5`, tranh/plaque khổ lớn, chăn...): có thể gánh nhiều lớp hiệu ứng/đồ họa hơn miễn nhìn nhanh vẫn rõ điểm nhấn.
-2. **Ngân sách trọng tâm (`Focal Budget`):** Thứ tự hút mắt phải đi mạch lạc `1 → 2 → 3` (*Chủ thể chính → Dòng Hook lớn → Chi tiết phụ*) trong 2–3 giây đầu ở kích thước **~200px**. Yếu tố trang trí/khung/nền chỉ để nâng đỡ chủ thể (vùng chủ thể khách trên phôi ảnh/chân dung giữ trọng tâm khoảng **35%–55%**), không tranh vai và không chồng chéo nhiều hệ trang trí xung đột.
-3. **Độ tương phản & Đa dụng bề mặt:** Chữ chính và chữ phụ phải đủ độ dày nét và tương phản trên đúng chất liệu in/khắc thật (vải tối/sáng, kim loại tối/sáng, gỗ, sứ, acrylic).
+3. **Ngân sách trọng tâm (`Focal Budget`):** Thứ tự hút mắt phải đi mạch lạc `1 → 2 → 3` (*Chủ thể chính → Dòng Hook lớn → Chi tiết phụ*) trong 2–3 giây đầu ở kích thước **~200px**. Yếu tố trang trí/khung/nền chỉ để nâng đỡ chủ thể (vùng chủ thể khách trên phôi ảnh/chân dung giữ trọng tâm khoảng **35%–55%**), không tranh vai và không chồng chéo nhiều hệ trang trí xung đột.
+4. **Độ tương phản & Đa dụng bề mặt:** Chữ chính và chữ phụ phải đủ độ dày nét và tương phản trên đúng chất liệu in/khắc thật (vải tối/sáng, kim loại tối/sáng, gỗ, sứ, acrylic).
 
 ---
 

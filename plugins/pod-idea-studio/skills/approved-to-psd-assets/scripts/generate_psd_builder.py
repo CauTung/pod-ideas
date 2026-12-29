@@ -24,6 +24,15 @@ SUPPORTED_ARCHETYPES = (
     "monogram_alphabet",
     "bootleg_shirt",
     "character_skin_variant_toggle",
+    "wallet_card_2sides_nobg",
+    "wallet_card_2sides_fullbleed",
+    "shaped_plaque_3d_relief",
+)
+
+MULTI_CARRIER_ARCHETYPES = (
+    "wallet_card_2sides_nobg",
+    "wallet_card_2sides_fullbleed",
+    "shaped_plaque_3d_relief",
 )
 
 DEFAULT_SCRIPT_FONTS = [
@@ -878,6 +887,318 @@ JSX_TEMPLATE = r"""//@target photoshop
 })();
 """
 
+MULTI_CARRIER_JSX_TEMPLATE = r"""#target photoshop
+#include "__PS_COMMON_REL__"
+/*
+ * Multi-Carrier Auto-PSD Builder (Pure ES3 ExtendScript)
+ * Archetype: __ARCHETYPE__
+ * Uses shared POD_PS v2.1.0 helpers from ps_common_es3.jsxinc.
+ */
+
+(function () {
+    function parseJsonES3(source) {
+        if (source.length > 0 && source.charCodeAt(0) === 0xFEFF) {
+            source = source.slice(1);
+        }
+        var at = 0;
+        var ch = " ";
+        var escapee = { '"': '"', "\\": "\\", "/": "/", b: "\b", f: "\f", n: "\n", r: "\r", t: "\t" };
+        function error(msg) { throw new Error("JSON parse error at pos " + at + ": " + msg); }
+        function next(c) {
+            if (c && c !== ch) { error("Expected '" + c + "' instead of '" + ch + "'"); }
+            ch = source.charAt(at);
+            at += 1;
+            return ch;
+        }
+        function white() { while (ch && ch <= " ") { next(); } }
+        function parseNumber() {
+            var str = "";
+            if (ch === "-") { str = "-"; next("-"); }
+            while (ch >= "0" && ch <= "9") { str += ch; next(); }
+            if (ch === ".") { str += "."; while (next() && ch >= "0" && ch <= "9") { str += ch; } }
+            if (ch === "e" || ch === "E") {
+                str += ch; next();
+                if (ch === "-" || ch === "+") { str += ch; next(); }
+                while (ch >= "0" && ch <= "9") { str += ch; next(); }
+            }
+            var num = +str;
+            if (!isFinite(num)) { error("Bad number: " + str); }
+            return num;
+        }
+        function parseString() {
+            var hex, i, uffff, str = "";
+            if (ch === '"') {
+                while (next()) {
+                    if (ch === '"') { next(); return str; }
+                    if (ch === "\\") {
+                        next();
+                        if (ch === "u") {
+                            uffff = 0;
+                            for (i = 0; i < 4; i += 1) {
+                                hex = parseInt(next(), 16);
+                                if (!isFinite(hex)) { break; }
+                                uffff = uffff * 16 + hex;
+                            }
+                            str += String.fromCharCode(uffff);
+                        } else if (typeof escapee[ch] === "string") {
+                            str += escapee[ch];
+                        } else {
+                            break;
+                        }
+                    } else {
+                        str += ch;
+                    }
+                }
+            }
+            error("Bad string");
+        }
+        function parseWord() {
+            if (ch === "t") { next("t"); next("r"); next("u"); next("e"); return true; }
+            if (ch === "f") { next("f"); next("a"); next("l"); next("s"); next("e"); return false; }
+            if (ch === "n") { next("n"); next("u"); next("l"); next("l"); return null; }
+            error("Unexpected '" + ch + "'");
+        }
+        var parseValue;
+        function parseArray() {
+            var arr = [];
+            next("["); white();
+            if (ch === "]") { next("]"); return arr; }
+            while (ch) {
+                arr.push(parseValue()); white();
+                if (ch === "]") { next("]"); return arr; }
+                next(","); white();
+            }
+            error("Bad array");
+        }
+        function parseObject() {
+            var key, obj = {};
+            next("{"); white();
+            if (ch === "}") { next("}"); return obj; }
+            while (ch) {
+                key = parseString(); white(); next(":");
+                obj[key] = parseValue(); white();
+                if (ch === "}") { next("}"); return obj; }
+                next(","); white();
+            }
+            error("Bad object");
+        }
+        parseValue = function () {
+            white();
+            if (ch === "{") { return parseObject(); }
+            if (ch === "[") { return parseArray(); }
+            if (ch === '"') { return parseString(); }
+            if (ch === "-" || (ch >= "0" && ch <= "9")) { return parseNumber(); }
+            return parseWord();
+        };
+        var res = parseValue();
+        white();
+        if (ch) { error("Trailing content"); }
+        return res;
+    }
+
+    function hexToRgb(hexStr) {
+        var h = String(hexStr || "#FFFFFF").replace("#", "");
+        if (h.length !== 6) { return [255, 255, 255]; }
+        return [
+            parseInt(h.substr(0, 2), 16),
+            parseInt(h.substr(2, 2), 16),
+            parseInt(h.substr(4, 2), 16)
+        ];
+    }
+
+    function findOrCreateGroup(parent, groupName) {
+        var i;
+        for (i = 0; i < parent.layerSets.length; i += 1) {
+            if (parent.layerSets[i].name === groupName) {
+                return parent.layerSets[i];
+            }
+        }
+        var g = parent.layerSets.add();
+        g.name = groupName;
+        return g;
+    }
+
+    function resolveAsset(scriptDir, relPath) {
+        if (/^([A-Za-z]:[\/\\]|\\\\|\/)/.test(relPath)) {
+            return new File(relPath);
+        }
+        return new File(scriptDir.fsName + "/" + relPath);
+    }
+
+    function buildVariant(spec, variant, scriptDir, outDir, previewsDir, fontMap, logLines) {
+        var cw = spec.canvas.width;
+        var ch = spec.canvas.height;
+        var dpi = spec.canvas.dpi || 300;
+        var stem = String(variant.filename).replace(/\.psd$/i, "");
+        var doc = app.documents.add(
+            UnitValue(cw, "px"),
+            UnitValue(ch, "px"),
+            dpi,
+            stem,
+            NewDocumentMode.RGB,
+            DocumentFill.TRANSPARENT
+        );
+        var defaultLayer = doc.layers[0];
+        var previewGroup = null;
+        var guidesGroup = null;
+        var i, j, lspec, grp, fObj, lyr, item, rgb, fontPS, alignMode;
+
+        try {
+            for (i = 0; i < spec.layers.length; i += 1) {
+                lspec = spec.layers[i];
+                if (lspec.kind === "png") {
+                    grp = lspec.group ? findOrCreateGroup(doc, lspec.group) : doc;
+                    var assetRel = variant.assets ? variant.assets[lspec.asset_key] : null;
+                    if (assetRel) {
+                        fObj = resolveAsset(scriptDir, assetRel);
+                        if (fObj.exists) {
+                            lyr = POD_PS.placePngExact(doc, grp, fObj, lspec.layer_name, lspec.visible !== false);
+                            if (lspec.clip_to_below) {
+                                POD_PS.clipLayerToBelow(doc, lyr);
+                            }
+                            if (lspec.relief_3d) {
+                                POD_PS.applyRelief3DStyle(doc, lyr, lspec.relief_3d);
+                            }
+                        } else {
+                            logLines.push("WARN: Optional/missing asset skipped: " + fObj.fsName);
+                        }
+                    }
+                    if (lspec.group && lspec.group_visible === false) {
+                        grp.visible = false;
+                    }
+                    if (lspec.group && lspec.role === "preview") { previewGroup = grp; }
+                    if (lspec.group && lspec.role === "guides") { guidesGroup = grp; }
+                } else if (lspec.kind === "photo_group") {
+                    grp = lspec.parent_group
+                        ? findOrCreateGroup(findOrCreateGroup(doc, lspec.parent_group), lspec.name)
+                        : findOrCreateGroup(doc, lspec.name);
+                    var maskRel = variant.assets && lspec.mask_asset_key ? variant.assets[lspec.mask_asset_key] : null;
+                    var sampleRel = variant.assets && lspec.sample_asset_key ? variant.assets[lspec.sample_asset_key] : null;
+                    if (maskRel) {
+                        fObj = resolveAsset(scriptDir, maskRel);
+                        if (fObj.exists) {
+                            POD_PS.placePngExact(doc, grp, fObj, "Photo_Mask", true);
+                        }
+                    }
+                    if (sampleRel && lspec.box) {
+                        fObj = resolveAsset(scriptDir, sampleRel);
+                        if (fObj.exists) {
+                            POD_PS.placePhotoCoverInBox(
+                                doc, grp, fObj, "Sample_Photo",
+                                lspec.box[0], lspec.box[1], lspec.box[2], lspec.box[3],
+                                true, 0.0, dpi
+                            );
+                        }
+                    }
+                    if (lspec.bw_adjustment) {
+                        var bwOn = (variant.bw_default === true);
+                        POD_PS.addBlackAndWhiteAdjustmentClipped(doc, grp, "Black & White (Optional)", bwOn);
+                    }
+                } else if (lspec.kind === "text_group") {
+                    grp = lspec.group_name ? findOrCreateGroup(doc, lspec.group_name) : doc;
+                    for (j = 0; j < lspec.items.length; j += 1) {
+                        item = lspec.items[j];
+                        var vColors = variant.text_colors || {};
+                        rgb = hexToRgb(vColors[item.color_key] || item.color || "#FFFFFF");
+                        fontPS = POD_PS.resolveFont(fontMap, item.fonts || ["Georgia", "ArialMT"]);
+                        alignMode = String(item.align || "center").toLowerCase();
+                        var tx = Math.round(item.x_ratio * cw);
+                        var ty = Math.round(item.y_ratio * ch);
+                        var txtVal = String(item.contents || "Custom Text");
+                        var szPx = item.size_px || 36;
+                        var maxW = item.max_width_px || 0;
+                        if (txtVal.indexOf("\r") !== -1 && alignMode === "center") {
+                            lyr = POD_PS.createMultilineCenteredText(
+                                doc, grp, item.layer_name, txtVal, fontPS, szPx,
+                                item.leading_px || Math.round(szPx * 1.25), item.tracking || 0,
+                                tx, ty, rgb, maxW, true, dpi
+                            );
+                        } else if (alignMode === "left") {
+                            lyr = POD_PS.createLeftText(doc, grp, item.layer_name, txtVal, fontPS, szPx, item.tracking || 0, tx, ty, rgb, null, true, dpi);
+                            if (maxW > 0) { POD_PS.autoFitTextWidth(lyr, szPx, tx, ty, maxW, "left", dpi); }
+                        } else if (alignMode === "right") {
+                            lyr = POD_PS.createRightText(doc, grp, item.layer_name, txtVal, fontPS, szPx, item.tracking || 0, tx, ty, rgb, null, true, dpi);
+                            if (maxW > 0) { POD_PS.autoFitTextWidth(lyr, szPx, tx, ty, maxW, "right", dpi); }
+                        } else {
+                            lyr = POD_PS.createCenteredText(doc, grp, item.layer_name, txtVal, fontPS, szPx, item.tracking || 0, tx, ty, rgb, null, true, dpi);
+                            if (maxW > 0) { POD_PS.autoFitTextWidth(lyr, szPx, tx, ty, maxW, "center", dpi); }
+                        }
+                        if (item.relief_3d) {
+                            POD_PS.applyRelief3DStyle(doc, lyr, item.relief_3d);
+                        }
+                    }
+                }
+            }
+
+            try { defaultLayer.remove(); } catch (eRm) {}
+
+            if (previewGroup) { previewGroup.visible = false; }
+            if (guidesGroup) { guidesGroup.visible = false; }
+
+            POD_PS.savePng(doc, new File(previewsDir.fsName + "/" + stem + "_transparent.png"));
+            POD_PS.savePsd(doc, new File(outDir.fsName + "/" + variant.filename));
+            logLines.push("Saved PSD + transparent PNG: " + variant.filename);
+
+            if (previewGroup) {
+                previewGroup.visible = true;
+                POD_PS.saveJpg(doc, new File(previewsDir.fsName + "/" + stem + "_preview.jpg"), 10);
+                previewGroup.visible = false;
+            }
+            if (guidesGroup) {
+                guidesGroup.visible = true;
+                POD_PS.saveJpg(doc, new File(previewsDir.fsName + "/" + stem + "_with_guides.jpg"), 10);
+                guidesGroup.visible = false;
+            }
+        } finally {
+            doc.close(SaveOptions.DONOTSAVECHANGES);
+        }
+    }
+
+    function main() {
+        var origDialogs = app.displayDialogs;
+        var origRuler = app.preferences.rulerUnits;
+        var origType = app.preferences.typeUnits;
+        app.displayDialogs = DialogModes.NO;
+        app.preferences.rulerUnits = Units.PIXELS;
+        app.preferences.typeUnits = TypeUnits.POINTS;
+
+        var scriptDir = new Folder(File($.fileName).parent.fsName);
+        var specFile = new File(scriptDir.fsName + "/psd_spec.json");
+        var logFile = new File(scriptDir.fsName + "/build_psd.log");
+        var previewsDir = new Folder(scriptDir.fsName + "/previews");
+        if (!previewsDir.exists) { previewsDir.create(); }
+        var logLines = [];
+
+        try {
+            var spec = parseJsonES3(POD_PS.readUtf8File(specFile));
+            var outDir = POD_PS.resolveOutputFolder(scriptDir, spec.output_dir || "../04_psd_output");
+            var fontMap = POD_PS.buildFontMap();
+            var i;
+            for (i = 0; i < spec.variants.length; i += 1) {
+                buildVariant(spec, spec.variants[i], scriptDir, outDir, previewsDir, fontMap, logLines);
+            }
+            logLines.push("DONE: built " + spec.variants.length + " variant(s).");
+            POD_PS.writeUtf8File(logFile, logLines.join("\r\n") + "\r\n");
+            if (!POD_PS.isSilentRun(scriptDir)) {
+                alert("Auto-PSD complete: " + spec.variants.length + " PSD(s) saved to\n" + outDir.fsName);
+            }
+        } catch (err) {
+            logLines.push("ERROR: " + err.message);
+            POD_PS.writeUtf8File(logFile, logLines.join("\r\n") + "\r\n");
+            if (!POD_PS.isSilentRun(scriptDir)) {
+                alert("Auto-PSD ERROR:\n" + err.message);
+            }
+        } finally {
+            app.displayDialogs = origDialogs;
+            app.preferences.rulerUnits = origRuler;
+            app.preferences.typeUnits = origType;
+        }
+    }
+
+    main();
+})();
+"""
+
 BAT_TEMPLATE = r"""@echo off
 chcp 65001 >nul 2>&1
 setlocal DisableDelayedExpansion
@@ -961,7 +1282,11 @@ STATIC_DESIGN_TEXT_PATTERNS = (
 STATIC_ANCHOR_LAYER_NAMES = frozenset({"sunrise", "sunset", "born", "passed"})
 
 
-def validate_spec(spec: Dict[str, object], assets_dir: str) -> Tuple[int, List[str]]:
+def validate_spec(
+    spec: Dict[str, object],
+    assets_dir: str,
+    allow_missing_assets: bool = False,
+) -> Tuple[int, List[str]]:
     """Validate psd_spec.json assets, structural_sig consistency, and static-text traps."""
     variants = spec.get("variants", [])
     if not variants:
@@ -1007,9 +1332,229 @@ def validate_spec(spec: Dict[str, object], assets_dir: str) -> Tuple[int, List[s
 
     if missing:
         preview = "\n  ".join(missing[:10])
-        raise FileNotFoundError(f"Missing {len(missing)} asset(s):\n  {preview}")
+        if allow_missing_assets:
+            print(f"[WARN] Scaffold mode: {len(missing)} asset file(s) not created yet:\n  {preview}")
+        else:
+            raise FileNotFoundError(f"Missing {len(missing)} asset(s):\n  {preview}")
 
     return len(variants), ref_sig or []
+
+
+def _read_template_json_canvas(args: argparse.Namespace, default_w: int, default_h: int) -> Tuple[int, int, int, List[int], List[int]]:
+    """Read canvas/DPI/safe-zones from inspect_vendor_template.py JSON if provided."""
+    cw, ch, dpi = default_w, default_h, int(args.dpi)
+    front_sz = [43, 42, cw - 43, ch // 2 - 42]
+    back_sz = [43, ch // 2 + 42, cw - 43, ch - 42]
+    if args.template_json and os.path.isfile(args.template_json):
+        with open(args.template_json, "r", encoding="utf-8-sig") as fh:
+            tdata = json.load(fh)
+        cw = int(tdata.get("width") or tdata.get("canvas", {}).get("width") or cw)
+        ch = int(tdata.get("height") or tdata.get("canvas", {}).get("height") or ch)
+        dpi = int(tdata.get("dpi") or tdata.get("canvas", {}).get("dpi") or dpi)
+        if isinstance(tdata.get("front_safe_zone"), list) and len(tdata["front_safe_zone"]) == 4:
+            front_sz = [int(v) for v in tdata["front_safe_zone"]]
+        elif isinstance(tdata.get("safe_zone"), list) and len(tdata["safe_zone"]) == 4:
+            front_sz = [int(v) for v in tdata["safe_zone"]]
+        if isinstance(tdata.get("back_safe_zone"), list) and len(tdata["back_safe_zone"]) == 4:
+            back_sz = [int(v) for v in tdata["back_safe_zone"]]
+    return cw, ch, dpi, front_sz, back_sz
+
+
+def build_wallet_card_nobg_spec(args: argparse.Namespace, canvas_w: int, canvas_h: int) -> Dict[str, object]:
+    """Scaffold psd_spec.json for 2-sided No-BG Metal Wallet Insert Card (White + Black ink options)."""
+    cw, ch, dpi, fsz, bsz = _read_template_json_canvas(args, canvas_w, canvas_h)
+    photo_box = [fsz[0] + 45, fsz[1] + 45, fsz[0] + 409, fsz[3] - 45]
+    return {
+        "archetype": "wallet_card_2sides_nobg",
+        "output_dir": args.output_dir,
+        "canvas": {"width": cw, "height": ch, "dpi": dpi},
+        "layers": [
+            {"kind": "png", "group": "PREVIEW_BG (HIDE BEFORE EXPORT)", "role": "preview", "group_visible": False, "layer_name": "Preview_Metal_BG", "asset_key": "preview_bg", "visible": True},
+            {"kind": "photo_group", "name": "Ảnh Khách", "parent_group": "FRONT", "mask_asset_key": "photo_mask", "sample_asset_key": "sample_photo", "box": photo_box, "bw_adjustment": True},
+            {"kind": "png", "group": "FRONT", "layer_name": "Card_Frame_Front", "asset_key": "frame_art", "visible": True},
+            {
+                "kind": "text_group",
+                "group_name": "FRONT_TEXT",
+                "items": [
+                    {"layer_name": "CUSTOM TEXT", "contents": "CUSTOM HEADLINE", "fonts": DEFAULT_SERIF_FONTS, "size_px": 58, "x_ratio": 0.70, "y_ratio": 0.14, "align": "center", "max_width_px": 430, "color_key": "main"},
+                    {"layer_name": "CUSTOM MESSAGE", "contents": "Custom Subtitle", "fonts": DEFAULT_SERIF_FONTS, "size_px": 28, "x_ratio": 0.70, "y_ratio": 0.22, "align": "center", "max_width_px": 430, "color_key": "sub"},
+                    {"layer_name": "CUSTOM DATE", "contents": "DATE PLACEHOLDER", "fonts": DEFAULT_SANS_FONTS, "size_px": 22, "x_ratio": 0.70, "y_ratio": 0.34, "align": "center", "max_width_px": 430, "color_key": "sub"},
+                ],
+            },
+            {
+                "kind": "text_group",
+                "group_name": "BACK_TEXT",
+                "items": [
+                    {"layer_name": "CUSTOM QUOTE", "contents": "Custom Back Line 1\rCustom Back Line 2", "fonts": DEFAULT_SERIF_FONTS, "size_px": 48, "leading_px": 62, "x_ratio": 0.50, "y_ratio": 0.63, "align": "center", "max_width_px": 840, "color_key": "main"},
+                    {"layer_name": "Giver Name", "contents": "Custom Signature", "fonts": DEFAULT_SCRIPT_FONTS, "size_px": 36, "x_ratio": 0.50, "y_ratio": 0.82, "align": "center", "max_width_px": 780, "color_key": "sub"},
+                ],
+            },
+            {"kind": "png", "group": "TEMPLATE_GUIDES (HIDE BEFORE EXPORT)", "role": "guides", "group_visible": False, "layer_name": "Vendor_Guides", "asset_key": "guides", "visible": True},
+        ],
+        "variants": [
+            {
+                "filename": "01_NoBG_WhiteText.psd",
+                "label": "White Ink (Dark Metal)",
+                "bw_default": False,
+                "text_colors": {"main": "#FFFFFF", "sub": "#E4E7EE"},
+                "assets": {
+                    "preview_bg": "assets/preview_black.png",
+                    "photo_mask": "assets/photo_mask.png",
+                    "sample_photo": "sample_photos/sample_photo.png",
+                    "frame_art": "assets/card_frame_white.png",
+                    "guides": "assets/guides_overlay.png",
+                },
+            },
+            {
+                "filename": "02_NoBG_BlackText.psd",
+                "label": "Black Ink (Silver/Gold Metal)",
+                "bw_default": False,
+                "text_colors": {"main": "#111215", "sub": "#343740"},
+                "assets": {
+                    "preview_bg": "assets/preview_silver.png",
+                    "photo_mask": "assets/photo_mask.png",
+                    "sample_photo": "sample_photos/sample_photo.png",
+                    "frame_art": "assets/card_frame_black.png",
+                    "guides": "assets/guides_overlay.png",
+                },
+            },
+        ],
+    }
+
+
+def build_wallet_card_fullbleed_spec(args: argparse.Namespace, canvas_w: int, canvas_h: int) -> Dict[str, object]:
+    """Scaffold psd_spec.json for 2-sided Full-Bleed Die-Cut editions with uniform structural_sig."""
+    cw, ch, dpi, fsz, _ = _read_template_json_canvas(args, canvas_w, canvas_h)
+    photo_box = [fsz[0], fsz[1], cw // 2, ch // 2]
+    colorways = [
+        {"filename": "01_Dark_Light.psd", "label": "Dark Front / Light Back", "main": "#F5F2EB", "sub": "#D8B46C", "back_ink": "#181A1F", "bw_default": False},
+        {"filename": "02_Light_Dark.psd", "label": "Light Front / Dark Back", "main": "#181A1F", "sub": "#5C544B", "back_ink": "#F5F2EB", "bw_default": True},
+    ]
+    if args.colorways_json and os.path.isfile(args.colorways_json):
+        with open(args.colorways_json, "r", encoding="utf-8-sig") as fh:
+            loaded = json.load(fh)
+        if isinstance(loaded, list) and loaded:
+            colorways = loaded
+
+    variants = []
+    for c in colorways:
+        stem = os.path.splitext(str(c["filename"]))[0]
+        variants.append({
+            "filename": str(c["filename"]),
+            "label": str(c.get("label", stem)),
+            "bw_default": bool(c.get("bw_default", False)),
+            "text_colors": {
+                "main": str(c.get("main", "#FFFFFF")),
+                "sub": str(c.get("sub", "#E0E0E0")),
+                "back_ink": str(c.get("back_ink", "#14161A")),
+            },
+            "assets": {
+                "bg_front": f"assets/{stem}_bg_front.png",
+                "bg_back": f"assets/{stem}_bg_back.png",
+                "photo_mask": "assets/photo_mask.png",
+                "sample_photo": "sample_photos/sample_photo.png",
+                "guides": "assets/guides_overlay.png",
+            },
+        })
+
+    return {
+        "archetype": "wallet_card_2sides_fullbleed",
+        "output_dir": args.output_dir,
+        "canvas": {"width": cw, "height": ch, "dpi": dpi},
+        "layers": [
+            {"kind": "png", "group": "FRONT", "layer_name": "Card_BG_Front (OFF for Raw Blank)", "asset_key": "bg_front", "visible": True},
+            {"kind": "photo_group", "name": "Ảnh Khách", "parent_group": "FRONT", "mask_asset_key": "photo_mask", "sample_asset_key": "sample_photo", "box": photo_box, "bw_adjustment": True},
+            {
+                "kind": "text_group",
+                "group_name": "FRONT_TEXT",
+                "items": [
+                    {"layer_name": "CUSTOM TITLE", "contents": "CUSTOM TITLE", "fonts": DEFAULT_SERIF_FONTS, "size_px": 48, "x_ratio": 0.72, "y_ratio": 0.16, "align": "center", "max_width_px": 380, "color_key": "main"},
+                    {"layer_name": "CUSTOM DATE", "contents": "00-00-0000", "fonts": DEFAULT_SANS_FONTS, "size_px": 24, "x_ratio": 0.72, "y_ratio": 0.30, "align": "center", "max_width_px": 380, "color_key": "sub"},
+                ],
+            },
+            {"kind": "png", "group": "BACK", "layer_name": "Card_BG_Back (OFF for Raw Blank)", "asset_key": "bg_back", "visible": True},
+            {
+                "kind": "text_group",
+                "group_name": "BACK_TEXT",
+                "items": [
+                    {"layer_name": "CUSTOM QUOTE", "contents": "Custom Message Line 1\rCustom Message Line 2", "fonts": DEFAULT_SERIF_FONTS, "size_px": 42, "leading_px": 56, "x_ratio": 0.50, "y_ratio": 0.65, "align": "center", "max_width_px": 840, "color_key": "back_ink"},
+                    {"layer_name": "Custom Names", "contents": "Name 1 & Name 2", "fonts": DEFAULT_SCRIPT_FONTS, "size_px": 36, "x_ratio": 0.50, "y_ratio": 0.82, "align": "center", "max_width_px": 780, "color_key": "back_ink"},
+                ],
+            },
+            {"kind": "png", "group": "TEMPLATE_GUIDES (HIDE BEFORE EXPORT)", "role": "guides", "group_visible": False, "layer_name": "Vendor_Guides", "asset_key": "guides", "visible": True},
+        ],
+        "variants": variants,
+    }
+
+
+def build_shaped_plaque_3d_spec(args: argparse.Namespace, canvas_w: int, canvas_h: int) -> Dict[str, object]:
+    """Scaffold psd_spec.json for 2-layer 3D-relief die-cut plaque (allowOuterFX=false on base)."""
+    cw, ch, dpi, fsz, _ = _read_template_json_canvas(args, canvas_w, canvas_h)
+    photo_box = [fsz[0] + int((fsz[2] - fsz[0]) * 0.14), fsz[1] + int((fsz[3] - fsz[1]) * 0.14), fsz[2] - int((fsz[2] - fsz[0]) * 0.14), fsz[1] + int((fsz[3] - fsz[1]) * 0.72)]
+    colorways = [
+        {"filename": "01_DarkBase_LightInlay.psd", "label": "Dark Base / Light Inlay", "text": "#F6EAD5", "recessed": False},
+        {"filename": "02_LightBase_DarkInlay.psd", "label": "Light Base / Dark Inlay", "text": "#4E2812", "recessed": True},
+    ]
+    if args.colorways_json and os.path.isfile(args.colorways_json):
+        with open(args.colorways_json, "r", encoding="utf-8-sig") as fh:
+            loaded = json.load(fh)
+        if isinstance(loaded, list) and loaded:
+            colorways = loaded
+
+    variants = []
+    for c in colorways:
+        stem = os.path.splitext(str(c["filename"]))[0]
+        is_rec = bool(c.get("recessed", False))
+        variants.append({
+            "filename": str(c["filename"]),
+            "label": str(c.get("label", stem)),
+            "bw_default": False,
+            "text_colors": {"main": str(c.get("text", "#F6EAD5"))},
+            "is_recessed": is_rec,
+            "assets": {
+                "photo_mask": "assets/photo_mask.png",
+                "sample_photo": "sample_photos/sample_photo.png",
+                "base_plaque": f"assets/base_{stem}.png",
+                "top_inlay": f"assets/inlay_{stem}.png",
+                "guides": "assets/guides_overlay.png",
+            },
+        })
+
+    return {
+        "archetype": "shaped_plaque_3d_relief",
+        "output_dir": args.output_dir,
+        "canvas": {"width": cw, "height": ch, "dpi": dpi},
+        "layers": [
+            {"kind": "photo_group", "name": "Ảnh Khách", "mask_asset_key": "photo_mask", "sample_asset_key": "sample_photo", "box": photo_box, "bw_adjustment": False},
+            {
+                "kind": "png",
+                "group": "FRAME_3D",
+                "layer_name": "Base_Plaque",
+                "asset_key": "base_plaque",
+                "visible": True,
+                "relief_3d": {"allowOuterFX": False, "sizePx": 8, "depthPct": 140, "insideStrokePx": 2, "innerShadow": True},
+            },
+            {
+                "kind": "png",
+                "group": "FRAME_3D",
+                "layer_name": "Top_Inlay_Layer",
+                "asset_key": "top_inlay",
+                "visible": True,
+                "relief_3d": {"allowOuterFX": True, "dropShadow": True, "sizePx": 4, "depthPct": 150, "insideStrokePx": 1},
+            },
+            {
+                "kind": "text_group",
+                "group_name": "CUSTOM_TEXT_3D",
+                "items": [
+                    {"layer_name": "Top Names", "contents": "Name 1 & Name 2", "fonts": DEFAULT_SCRIPT_FONTS, "size_px": round(cw * 0.052), "x_ratio": 0.50, "y_ratio": 0.16, "align": "center", "max_width_px": round(cw * 0.65), "color_key": "main", "relief_3d": {"allowOuterFX": True, "dropShadow": True, "sizePx": 4}},
+                    {"layer_name": "Left Text", "contents": "Custom Left", "fonts": DEFAULT_SERIF_FONTS, "size_px": round(cw * 0.036), "x_ratio": 0.30, "y_ratio": 0.74, "align": "center", "max_width_px": round(cw * 0.28), "color_key": "main", "relief_3d": {"allowOuterFX": True, "dropShadow": True, "sizePx": 3}},
+                    {"layer_name": "Right Text", "contents": "Custom Right", "fonts": DEFAULT_SERIF_FONTS, "size_px": round(cw * 0.036), "x_ratio": 0.70, "y_ratio": 0.74, "align": "center", "max_width_px": round(cw * 0.28), "color_key": "main", "relief_3d": {"allowOuterFX": True, "dropShadow": True, "sizePx": 3}},
+                ],
+            },
+            {"kind": "png", "group": "TEMPLATE_GUIDES (HIDE BEFORE EXPORT)", "role": "guides", "group_visible": False, "layer_name": "Vendor_Guides", "asset_key": "guides", "visible": True},
+        ],
+        "variants": variants,
+    }
 
 
 def build_memorial_sandwich_spec(args: argparse.Namespace, canvas_w: int, canvas_h: int) -> Dict[str, object]:
@@ -1421,10 +1966,15 @@ def check_es3_safety(jsx_code: str) -> None:
             raise RuntimeError(f"ES3 lint failure: found {desc}")
 
 
-def emit_bundle(spec: Dict[str, object], assets_dir: str, write_spec: bool = True) -> None:
+def emit_bundle(
+    spec: Dict[str, object],
+    assets_dir: str,
+    write_spec: bool = True,
+    allow_missing_assets: bool = False,
+) -> None:
     """Validate spec and write psd_spec.json, build_psd.jsx, and run_build_psd.bat."""
     os.makedirs(assets_dir, exist_ok=True)
-    variant_count, sig = validate_spec(spec, assets_dir)
+    variant_count, sig = validate_spec(spec, assets_dir, allow_missing_assets=allow_missing_assets)
 
     spec_path = os.path.join(assets_dir, "psd_spec.json")
     if write_spec:
@@ -1432,7 +1982,20 @@ def emit_bundle(spec: Dict[str, object], assets_dir: str, write_spec: bool = Tru
             json.dump(spec, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
 
-    jsx_code = JSX_TEMPLATE.replace("__ARCHETYPE__", str(spec["archetype"]))
+    archetype = str(spec["archetype"])
+    if archetype in MULTI_CARRIER_ARCHETYPES:
+        ps_common_abs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ps_common_es3.jsxinc")
+        try:
+            ps_common_rel = os.path.relpath(ps_common_abs, start=os.path.abspath(assets_dir)).replace("\\", "/")
+        except ValueError:
+            ps_common_rel = ps_common_abs.replace("\\", "/")
+        jsx_code = (
+            MULTI_CARRIER_JSX_TEMPLATE
+            .replace("__ARCHETYPE__", archetype)
+            .replace("__PS_COMMON_REL__", ps_common_rel)
+        )
+    else:
+        jsx_code = JSX_TEMPLATE.replace("__ARCHETYPE__", archetype)
     check_es3_safety(jsx_code)
 
     jsx_path = os.path.join(assets_dir, "build_psd.jsx")
@@ -1471,19 +2034,22 @@ def main() -> None:
     )
     parser.add_argument("--default-name", default="Custom Name", help="Default live name placeholder for monogram")
     parser.add_argument("--hide-demo", action="store_true", help="Create DEMO bounding layer initially hidden")
+    parser.add_argument("--template-json", default=None, help="Optional template_info.json from inspect_vendor_template.py (for multi-carrier archetypes)")
+    parser.add_argument("--colorways-json", default=None, help="Optional JSON list of colorways for multi-carrier archetypes")
+    parser.add_argument("--allow-missing-assets", action="store_true", help="Scaffold psd_spec.json + JSX even when PNG assets are not generated yet")
     parser.add_argument("--validate-only", action="store_true", help="Validate --spec without rewriting files")
     args = parser.parse_args()
     args.demo_visible = not args.hide_demo
 
     if args.spec:
-        with open(args.spec, "r", encoding="utf-8") as fh:
+        with open(args.spec, "r", encoding="utf-8-sig") as fh:
             spec = json.load(fh)
         assets_dir = os.path.dirname(os.path.abspath(args.spec))
         if args.validate_only:
-            count, sig = validate_spec(spec, assets_dir)
+            count, sig = validate_spec(spec, assets_dir, allow_missing_assets=args.allow_missing_assets)
             print(f"Validate PASS: {count} variant(s), {len(sig)} signature entries")
             return
-        emit_bundle(spec, assets_dir, write_spec=False)
+        emit_bundle(spec, assets_dir, write_spec=False, allow_missing_assets=args.allow_missing_assets)
         return
 
     if not args.archetype:
@@ -1495,9 +2061,12 @@ def main() -> None:
         "monogram_alphabet": build_monogram_alphabet_spec,
         "bootleg_shirt": build_bootleg_shirt_spec,
         "character_skin_variant_toggle": build_character_skin_spec,
+        "wallet_card_2sides_nobg": build_wallet_card_nobg_spec,
+        "wallet_card_2sides_fullbleed": build_wallet_card_fullbleed_spec,
+        "shaped_plaque_3d_relief": build_shaped_plaque_3d_spec,
     }
     spec = builders[args.archetype](args, cw, ch)
-    emit_bundle(spec, os.path.abspath(args.assets_dir), write_spec=True)
+    emit_bundle(spec, os.path.abspath(args.assets_dir), write_spec=True, allow_missing_assets=args.allow_missing_assets)
 
 
 if __name__ == "__main__":

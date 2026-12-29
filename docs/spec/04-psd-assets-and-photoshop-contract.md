@@ -17,6 +17,7 @@
   - Nền đen `#000000` (glow/cánh/lửa/khói) → `remove_black_bg.py` (Screen-to-Alpha un-premultiplication, `--black-floor`, `--gamma`, `--edge-fade`).
   - Monogram A–Z → `generate_monogram_az.py` (pattern liền mạch, mũi khâu `--stitch`, căn topper tự động lên đỉnh từng glyph A–Z, contact sheet).
   - Biên cắt hữu cơ & vân gỗ khắc 3D ở `300 DPI` → `vector_smooth_3d_assets.py` (khử răng cưa biên cắt bằng Cubic B-Spline `4×`, mở rộng mask ảnh `--expand-px 3` luồn dưới gờ gỗ chống hở khe, và sinh vân gỗ thật `300 DPI`; tuyệt đối không phóng trực tiếp bitmap AI `1K` lên canvas in `300 DPI`).
+  - Cấu kiện hình học / UI kỹ thuật (`Dual-Engine Boundary`) → `parametric_ui_assets.py` (`4×` supersampled RGBA: `rounded-frame`, `photo-masks 1|2|4|6`, `music-player-ui` safe-generic không dính nhãn hiệu, `ticket-perforation`).
 
 ---
 
@@ -50,8 +51,8 @@
 
 ## 3. Bộ Auto-PSD `.jsx`, Bẫy ExtendScript ES3 300 DPI & Thư viện chung
 
-- **`generate_psd_builder.py`** sinh bộ 3 file trong `03_psd_assets/`: `psd_spec.json`, `build_psd.jsx` (thuần ES3, hỗ trợ cờ `._silent_run.tmp` để không treo `alert()`), và `run_build_psd.bat` (mặc định xuất vào `04_psd_output/`, hỗ trợ truyền đích `run_build_psd.bat "G:\SKU_NAME"`).
-- **`ps_common_es3.jsxinc` (`v2.0.0`)** đóng gói hàm lõi dùng chung (`POD_PS.*`):
+- **`generate_psd_builder.py`** sinh bộ 3 file trong `03_psd_assets/`: `psd_spec.json`, `build_psd.jsx` (thuần ES3, hỗ trợ cờ `._silent_run.tmp` để không treo `alert()`), và `run_build_psd.bat` (mặc định xuất vào `04_psd_output/`, hỗ trợ truyền đích `run_build_psd.bat "G:\SKU_NAME"`). Hỗ trợ **4 phôi áo (`4500×5400`) + 3 phôi phi áo** (`wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief` đọc `--template-json` / `--colorways-json`).
+- **`ps_common_es3.jsxinc` (`v2.1.0`)** đóng gói hàm lõi dùng chung (`POD_PS.*`; ưu tiên `#include` tương đối trỏ về plugin thay vì copy rời; bổ sung `autoFitTextWidth`, `createMultilineCenteredText`):
   - `cTID/sTID` (chỉ truyền đúng 4 ký tự vào `charIDToTypeID`), `makeRgbDesc`.
   - `pxToPt(px)` quy đổi `px * 72.0 / DPI` tránh phóng đại `4.167×` ở 300 DPI.
   - `useAutoLeading = true` + `autoLeadingAmount` cho text nhiều dòng.

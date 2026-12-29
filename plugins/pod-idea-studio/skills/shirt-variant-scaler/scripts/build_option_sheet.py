@@ -434,11 +434,107 @@ def render_cell(
     return cell
 
 
+def _fit_rgba_in_box(im: Image.Image, box_w: int, box_h: int) -> Image.Image:
+    """Scale an image to fit inside (box_w, box_h) preserving aspect ratio."""
+    iw, ih = im.size
+    if iw <= 0 or ih <= 0:
+        return im.convert("RGBA")
+    sc = min(box_w / float(iw), box_h / float(ih))
+    nw = max(1, int(round(iw * sc)))
+    nh = max(1, int(round(ih * sc)))
+    return im.convert("RGBA").resize((nw, nh), Image.LANCZOS)
+
+
+def render_generic_cell(
+    variant: Dict[str, object],
+    cell_size: Tuple[int, int],
+    badge_style: Dict[str, object],
+    fonts: Dict[str, str],
+    config_dir: str,
+    label_color: Tuple[int, int, int],
+    tile_bg_rgb: Optional[Tuple[int, int, int]] = None,
+    pair_orientation: str = "horizontal",
+) -> Image.Image:
+    """Render one aspect-preserving numbered tile for multi-carrier option sheets (1:1, 1.6:1, front+back)."""
+    cw, ch = cell_size
+    cell = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(cell)
+
+    if tile_bg_rgb is not None:
+        draw.rounded_rectangle([2, 2, cw - 3, ch - 3], radius=16, fill=(*tile_bg_rgb, 255))
+
+    pad_top = int(round(ch * 0.04))
+    label_str = str(variant.get("label", "")).strip()
+    caption_h = int(round(ch * 0.13)) if label_str else int(round(ch * 0.04))
+    pad_x = int(round(cw * 0.05))
+    img_area_w = max(40, cw - 2 * pad_x)
+    img_area_h = max(40, ch - pad_top - caption_h)
+
+    def _resolve_img(p_raw: object) -> Image.Image:
+        p = str(p_raw)
+        full = p if os.path.isabs(p) else os.path.join(config_dir, p)
+        return Image.open(full).convert("RGBA")
+
+    front_p = variant.get("front_image")
+    back_p = variant.get("back_image")
+    if front_p and back_p:
+        gap = max(8, int(round(min(img_area_w, img_area_h) * 0.035)))
+        f_im = _resolve_img(front_p)
+        b_im = _resolve_img(back_p)
+        if str(pair_orientation).lower() == "vertical":
+            slot_h = max(20, (img_area_h - gap) // 2)
+            f_fit = _fit_rgba_in_box(f_im, img_area_w, slot_h)
+            b_fit = _fit_rgba_in_box(b_im, img_area_w, slot_h)
+            cell.alpha_composite(f_fit, (pad_x + (img_area_w - f_fit.size[0]) // 2, pad_top + (slot_h - f_fit.size[1]) // 2))
+            cell.alpha_composite(b_fit, (pad_x + (img_area_w - b_fit.size[0]) // 2, pad_top + slot_h + gap + (slot_h - b_fit.size[1]) // 2))
+        else:
+            slot_w = max(20, (img_area_w - gap) // 2)
+            f_fit = _fit_rgba_in_box(f_im, slot_w, img_area_h)
+            b_fit = _fit_rgba_in_box(b_im, slot_w, img_area_h)
+            cell.alpha_composite(f_fit, (pad_x + (slot_w - f_fit.size[0]) // 2, pad_top + (img_area_h - f_fit.size[1]) // 2))
+            cell.alpha_composite(b_fit, (pad_x + slot_w + gap + (slot_w - b_fit.size[0]) // 2, pad_top + (img_area_h - b_fit.size[1]) // 2))
+    else:
+        single_p = variant.get("image") or front_p or back_p
+        if not single_p:
+            raise ValueError(f"Variant {variant.get('number')} missing 'image' or 'front_image'/'back_image'.")
+        art = _fit_rgba_in_box(_resolve_img(single_p), img_area_w, img_area_h)
+        ax = pad_x + (img_area_w - art.size[0]) // 2
+        ay = pad_top + (img_area_h - art.size[1]) // 2
+        cell.alpha_composite(art, (ax, ay))
+
+    # Crisp 2x supersampled circle badge with solid high-contrast backing disk
+    badge_radius = int(badge_style.get("radius", max(20, int(round(min(cw, ch) * 0.056)))))
+    badge_stroke = int(badge_style.get("stroke_width", 4))
+    badge_font_sz = int(badge_style.get("font_size", int(round(badge_radius * 1.10))))
+    badge_color = parse_hex_color(str(badge_style.get("color", "#FFFFFF")))
+    badge = draw_circle_badge(str(variant["number"]), badge_radius, badge_stroke, badge_color, fonts["sans"], badge_font_sz)
+    bw_px, bh_px = badge.size
+    backing = Image.new("RGBA", (bw_px, bh_px), (0, 0, 0, 0))
+    bdr = ImageDraw.Draw(backing)
+    pad_b = 8
+    bdr.ellipse([pad_b, pad_b, bw_px - pad_b, bh_px - pad_b], fill=(18, 20, 26, 232))
+    backing.alpha_composite(badge)
+    cell.alpha_composite(backing, (int(round(cw * 0.025)), int(round(ch * 0.025))))
+
+    if label_str:
+        lbl_size = max(18, int(round(cw * 0.052)))
+        lbl_font = ImageFont.truetype(fonts["sans"], lbl_size)
+        tb = draw.textbbox((0, 0), label_str, font=lbl_font)
+        tw = tb[2] - tb[0]
+        th = tb[3] - tb[1]
+        tx = cw / 2.0 - tw / 2.0 - tb[0]
+        ty = ch - caption_h / 2.0 - th / 2.0 - tb[1]
+        draw.text((tx, ty), label_str, font=lbl_font, fill=(*label_color, 255))
+
+    return cell
+
+
 def build_option_sheet(config_path: str, output_path: str) -> Tuple[int, int]:
-    """Assemble the complete numbered COLOR DESIGN OPTION sheet PNG."""
-    with open(config_path, "r", encoding="utf-8") as fh:
+    """Assemble the complete numbered COLOR DESIGN OPTION sheet (memorial_shirt or grid_generic)."""
+    with open(config_path, "r", encoding="utf-8-sig") as fh:
         cfg = json.load(fh)
 
+    layout_mode = str(cfg.get("layout", "memorial_shirt")).strip().lower()
     config_dir = os.path.dirname(os.path.abspath(config_path))
     fonts_cfg = cfg.get("fonts", {})
     fonts = {
@@ -459,7 +555,8 @@ def build_option_sheet(config_path: str, output_path: str) -> Tuple[int, int]:
     row_gap = int(cfg.get("row_gap", 24))
 
     cell_w = (canvas_w - 2 * margin_x - (cols - 1) * col_gap) // cols
-    cell_h = int(cfg.get("cell_height", int(round(cell_w * 1.15))))
+    default_ratio = 1.0 if layout_mode == "grid_generic" else 1.15
+    cell_h = int(cfg.get("cell_height", int(round(cell_w * default_ratio))))
     canvas_h = int(
         cfg.get(
             "canvas_height",
@@ -486,26 +583,45 @@ def build_option_sheet(config_path: str, output_path: str) -> Tuple[int, int]:
 
     slots = dict(cfg.get("text_slots", {}))
     badge_style = dict(cfg.get("badge_style", {}))
+    label_color = parse_hex_color(str(cfg.get("label_color", "#F2F4F8")))
+    tile_bg_rgb = parse_hex_color(str(cfg["tile_bg_color"])) if cfg.get("tile_bg_color") else None
+    pair_orient = str(cfg.get("pair_orientation", "horizontal"))
 
     for idx, variant in enumerate(variants):
         r = idx // cols
         c = idx % cols
         cx = margin_x + c * (cell_w + col_gap)
         cy = header_h + r * (cell_h + row_gap)
-        cell_im = render_cell(
-            variant=variant,
-            cell_size=(cell_w, cell_h),
-            slots=slots,
-            badge_style=badge_style,
-            fonts=fonts,
-            config_dir=config_dir,
-        )
+        if layout_mode == "grid_generic":
+            cell_im = render_generic_cell(
+                variant=variant,
+                cell_size=(cell_w, cell_h),
+                badge_style=badge_style,
+                fonts=fonts,
+                config_dir=config_dir,
+                label_color=label_color,
+                tile_bg_rgb=tile_bg_rgb,
+                pair_orientation=pair_orient,
+            )
+        else:
+            cell_im = render_cell(
+                variant=variant,
+                cell_size=(cell_w, cell_h),
+                slots=slots,
+                badge_style=badge_style,
+                fonts=fonts,
+                config_dir=config_dir,
+            )
         sheet.alpha_composite(cell_im, (cx, cy))
 
     out_dir = os.path.dirname(os.path.abspath(output_path))
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
-    sheet.convert("RGB").save(output_path, format="PNG", optimize=True)
+    rgb_out = sheet.convert("RGB")
+    if output_path.lower().endswith((".jpg", ".jpeg")):
+        rgb_out.save(output_path, format="JPEG", quality=int(cfg.get("jpg_quality", 91)), subsampling=0, optimize=True)
+    else:
+        rgb_out.save(output_path, format="PNG", optimize=True)
     return canvas_w, canvas_h
 
 

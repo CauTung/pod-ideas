@@ -89,7 +89,7 @@ Chạy **bắt buộc trước khi gọi `image-generator`**:
      - Hỏi chọn ngắn: **(A) Lấy nhanh qua Gemini Web ngay** hay **(B) Chờ `agy` reset** (trong lúc chờ làm tiếp phần brief/copy/JSON không cần ảnh AI).
      - Sau khi ảnh về `02_concepts\`, chạy tiếp Bước 5.4 (`read_file` soi 8 cầu chì) và Bước 5.5 (`prepare_concepts_4x5.py`).
 4. **Cổng tự soi BẮT BUỘC (`Visual Reject Checklist` — 8 cầu chì):**
-   - Sau mỗi ảnh `image-generator` trả về, **BẮT BUỘC mở ảnh bằng `read_file`** và chấm đủ **8 cầu chì** trong [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md) (bao gồm kiểm tra **mật độ theo kích thước vật lý & độ rõ khi thu về `200px`** và đọc chính tả từng chữ).
+   - Sau mỗi ảnh `image-generator` trả về, **BẮT BUỘC mở ảnh bằng `read_file`** (khuyến khích xuất kèm dải kiểm định 1 ảnh qua [`scripts/build_qa_audit_strip.py`](./scripts/build_qa_audit_strip.py) gồm ảnh gốc + **thumbnail `200px` đúng tỷ lệ 1:1** + 4 ô zoom `2.5×` khóa tự động vào vùng chi tiết cao nhất) và chấm đủ **8 cầu chì** trong [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md), đọc chính tả từng chữ.
    - **Trượt dù chỉ 1 mục** → **LOẠI NGAY**, chỉ sửa đúng lỗi đó trong prompt theo tinh thần `Edit, Don't Re-roll`, rồi chạy lại (tối đa **1 lượt thử lại** khi cần tiết kiệm quota, hoặc tối đa **2 lượt** khi còn dư quota). Tuyệt đối không giao ảnh xấu chưa qua tự soi.
 5. Lưu các ảnh đạt chuẩn vào `02_concepts\`. Nếu cần chuẩn hoá tỷ lệ áo `4:5` (`.png`, `reflect` padding; cấm `np.repeat`), dùng [`scripts/prepare_concepts_4x5.py`](./scripts/prepare_concepts_4x5.py). Khi ghép **bảng tổng hợp showcase / so sánh nhiều mẫu gửi Seller duyệt** (mọi tỷ lệ: `4:5`, `1:1`, thẻ ví `1.6:1`, lưới `2×2`/`5×2`), ưu tiên xuất **`.jpg` (quality 91)** qua [`scripts/build_showcase_sheet.py`](./scripts/build_showcase_sheet.py) (hoặc `--sheet-out *.jpg`) để giữ repo Git nhẹ hơn **5–8×** so với PNG khổng lồ (chỉ giữ `.png` cho asset RGBA tách nền/mask). Không đưa lại các mẫu đã bị bác bỏ vào bảng so sánh mới.
 
@@ -122,7 +122,12 @@ Chạy **bắt buộc trước khi gọi `image-generator`**:
    # Ví dụ áo thun POD pha nhiều hướng sáng tạo (xuất JSON)
    python "<plugin>/skills/seller-idea-remix/scripts/pod_style_roulette.py" --carrier shirt --mode mixed --density auto --count 4 --json
    ```
-4. **[`scripts/gemini_web_helper.py`](./scripts/gemini_web_helper.py)** — Tiện ích **100% local** (không cookie, không Playwright, không chạm Google) hỗ trợ khi `agy` hết lượt `429`: tự chép prompt từ `gemini_web_prompt_pack.md` vào Clipboard (UTF-8), mở thư mục ảnh phôi + tab `gemini.google.com/image?hl=vi`, và tự theo dõi `Downloads` copy ảnh mới tải về đúng tên đích:
+4. **[`scripts/build_qa_audit_strip.py`](./scripts/build_qa_audit_strip.py)** — Xuất 1 ảnh **QA Audit Strip** duy nhất (`[FULL]` + `[TRUE 200px THUMB 1:1]` + `[4 ô ZOOM 2.5×]` tự động bám vùng giàu chi tiết bằng mật độ cạnh) phục vụ tự soi bằng `read_file` ở GĐ 1 & GĐ 3:
+   ```powershell
+   python "<plugin>/skills/seller-idea-remix/scripts/build_qa_audit_strip.py" `
+     --input "02_concepts/concept_01.png" --out "02_concepts/_scratch/qa_01.jpg"
+   ```
+5. **[`scripts/gemini_web_helper.py`](./scripts/gemini_web_helper.py)** — Tiện ích **100% local** (không cookie, không Playwright, không chạm Google) hỗ trợ khi `agy` hết lượt `429`: tự chép prompt từ `gemini_web_prompt_pack.md` vào Clipboard (UTF-8), mở thư mục ảnh phôi + tab `gemini.google.com/image?hl=vi`, và tự theo dõi `Downloads` copy ảnh mới tải về đúng tên đích:
    ```powershell
    # Liệt kê prompt / copy prompt #1 + mở thư mục phôi + mở Gemini Web
    python "<plugin>/skills/seller-idea-remix/scripts/gemini_web_helper.py" copy `

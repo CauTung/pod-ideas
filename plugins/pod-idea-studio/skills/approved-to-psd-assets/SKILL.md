@@ -39,7 +39,7 @@ Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + F
 6. *(Với phôi cắt hình hữu cơ / khắc gỗ 3D 2 lớp ở 300 DPI)*: **CẤM** cắt nguyên mảng bitmap AI 1K phóng to làm layer in (gây răng cưa, bokeh cắn viền và vân gỗ mờ khi zoom 100–200%). Dùng [`scripts/vector_smooth_3d_assets.py`](./scripts/vector_smooth_3d_assets.py) để làm mượt biên dạng bằng **Cubic B-Spline `4×`** + sinh vân gỗ thật `300 DPI` cho từng lớp cấu kiện rời (`Base Plaque` + `Inlay Ribbon`), mở rộng mask ảnh `+3 px` luồn dưới gờ khung và gắn Live `Bevel & Emboss` qua `POD_PS.applyRelief3DStyle` (`allowOuterFX: false` trên biên cắt ngoài để giữ `outside_diecut == 0 px`).
 
 ### Bước 3 — Gọi `image-generator` xuất nguyên liệu rời (tiết kiệm quota)
-1. **Chỉ gọi AI cho layer thực sự cần AI:** không gọi `image-generator` để tạo nền trơn, khung hình học cơ bản, nhiều biến thể màu lặp lại (`bg1..bg9` chỉ sinh 1 Master trung tính rồi chạy `recolor_variants.py`), hay chữ sống.
+1. **Chỉ gọi AI cho layer thực sự cần AI (`Dual-Engine Boundary`):** Phân vai rõ **Lớp Hữu Cơ** (minh hoạ, hoa, hiệu ứng khí quyển, dáng thư pháp → AI hoặc B-Spline `4×`) và **Lớp Chính Xác Hình Học** (khung viền mảnh, lưới ô ảnh `1/2/4/6`, rãnh chia đều, cụm nút UI safe-generic, đường đục lỗ → sinh bằng **`scripts/parametric_ui_assets.py`** siêu lấy mẫu `4×` khớp tọa độ safe-zone). Không gọi `image-generator` cho nền trơn, khung hình học cơ bản, nhiều biến thể màu lặp lại (`bg1..bg9` chỉ sinh 1 Master trung tính rồi chạy `recolor_variants.py`), hay chữ sống.
 2. Với từng file cần tách (`01_background_fx.png`, `02_frame_border.png`, `03_accents_character.png`), gọi tuần tự từng ảnh (hoặc tối đa 1–2 ảnh/đợt) subagent **`image-generator`** kèm đường dẫn ảnh Concept đã chốt làm ảnh tham khảo.
 3. Nhấn mạnh trong brief từng lần gọi: `NO TEXT, NO WORDS, NO LETTERS, NO PEOPLE FACES, NO SAMPLE PHOTOS, empty center safe zone, isolated on solid pure black/white background, 4:5 vertical`.
 4. Lưu kết quả vào `03_psd_assets\`.
@@ -81,16 +81,16 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
      --output "01_master_transparent/master_back_wings_rgba.png" `
      --resize 2000x2500 --verify-dark "01_master_transparent/verify_back_dark.png"
    ```
-4. **[`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py)** — Đóng gói bộ Auto-PSD (`psd_spec.json` + `build_psd.jsx` chuẩn ES3 + `run_build_psd.bat`) cho 4 phôi `photoshop-agent`, mặc định `4500×5400 px @ 300 DPI`, đặt `DEMO` + mask đáy trong Group `Ảnh Khách` và giữ Live Text có Outer Glow / Drop Shadow / Warp chỉnh được:
+4. **[`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py)** — Đóng gói bộ Auto-PSD (`psd_spec.json` + `build_psd.jsx` chuẩn ES3 + `run_build_psd.bat`) cho **4 phôi áo (`4500×5400`) + 3 phôi phi áo (`wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief`)** đọc thẳng `--template-json` & `--colorways-json` (hỗ trợ `--allow-missing-assets` khi dựng khung trước):
    ```powershell
    python "<plugin>/skills/approved-to-psd-assets/scripts/generate_psd_builder.py" `
-     --archetype frame_memorial_cutout_sandwich --assets-dir "03_psd_assets" `
-     --manifest "03_psd_assets/variants_manifest.json" --option-config "03_psd_assets/option_sheet_config.json"
+     --archetype wallet_card_2sides_nobg --template-json "03_psd_assets/template_info.json" `
+     --assets-dir "03_psd_assets"
    ```
-5. **[`scripts/validate_with_photoshop_agent.py`](./scripts/validate_with_photoshop_agent.py)** — Cầu nối kiểm tra chéo với repo đồng cấp `../photoshop-agent` (`CompatibilityTriageEngine` + `analyze_psd_readiness` + `compute_structural_signature`), hỗ trợ `--spec` (dry-run chưa cần Photoshop) và `--psd-dir` (soi nhị phân `*.psd` thật):
+5. **[`scripts/validate_with_photoshop_agent.py`](./scripts/validate_with_photoshop_agent.py)** — Cầu nối kiểm tra chéo với repo đồng cấp `../photoshop-agent` (`CompatibilityTriageEngine` + `analyze_psd_readiness` + `compute_structural_signature` + **`evaluate_tier1_qc` (`spec-073`)**), hỗ trợ `--spec` và `--psd-dir --archetype <shirt|wallet_card_2sides|car_visor_clip|wood_plaque_3d>` (`--no-qc` để bỏ qua Tier-1 QC):
    ```powershell
    python "<plugin>/skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py" `
-     --spec "03_psd_assets/psd_spec.json"
+     --psd-dir "04_psd_output" --archetype wallet_card_2sides
    ```
 6. **[`scripts/run_and_verify_psd.py`](./scripts/run_and_verify_psd.py)** — Gom trọn vòng chạy `.jsx` qua Photoshop COM ngầm + hậu kiểm `.psd` & PNG nền trong suốt trong 1 lệnh CLI (chuẩn hoá CRLF, ghi cờ `._silent_run.tmp`, đọc `build_psd.log`, kiểm size/DPI/cây layer/live text/`alpha == 0`, kiểm **0 px tràn viền cắt** qua `--diecut-mask` + `--max-outside-pixels 0`, kiểm **đồng nhất cây layer giữa nhiều PSD màu** qua `--check-same-structure` và tuỳ chọn `--ignore-parens`, tuỳ chọn gọi luôn `--validate-agent`):
    ```powershell
@@ -108,8 +108,9 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
      --preview-materials black,silver,gold,burgundy_satin,espresso_satin,parchment_cream,matte_white `
      --preview-dir "03_psd_assets/assets"
    ```
-8. **[`scripts/ps_common_es3.jsxinc`](./scripts/ps_common_es3.jsxinc)** — Thư viện hàm lõi Photoshop ExtendScript thuần ES3 dùng chung (`POD_PS.*` `v2.0.0`: `cTID/sTID`, `makeRgbDesc`, `pxToPt`, `buildFontMap`, `resolveFont`, `placePngAt`, `placePngExact`, `placePhotoCoverInBox`, `applyMaskFromPng`, `convertToSmartObjectAndBlur`, `addBlackAndWhiteAdjustmentClipped`, `addSolidFillClipped`, `applyRelief3DStyle`, `createLeftText/createRightText/createCenteredText`, `applyTextArcWarp`, `savePng`, `saveJpg`, `savePsd`, `resolveOutputFolder`, `isSilentRun`) để tránh lặp ~300 dòng boilerplate trong mỗi file `.jsx` dự án.
-9. **[`scripts/vector_smooth_3d_assets.py`](./scripts/vector_smooth_3d_assets.py)** — Khử răng cưa biên cắt hữu cơ từ mask thô bằng **Cubic B-Spline bảo toàn góc nhọn siêu lấy mẫu `4×`** (`--smooth-mask-out`, hỗ trợ `--expand-px +3` luồn mask ảnh dưới gờ khung) và sinh **bề mặt vân gỗ cứng `300 DPI` sắc nét** (`--wood-out`, 10 preset sẵn như `rich_walnut`, `natural_birch`, `honey_oak`, `rustic_cherry`, `driftwood_sage`, `charcoal_ash` hoặc `--wood-colors`), đọc/ghi đĩa 100% qua `PIL.Image` an toàn đường dẫn Unicode Windows:
+8. **[`scripts/ps_common_es3.jsxinc`](./scripts/ps_common_es3.jsxinc)** — Thư viện hàm lõi Photoshop ExtendScript thuần ES3 dùng chung (`POD_PS.*` **`v2.1.0`**; ưu tiên `#include` tương đối trỏ về plugin thay vì copy rời): bổ sung `autoFitTextWidth` (`left/center/right`) và `createMultilineCenteredText` bên cạnh toàn bộ helper `v2.0.0`.
+9. **[`scripts/parametric_ui_assets.py`](./scripts/parametric_ui_assets.py)** — Sinh cấu kiện hình học/UI kỹ thuật chuẩn `300 DPI` siêu lấy mẫu `4×` cho GĐ 2 (`rounded-frame`, `photo-masks --layout 1|2|4|6`, `music-player-ui` safe-generic không dính nhãn hiệu, `ticket-perforation`, hỗ trợ `--diecut-mask` cắt gọn `0 px`).
+10. **[`scripts/vector_smooth_3d_assets.py`](./scripts/vector_smooth_3d_assets.py)** — Khử răng cưa biên cắt hữu cơ từ mask thô bằng **Cubic B-Spline bảo toàn góc nhọn siêu lấy mẫu `4×`** (`--smooth-mask-out`, hỗ trợ `--expand-px +3` luồn mask ảnh dưới gờ khung) và sinh **bề mặt vân gỗ cứng `300 DPI` sắc nét** (`--wood-out`, 10 preset sẵn như `rich_walnut`, `natural_birch`, `honey_oak`, `rustic_cherry`, `driftwood_sage`, `charcoal_ash` hoặc `--wood-colors`), đọc/ghi đĩa 100% qua `PIL.Image` an toàn đường dẫn Unicode Windows:
    ```powershell
    python "<plugin>/skills/approved-to-psd-assets/scripts/vector_smooth_3d_assets.py" `
      --input-mask "03_psd_assets/raw_plaque_mask.png" --target-size 1800x1800 `

@@ -46,16 +46,16 @@ Dùng khi 1 bố cục đang ra đơn mạnh và muốn nhân từ một ngách 
 
 ---
 
-### Chế độ D — Tự động xuất bảng `COLOR DESIGN OPTION` cho listing Amazon
-Dùng ngay sau Chế độ A để tạo ảnh bảng chọn màu đánh số `①..⑨` nền đen đăng trực tiếp lên Amazon, triệt tiêu hoàn toàn lỗi sót chữ demo khi copy-paste tay giữa các ô:
-1. Gom toàn bộ chữ Placeholder từ Note Seller vào **1 file JSON duy nhất** (`option_sheet_config.json`: `top_text`, `left_label`/`left_sub`, `right_label`/`right_sub`, `name_text`, `quote_text` + danh sách đường dẫn `variants`).
+### Chế độ D — Tự động xuất bảng `COLOR DESIGN OPTION` cho listing Amazon (đa tỷ lệ)
+Dùng ngay sau Chế độ A để tạo ảnh bảng chọn màu đánh số `①..⑨` đăng trực tiếp lên Amazon, triệt tiêu hoàn toàn lỗi sót chữ demo khi copy-paste tay giữa các ô:
+1. Gom toàn bộ chữ Placeholder từ Note Seller vào **1 file JSON duy nhất** (`option_sheet_config.json`: mặc định `"layout": "memorial_shirt"` cho áo Memorial `4:5`, hoặc đặt **`"layout": "grid_generic"`** cho quà phi áo `1:1` / `1.6:1` và cặp `front_image` + `back_image`, hỗ trợ xuất `.png` hoặc `.jpg`).
 2. Chạy [`scripts/build_option_sheet.py`](./scripts/build_option_sheet.py):
    ```powershell
    python "<plugin>/skills/shirt-variant-scaler/scripts/build_option_sheet.py" `
      --config "03_psd_assets/option_sheet_config.json" `
      --output "03_psd_assets/COLOR_DESIGN_OPTION.png"
    ```
-3. Mở file kết quả bằng `read_file` để kiểm tra lần cuối: vòng tròn số liền nét, chữ `SUNRISE/DATE` & `SUNSET/DATE` rõ ràng trên màn hình nhỏ, và 100% các ô đều dùng đúng placeholder.
+3. Mở file kết quả bằng `read_file` để kiểm tra lần cuối: vòng tròn số liền nét, chữ/nhãn rõ ràng trên màn hình nhỏ, và 100% các ô đều dùng đúng placeholder.
 
 ---
 
@@ -67,19 +67,20 @@ Dùng khi đã có bộ PNG thiết kế tách nền sạch và cần dựng b�
 0. **Decision Gate `Clean-Scene-First` & Hiệu chuẩn tỷ lệ vật lý (`Anchor Math`):**
    - **Chỉ Clean-Plate / CAF** cho vết nhỏ cô lập (VD: watermark/biểu tượng góc — dùng **hình vuông bao trọn + `FEATHER 3`**, cấm đa giác ôm sát) hoặc phôi cũ trên bề mặt đồng nhất không đè cấu trúc phức tạp và sai cỡ `<= 25%`.
    - **BẮT BUỘC sinh mới `Clean Base Scene`** (flatlay trống giữ nguyên 100% phụ kiện, hoặc ảnh cầm tay giữ sẵn **phôi trơn `#808080` matte đúng cỡ thật**) nếu vật cũ đè lên trang phục/cấu trúc giải phẫu/vật thể nền phức tạp, lệch tỷ lệ/cỡ `> 25%`, cần dịch chuyển tay trên nền 3D có kết cấu nổi (**cấm `GrabCut` dịch tay**), hoặc đã thử CAF 1 vòng vẫn lộ đường chuyển màu. **Cấm** lật ngang texture (`[:, ::-1]`) hay bốc donor dính rìa vật thể.
-   - **Anchor Math & Upscale-Before-Place:** Khóa cứng tỷ lệ khung hình thật của sản phẩm (cấm kéo giãn 1 trục); đo `px/cm` từ vật neo kích thước thật trong bối cảnh (đồ vật/phụ kiện chuẩn hoặc bàn tay người cầm) theo công thức `target_w_px = product_real_width_cm * (anchor_px / anchor_real_cm)`. Nếu ảnh nền AI độ phân giải thấp, **upscale `1.5×` Lanczos trước** khi đặt PNG thiết kế để chữ nhỏ sắc nét.
+   - **Anchor Math & Upscale-Before-Place:** Khóa cứng tỷ lệ khung hình thật của sản phẩm (cấm kéo giãn 1 trục); truyền trực tiếp **`--product-cm <w> --anchor-px <px> --anchor-cm <cm>`** vào `mockup_realism.py` để tính `target_w_px` tự động kèm log `px/cm`. Nếu ảnh nền AI độ phân giải thấp, truyền **`--upscale-scene 1.5`** để upscale Lanczos trước khi đặt PNG thiết kế (tọa độ tự scale đồng bộ).
+   - **Kho Bối Cảnh Sạch Tái Sử Dụng (`Clean-Scene Bank`):** Lưu các nền sạch đã hiệu chuẩn vào `reference-packs/<carrier>/clean_scenes/<slug>/` kèm `scene_calibration.json` để render 1 lệnh qua **`--scene-config <file.json>`** (0 lượt AI cho mẫu mới cùng phôi).
 1. **Tẩy phôi nền sạch 2 giai đoạn (`Clean Plate without CAF Distractors` — chỉ dùng khi qua Decision Gate ở Bước 0):** Nếu phải xóa sản phẩm cũ trên bề mặt đồng nhất có vật thể/nguồn sáng/vật chứa gây nhiễu sát cạnh, **không** chạy Photoshop Content-Aware Fill trực tiếp trên toàn ảnh. Dùng `lab_match_patch` + `tile_variance_preserving_bed` trong [`scripts/mockup_realism.py`](./scripts/mockup_realism.py) để tạo nền mẫu đồng màu `CIE-Lab` che tạm vật gây nhiễu trước khi CAF, sau đó ghép trả lại nguyên vẹn viền ngoài + vật thể phụ + lớp cắt RGBA tiền cảnh.
 2. **Ghép quang học vật lý bằng [`scripts/mockup_realism.py`](./scripts/mockup_realism.py) (CẤM vẽ giả kết cấu nền hay bóng xám đục):**
    - **Bleed-Free RGBA Warp** (`warp_rgba_bleed_free` tự điền RGB trung vị viền đặc vào vùng trong suốt trước `INTER_CUBIC` warp để chống tam giác sáng ở góc bo sản phẩm tối màu).
    - **Ánh sáng trung tính cho bề mặt sáng / kim loại trung tính (`--neutral-bounce`):** Ngăn vùng màu ấm xung quanh gây ám sắc ấm/hồng giả tạo.
-   - Với ảnh cầm tay: dùng phôi `#808080` matte, soi dải zoom `2×–4×` từng đầu ngón/móng, bịt lỗ highlight bằng `cv2.floodFill`, vuốt biên Catmull-Rom `4×` (ngón tay chỉ kẹp viền ngoài, không che chữ/chủ thể).
+   - **Tách mặt nạ tay cầm phôi `#808080` (`--extract-hand-fg`):** Dùng tiêu chí `R-B` + `YCrCb`, tự bịt lỗ kim highlight trên móng bằng `cv2.floodFill`, và vuốt biên mượt bằng **Catmull-Rom `4×`** (ngón tay chỉ kẹp viền ngoài, không che chữ/chủ thể).
    - Bóng đổ nhiều tầng **`Multiply` biến dạng theo sợi nền thật (`cv2.remap`)**, bảo toàn 100% chi tiết nền bên trong bóng tối; khớp quang học máy ảnh (nghiêng phối cảnh `~1.5%` keystone, suy giảm sáng flash, gờ vát cạnh `0.5 mm`, nâng sàn đen `~12` & cuộn sáng đỉnh `~246`, PSF ống kính `0.45 px`, hạt cảm biến).
-   - Trích lớp tiếp xúc bề mặt thật từ `clean_bg` (`--plush-wisps 18`), hắt sáng nguồn sáng phụ (`--led-bulb X,Y,R`), hoặc lồng dưới lớp tiền cảnh RGBA (`--foreground-rgba foreground.png`):
+   - Trích lớp tiếp xúc bề mặt thật từ `clean_bg` (`--plush-wisps 18`), hắt sáng nguồn sáng phụ (`--led-bulb X,Y,R`), hoặc lồng dưới lớp tiền cảnh RGBA (`--foreground-rgba foreground.png`), kèm **`--zoom-audit-out <qa_zoom.jpg>`** xuất dải soi góc `2×`:
    ```powershell
    python "<plugin>/skills/shirt-variant-scaler/scripts/mockup_realism.py" `
      --scene "scenes/clean_bg.png" `
-     --item "previews/front.png" --center "540,790" --width 650 --angle -5 --tilt left `
-     --item "previews/back.png"  --center "1075,835" --width 650 --angle 4  --tilt right `
-     --plush-wisps 18 --led-bulb "320,410,160" --neutral-bounce --out "mockups/mockup_01.png"
+     --item "previews/front.png" --center "540,790" --product-cm 8.5 --anchor-px 300 --anchor-cm 8.0 `
+     --upscale-scene 1.5 --angle -5 --tilt left --neutral-bounce `
+     --zoom-audit-out "mockups/_scratch/zoom_2x.jpg" --out "mockups/mockup_01.png"
    ```
-3. **Xuất `.png` RGB lossless & Tự soi zoom `2×`:** Xuất từng mockup cuối cùng ra file **`.png` RGB không nén mất dữ liệu (`optimize=True`)** để đăng listing (kèm bảng duyệt tổng hợp `.jpg` quality 91 bằng `build_showcase_sheet.py` nếu cần) và **bắt buộc mở `read_file` soi toàn cảnh lẫn zoom `2×`** từng góc tiếp xúc (0 vệt vật cũ, 0 ám sắc bề mặt sáng, 0 tam giác góc bo, 0 kết cấu vẽ giả, bóng `Multiply` thấy rõ thớ nền bên dưới).
+3. **Xuất `.png` RGB lossless & Tự soi zoom `2×`:** Xuất từng mockup listing cuối cùng ra file **`.png` RGB không nén mất dữ liệu (`optimize=True`)** để đăng listing (kèm dải soi góc `--zoom-audit-out` và bảng `build_qa_audit_strip.py` nếu cần) và **bắt buộc mở `read_file` soi toàn cảnh lẫn zoom `2×`** từng góc tiếp xúc (0 vệt vật cũ, 0 ám sắc bề mặt sáng, 0 tam giác góc bo, 0 kết cấu vẽ giả, bóng `Multiply` thấy rõ thớ nền bên dưới).

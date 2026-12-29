@@ -10,6 +10,22 @@ Lịch sử thay đổi đáng chú ý của kho **`pod-ideas`** và plugin **`p
 
 ---
 
+## [2.2.0] — 2026-12-29
+
+### Added & Upgraded (`pod-idea-studio` — Multi-Carrier Auto-PSD, Mockup Engine `v2`, Parametric `4×` & Mindset `v2.2.0`)
+- **Mockup Engine `v2` ([`mockup_realism.py`](./plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/mockup_realism.py)):**
+  - Hiệu chuẩn tỷ lệ vật lý tự động (`--product-cm`, `--anchor-px`, `--anchor-cm`) và tự động nâng nét nền trước khi ghép (`--upscale-scene`, tự nhân hệ số cho tọa độ/bóng/đèn LED).
+  - Bộ tách mặt nạ tay cầm phôi `#808080` matte (`--extract-hand-fg`, `--gray-roi`, `--rb-thresh`): tách da `R-B` + `YCrCb`, bịt lỗ kim highlight bằng `cv2.floodFill`, vuốt biên **Catmull-Rom `4×`**.
+  - Render 1 lệnh từ kho bối cảnh sạch tái sử dụng (`--scene-config scene_calibration.json`, UTF-8-SIG safe) và tự động xuất dải soi góc `2×` (`--zoom-audit-out`).
+- **Kho Bối Cảnh Sạch Tái Sử Dụng (`reference-packs/wallet-card/clean_scenes/README.md`):** Chuẩn hoá schema `scene_calibration.json` cho tài sản nền sạch tái sử dụng 0 lượt AI.
+- **Script mới [`build_qa_audit_strip.py`](./plugins/pod-idea-studio/skills/seller-idea-remix/scripts/build_qa_audit_strip.py):** Xuất 1 ảnh kiểm định duy nhất (`[FULL]` + `[TRUE 200px THUMB 1:1]` + `[4 ô ZOOM 2.5×]` tự bám vùng mật độ cạnh cao nhất).
+- **Script mới [`parametric_ui_assets.py`](./plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/parametric_ui_assets.py):** Sinh cấu kiện hình học/UI kỹ thuật chuẩn `300 DPI` siêu lấy mẫu `4×` (`rounded-frame`, `photo-masks 1|2|4|6`, `music-player-ui` safe-generic, `ticket-perforation`).
+- **Mở rộng [`generate_psd_builder.py`](./plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/generate_psd_builder.py):** Bổ sung 3 archetype phi áo (`wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief`) đọc `--template-json` & `--colorways-json`, hỗ trợ `--allow-missing-assets` và `#include` tương đối tới `ps_common_es3.jsxinc` `v2.1.0`.
+- **Mở rộng [`build_option_sheet.py`](./plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/build_option_sheet.py):** Thêm chế độ `"layout": "grid_generic"` đa tỷ lệ (hỗ trợ cả cặp `front_image` + `back_image`, badge vòng tròn có đĩa nền tương phản cao, xuất `.png`/`.jpg`).
+- **Nâng cấp tư duy & tài liệu `v2.2.0` (`Sample-Agnostic`):** Bổ sung *Dual-Engine Boundary*, *Listing-Thumbnail-Backwards Ideation*, *Reusable Clean-Scene Bank*, và *Multi-Carrier HapiTrack Contract* trong `rules/AGENTS.md`, 3 `SKILL.md`, `idea-analysis-framework.md`, `plugin.json`, `README.md`, `docs/specs.md`, `docs/spec/06-scripts-cli-reference.md`.
+
+---
+
 ## [2.1.1] — 2026-12-29
 
 ### Fixed & Hardened (`pod-idea-studio` — Contract Sync `spec-073`, ES3 `v2.1.0` & Repo Hygiene)

@@ -26,7 +26,7 @@
 ### Chế độ D — Single-Source `COLOR DESIGN OPTION` Sheet
 - **Luật cấm:** Không gõ tay lặp lại chữ placeholder trên từng ô `①..⑨` (chống lỗi sót chữ mẫu cũ khi sao chép thủ công giữa các ô).
 - Gom toàn bộ chữ placeholder map từ Note Seller vào **1 file JSON duy nhất** (`option_sheet_config.json`: `top_text`, `left_label`/`left_sub`, `right_label`/`right_sub`, `name_text`, `quote_text` + danh sách `variants`).
-- Chạy [`build_option_sheet.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/build_option_sheet.py) để render tự động lưới chọn màu đánh số `①..⑨` nền đen đăng trực tiếp lên Amazon.
+- Chạy [`build_option_sheet.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/build_option_sheet.py) (hỗ trợ cả `"layout": "memorial_shirt"` lẫn **`"layout": "grid_generic"`** đa tỷ lệ `1:1` / `1.6:1` / cặp `front_image`+`back_image`, xuất `.png`/`.jpg`).
 - Bắt buộc mở ảnh kết quả bằng `read_file` để kiểm vòng tròn số liền nét, chữ `SUNRISE/DATE` & `SUNSET/DATE` rõ nét ở cỡ nhỏ, và 100% ô dùng đúng placeholder.
 
 ### Chế độ E — Ghép Mockup Bối Cảnh Thật Đăng Listing (`Clean-Scene-First & Zero-Synthetic Optical Realism`)
@@ -35,7 +35,7 @@
 - **Decision Gate (`Clean-Scene-First > Patch/Inpaint`):**
   - Chỉ dùng Clean-Plate / Photoshop CAF cho vết nhỏ cô lập (VD: watermark/biểu tượng góc bằng **vùng chọn hình vuông bao trọn + `FEATHER 3`**) hoặc bề mặt đồng nhất không đè cấu trúc phức tạp và sai cỡ `<= 25%`.
   - **BẮT BUỘC sinh mới `Clean Base Scene`** (flatlay trống giữ nguyên 100% phụ kiện, hoặc ảnh cầm tay cầm sẵn phôi **`#808080` matte đúng cỡ thật**) khi vật cũ đè lên trang phục/cấu trúc giải phẫu/vật thể nền phức tạp, lệch tỷ lệ/cỡ `> 25%`, cần dịch chuyển tay trên nền 3D có kết cấu nổi (**cấm `GrabCut` dịch tay**), hoặc đã thử CAF 1 vòng vẫn lộ seam.
-- **Hiệu chuẩn tỷ lệ vật lý (`Anchor Math`) & `Upscale-Before-Place`:** Khóa cứng tỷ lệ thật sản phẩm (không kéo giãn 1 trục); đo `px/cm` từ vật neo thật trong ảnh (đồ vật/phụ kiện chuẩn kích thước hoặc bàn tay người cầm) theo công thức `target_w_px = product_real_width_cm * (anchor_px / anchor_real_cm)`; upscale nền AI thấp (`1.5×` Lanczos) trước khi đặt chữ nhỏ.
+- **Hiệu chuẩn tỷ lệ vật lý (`Anchor Math`), `Upscale-Before-Place` & Kho Bối Cảnh Sạch (`Clean-Scene Bank`):** Truyền `--product-cm`, `--anchor-px`, `--anchor-cm` vào `mockup_realism.py` để tính `target_w_px` tự động; truyền `--upscale-scene 1.5` khi nền AI thấp; lưu nền sạch tái sử dụng kèm `scene_calibration.json` tại `reference-packs/<carrier>/clean_scenes/` để render 1 lệnh qua `--scene-config`.
 - **Luật cấm:** Không vẽ giả kết cấu nền bằng cọ kỹ thuật số, không tô bóng xám đục Alpha-over, không lật ngang texture (`[:, ::-1]`), không bốc donor dính rìa vật thể.
 - **Tẩy nền 2 giai đoạn (`Clean Plate` — chỉ khi qua Decision Gate):** Dùng `lab_match_patch` + `tile_variance_preserving_bed` (`Squared Hanning` bảo toàn phương sai) để tạo mẫu nền đồng màu `CIE-Lab` che tạm vật thể/nguồn sáng/vật chứa gây nhiễu trước khi chạy Photoshop Content-Aware Fill, rồi ghép trả lại viền ngoài + vật thể phụ + lớp cắt RGBA tiền cảnh.
 - **Ghép quang học bằng [`mockup_realism.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/mockup_realism.py):**
