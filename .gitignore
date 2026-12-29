@@ -22,3 +22,7 @@ __pycache__/
 *.psd
 *.psb
 ._output_override.tmp
+
+# Temporary working masks, intermediate crops & drafts
+_scratch/
+**/_scratch/

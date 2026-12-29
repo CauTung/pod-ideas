@@ -10,6 +10,18 @@ Lịch sử thay đổi đáng chú ý của kho **`pod-ideas`** và plugin **`p
 
 ---
 
+## [2.1.1] — 2026-12-29
+
+### Fixed & Hardened (`pod-idea-studio` — Contract Sync `spec-073`, ES3 `v2.1.0` & Repo Hygiene)
+- **Đồng bộ [`validate_with_photoshop_agent.py`](./plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py) với `../photoshop-agent` (`spec-073`):**
+  - Bổ sung cờ CLI `--archetype` (sửa lỗi gọi chéo từ `run_and_verify_psd.py --validate-agent --archetype ...`) và `--no-qc`.
+  - Mở rộng 3 preset đơn giả lập phi áo (`wallet_card_2sides`, `car_visor_clip`, `wood_plaque_3d`), đồng bộ 3 câu tĩnh `isProtectedStaticDesignText` mới, miễn trừ `Font1..FontN`, và thêm cảnh báo ghi chú designer (`DESIGNER_NOTE_TEXT_RE`).
+  - Tích hợp kiểm định hình học `evaluate_tier1_qc` (`clipping_base_hidden`, `bg_zorder`, `no_photo_text_overlap`, `no_canvas_overflow`, `no_text_text_overlap`) qua adapter `_psd_info_to_qc_state` và chuẩn hoá UTF-8 stdio.
+- **Nâng cấp [`ps_common_es3.jsxinc`](./plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/ps_common_es3.jsxinc) (`v2.1.0`):** Bổ sung `POD_PS.autoFitTextWidth` (`left`/`center`/`right`) và `POD_PS.createMultilineCenteredText`, chuẩn hoá ưu tiên `#include` tương đối về plugin thay vì copy rời.
+- **Vệ sinh repo & đồng bộ tài liệu:** Thêm `_scratch/` & `**/_scratch/` vào `.gitignore`, ghi nhận đủ **8 dự án** (bổ sung `2026-12-26_seller_music-player-wallet-card`), cập nhật `plugin.json` (`2.1.1`) và `README.md`.
+
+---
+
 ## [2.1.0] — 2026-12-28
 
 ### Added & Upgraded (`pod-idea-studio` — `Clean-Scene-First` Mockup Realism Mindset)
@@ -46,6 +58,8 @@ Lịch sử thay đổi đáng chú ý của kho **`pod-ideas`** và plugin **`p
   - Hoàn tất bộ **12/12 ảnh Mockup Mẫu 21** trên 4 bối cảnh chụp thật (thảm lông hồng, thảm lông xanh xô thơm + đèn LED sao, nhét nghiêng ví da thật) với nền lông sạch v4 và bóng `Multiply` theo thớ sợi.
 - **`2026-12-26_seller_car-visor-music-clip` (`33b86ec` → `da32fcd`):**
   - Hoàn tất GĐ 1 (brief, quét IP Spotify/ca sĩ, 3 hướng phân kỳ giảm ma sát upload từ 8 ảnh xuống 4 ảnh & 1 ảnh, Concept 01 pilot + Gemini Web pack) và GĐ 2 dựng PSD `1200×1200 @ 300 DPI` khớp `Template Mẫu.psd` (`BG_COLLAGE_BW` tự động đen trắng + `HERO_PHOTO_COLOR` giữ màu ấm, `outside_diecut: 0 px`).
+- **`2026-12-26_seller_music-player-wallet-card` (`9e5b047` → `5b62ed9`):**
+  - Hoàn tất GĐ 1 (brief, Gemini Web prompt pack do `503`, 2 concept đã tự soi 8 cầu chì + showcase `.jpg`) và GĐ 2 (2 PSD Printway No-BG chữ Trắng/Đen `1022×1288 @ 300 DPI` + verified previews).
 - **`2026-12-26_seller_heart-infinity-wood-visor-clip` (`74cce7b` → `13a5a27`):**
   - Vận hành chuẩn `Visual-First Gate`: bỏ form hình học cứng v1 → sáng tạo form thư pháp `Calligraphic Ribbon` v2 → chốt gu khắc gỗ nổi/chìm `v3 3D Relief Walnut` → tái cấu trúc bộ **6 PSD màu gỗ `1800×1800 @ 300 DPI`** khớp `car visor.psd` bằng B-Spline `4×` + vân gỗ `300 DPI` + 2 lớp rời Live `Lefx` (`structural_sig=244808a9d0cacffc`, `outside_diecut: 0 px`).
 

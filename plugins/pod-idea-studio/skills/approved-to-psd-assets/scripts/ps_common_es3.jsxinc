@@ -1,10 +1,10 @@
 /*
  * POD Idea Studio — Shared Adobe Photoshop ExtendScript Helper Library (Pure ES3)
- * Version: 2.0.0
+ * Version: 2.1.0
  *
- * Usage in any project Auto-PSD .jsx script:
- *   #include "<path-to>/ps_common_es3.jsxinc"
- *   // or copy ps_common_es3.jsxinc into 03_psd_assets/ and `#include "ps_common_es3.jsxinc"`
+ * Usage in any project Auto-PSD .jsx script (prefer relative #include over local copy):
+ *   #include "../../../../plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/ps_common_es3.jsxinc"
+ *   // Copy ps_common_es3.jsxinc into 03_psd_assets/ only when exporting a standalone bundle.
  *
  * Strictly pure ES3 (no const/let, no arrow functions, no Array.map/forEach, no JSON).
  * Tested on Adobe Photoshop 2023 @ 300 DPI.
@@ -538,6 +538,49 @@ var POD_PS = (function () {
         var curTop = b[1].as("px");
         lyr.translate(UnitValue(centerXPx - curCx, "px"), UnitValue(topYPx - curTop, "px"));
         lyr.visible = (visible !== false);
+        return lyr;
+    };
+
+    api.autoFitTextWidth = function (textLayer, startSizePx, anchorX, topYPx, maxWidthPx, align, dpi) {
+        var b = textLayer.bounds;
+        var curW = b[2].as("px") - b[0].as("px");
+        var finalPx = startSizePx;
+        if (maxWidthPx && maxWidthPx > 0 && curW > maxWidthPx && curW > 0) {
+            var ratio = maxWidthPx / curW;
+            finalPx = Math.max(12.0, startSizePx * ratio * 0.985);
+            textLayer.textItem.size = api.pxToPt(finalPx, dpi);
+            var nb = textLayer.bounds;
+            var mode = String(align || "center").toLowerCase();
+            var curAnchorX;
+            if (mode === "left") {
+                curAnchorX = nb[0].as("px");
+            } else if (mode === "right") {
+                curAnchorX = nb[2].as("px");
+            } else {
+                curAnchorX = (nb[0].as("px") + nb[2].as("px")) / 2.0;
+            }
+            var curTop = nb[1].as("px");
+            textLayer.translate(UnitValue(anchorX - curAnchorX, "px"), UnitValue(topYPx - curTop, "px"));
+        }
+        return finalPx;
+    };
+
+    api.createMultilineCenteredText = function (doc, group, layerName, text, fontPS, sizePx, leadingPx, tracking, centerXPx, topYPx, rgb, maxWidthPx, visible, dpi) {
+        var lyr = api.createCenteredText(
+            doc, group, layerName, text, fontPS, sizePx, tracking,
+            centerXPx, topYPx, rgb, null, visible, dpi
+        );
+        if (leadingPx && leadingPx > 0) {
+            lyr.textItem.useAutoLeading = false;
+            lyr.textItem.leading = api.pxToPt(leadingPx, dpi);
+        }
+        var b = lyr.bounds;
+        var curCx = (b[0].as("px") + b[2].as("px")) / 2.0;
+        var curTop = b[1].as("px");
+        lyr.translate(UnitValue(centerXPx - curCx, "px"), UnitValue(topYPx - curTop, "px"));
+        if (maxWidthPx && maxWidthPx > 0) {
+            api.autoFitTextWidth(lyr, sizePx, centerXPx, topYPx, maxWidthPx, "center", dpi);
+        }
         return lyr;
     };
 
