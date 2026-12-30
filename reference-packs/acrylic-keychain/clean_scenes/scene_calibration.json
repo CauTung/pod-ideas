@@ -19,6 +19,13 @@
     "ring_outer_diameter_px": 684,
     "anchor_hole_xy_px": [510.5, 900.0]
   },
+  "hardware_chain_asset": {
+    "file": "keyring_chain_silver_rgba.png",
+    "src_size_px": [1024, 1024],
+    "ring_center_px": [511.5, 293.0],
+    "ring_outer_diameter_px": 390,
+    "anchor_hole_xy_px": [520.0, 891.0]
+  },
   "scenes": {
     "scene_01_upright_clear": {
       "scene_image": "scene_01_upright_clear.png",
