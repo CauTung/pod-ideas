@@ -11,6 +11,7 @@ Dùng tài liệu này trong `seller-idea-remix` để: (1) mổ xẻ **yếu t�
 ### 1.1 Đối chiếu gu thị trường thật (`Market-Grounded Calibration`)
 Trước khi khóa hướng thiết kế cho một dòng sản phẩm mới, một yêu cầu phong cách còn rộng (*"vintage"*, *"minimal"*, *"sang"*, *"dễ thương"*), hoặc sau khi lượt thiết kế trước bị bác bỏ:
 - Chạy `search_web` nhanh trên **Etsy, Amazon và Pinterest** theo đúng từ khóa sản phẩm + phong cách mục tiêu để đo **ngưỡng thẩm mỹ thực tế khách đang trả tiền** (ngách đó đang thắng ở độ thoáng tối giản, cân bằng vừa phải, hay dày lớp giàu chi tiết).
+- Khi có ảnh chụp màn hình nhóm sản phẩm dẫn đầu trên kệ tìm kiếm, có thể truyền kèm `--competitor-grid` vào `build_qa_audit_strip.py` để đặt thumbnail `200px` của Concept cạnh đối thủ ngay trên nền trắng `#FFFFFF` và đánh giá mức độ nổi bật thị giác.
 - Dùng kết quả thị trường thật để hiệu chỉnh mức mật độ thiết kế, tránh tự suy diễn theo gu học thuật/bảo tàng xa rời hành vi mua hàng.
 
 ### 1.2 Đào Insight & Căng thẳng (`Insight & Tension Mining`)
@@ -31,7 +32,7 @@ Không chấp nhận cảm xúc chung chung kiểu AI:
 **Luật giữ hồn:** Mọi Concept phải bám đúng tầng cảm xúc mục tiêu (chỉ cố ý dịch trục cảm xúc khi test nhánh **Concept 03**).
 
 ### 1.4 Mật độ theo kích thước vật lý (`Scale-Proportionate Density`), `Focal Budget`, `Listing-Thumbnail-Backwards` & Bài test Thumbnail `200px`
-1. **Thiết kế ngược từ Phễu Thumbnail Listing (`Listing-Thumbnail-Backwards`):** Trên sàn thương mại điện tử, khách quyết định bấm vào xem ở **ảnh mockup bối cảnh thật thu nhỏ `200px`**, không phải file thiết kế phẳng. Ngay ở GĐ 1, mỗi Concept cần kèm **1 dòng định hướng góc chụp Hero Mockup + Vật Neo Tỷ Lệ** (chọn nền tương phản tôn chất liệu thật và vật neo kích thước chuẩn để sản phẩm đọc rõ trong 2 giây).
+1. **Thiết kế ngược từ Phễu Thumbnail Listing (`Listing-Thumbnail-Backwards`):** Trên sàn thương mại điện tử, khách quyết định bấm vào xem ở **ảnh mockup bối cảnh thật thu nhỏ `200px`**, không phải file thiết kế phẳng. Ngay ở GĐ 1, mỗi Concept cần kèm **1 dòng định hướng góc chụp Hero Mockup + Vật Neo Tỷ Lệ** (chọn nền tương phản tôn chất liệu thật và vật neo kích thước chuẩn để sản phẩm đọc rõ trong 2 giây). Luôn kiểm chứng khả năng tách nền trên nền trắng `#FFFFFF` ở cả cỡ **`200px` desktop** lẫn **`140px` mobile** thông qua `build_qa_audit_strip.py` để phát hiện sớm rủi ro phôi sáng hoặc trong suốt bị hòa lẫn vào trang kết quả tìm kiếm.
 2. **Mật độ theo kích thước thật (`Scale-Proportionate Density`):** Không áp 1 mức mật độ cứng (luôn tối giản hoặc luôn cầu kỳ) cho mọi sản phẩm. Độ dày nét, lượng chi tiết và độ phức tạp trang trí phải **tỷ lệ thuận với kích thước vật lý thật** của sản phẩm:
    - *Vật thể nhỏ / khoảng nhìn hẹp* (thẻ ví, móc khóa, ornament, mặt dây...): ngân sách chi tiết trang trí cần tiết chế để không bết nét hay nuốt chủ thể khi cầm tay hoặc nhìn thumbnail.
    - *Vật thể khổ lớn* (áo thun mặt trước `4:5`, tranh/plaque khổ lớn, chăn...): có thể gánh nhiều lớp hiệu ứng/đồ họa hơn miễn nhìn nhanh vẫn rõ điểm nhấn.

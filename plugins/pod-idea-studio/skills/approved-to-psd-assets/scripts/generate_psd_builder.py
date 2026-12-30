@@ -27,12 +27,14 @@ SUPPORTED_ARCHETYPES = (
     "wallet_card_2sides_nobg",
     "wallet_card_2sides_fullbleed",
     "shaped_plaque_3d_relief",
+    "acrylic_2zone_cut_and_design",
 )
 
 MULTI_CARRIER_ARCHETYPES = (
     "wallet_card_2sides_nobg",
     "wallet_card_2sides_fullbleed",
     "shaped_plaque_3d_relief",
+    "acrylic_2zone_cut_and_design",
 )
 
 DEFAULT_SCRIPT_FONTS = [
@@ -1007,15 +1009,26 @@ MULTI_CARRIER_JSX_TEMPLATE = r"""#target photoshop
     }
 
     function findOrCreateGroup(parent, groupName) {
-        var i;
-        for (i = 0; i < parent.layerSets.length; i += 1) {
-            if (parent.layerSets[i].name === groupName) {
-                return parent.layerSets[i];
+        var parts = String(groupName || "").split("/");
+        var cur = parent;
+        var p, i, seg, found;
+        for (p = 0; p < parts.length; p += 1) {
+            seg = String(parts[p]).replace(/^\s+|\s+$/g, "");
+            if (!seg) { continue; }
+            found = null;
+            for (i = 0; i < cur.layerSets.length; i += 1) {
+                if (cur.layerSets[i].name === seg) {
+                    found = cur.layerSets[i];
+                    break;
+                }
             }
+            if (!found) {
+                found = cur.layerSets.add();
+                found.name = seg;
+            }
+            cur = found;
         }
-        var g = parent.layerSets.add();
-        g.name = groupName;
-        return g;
+        return cur;
     }
 
     function resolveAsset(scriptDir, relPath) {
@@ -1052,7 +1065,11 @@ MULTI_CARRIER_JSX_TEMPLATE = r"""#target photoshop
                     if (assetRel) {
                         fObj = resolveAsset(scriptDir, assetRel);
                         if (fObj.exists) {
-                            lyr = POD_PS.placePngExact(doc, grp, fObj, lspec.layer_name, lspec.visible !== false);
+                            var initVis = lspec.visible !== false;
+                            if (lspec.variant_visibility_key && variant.hasOwnProperty(lspec.variant_visibility_key)) {
+                                initVis = Boolean(variant[lspec.variant_visibility_key]);
+                            }
+                            lyr = POD_PS.placePngExact(doc, grp, fObj, lspec.layer_name, initVis);
                             if (lspec.clip_to_below) {
                                 POD_PS.clipLayerToBelow(doc, lyr);
                             }
@@ -1126,6 +1143,39 @@ MULTI_CARRIER_JSX_TEMPLATE = r"""#target photoshop
                         if (item.relief_3d) {
                             POD_PS.applyRelief3DStyle(doc, lyr, item.relief_3d);
                         }
+                    }
+                } else if (lspec.kind === "font_groups") {
+                    var fgOuterPath = lspec.parent_group
+                        ? (lspec.parent_group + "/" + (lspec.group_name || "Text"))
+                        : (lspec.group_name || "Text");
+                    var fgOuter = findOrCreateGroup(doc, fgOuterPath);
+                    var fi;
+                    for (fi = 0; fi < lspec.fonts.length; fi += 1) {
+                        var fgSpec = lspec.fonts[fi];
+                        var fgGrp = findOrCreateGroup(fgOuter, fgSpec.group_name);
+                        for (j = 0; j < fgSpec.items.length; j += 1) {
+                            item = fgSpec.items[j];
+                            var fvColors = variant.text_colors || {};
+                            rgb = hexToRgb(fvColors[item.color_key] || item.color || "#FFFFFF");
+                            fontPS = POD_PS.resolveFont(fontMap, item.fonts || ["Georgia", "ArialMT"]);
+                            alignMode = String(item.align || "center").toLowerCase();
+                            var ftx = Math.round(item.x_ratio * cw);
+                            var fty = Math.round(item.y_ratio * ch);
+                            var ftxt = String(item.contents || "Custom Text");
+                            var fszPx = item.size_px || 36;
+                            var fmaxW = item.max_width_px || 0;
+                            if (alignMode === "left") {
+                                lyr = POD_PS.createLeftText(doc, fgGrp, item.layer_name, ftxt, fontPS, fszPx, item.tracking || 0, ftx, fty, rgb, null, true, dpi);
+                                if (fmaxW > 0) { POD_PS.autoFitTextWidth(lyr, fszPx, ftx, fty, fmaxW, "left", dpi); }
+                            } else if (alignMode === "right") {
+                                lyr = POD_PS.createRightText(doc, fgGrp, item.layer_name, ftxt, fontPS, fszPx, item.tracking || 0, ftx, fty, rgb, null, true, dpi);
+                                if (fmaxW > 0) { POD_PS.autoFitTextWidth(lyr, fszPx, ftx, fty, fmaxW, "right", dpi); }
+                            } else {
+                                lyr = POD_PS.createCenteredText(doc, fgGrp, item.layer_name, ftxt, fontPS, fszPx, item.tracking || 0, ftx, fty, rgb, null, true, dpi);
+                                if (fmaxW > 0) { POD_PS.autoFitTextWidth(lyr, fszPx, ftx, fty, fmaxW, "center", dpi); }
+                            }
+                        }
+                        fgGrp.visible = (fgSpec.visible === true);
                     }
                 }
             }
@@ -1265,7 +1315,10 @@ def compute_structural_sig(spec: Dict[str, object], variant: Dict[str, object]) 
             sig.append(f"photo_group:{layer.get('name', 'Ảnh Khách')}:{bool(layer.get('bottom_fade_mask'))}")
         elif kind == "text_group":
             tnames = [t["layer_name"] for t in layer.get("items", [])]
-            sig.append(f"text_group:{layer.get('group_name', '')}:[{','.join(tnames)}]")
+            sig.append(f"text_group:{layer.get('parent_group', '')}/{layer.get('group_name', '')}:[{','.join(tnames)}]")
+        elif kind == "font_groups":
+            fnames = [f["group_name"] for f in layer.get("fonts", [])]
+            sig.append(f"font_groups:{layer.get('parent_group', '')}/{layer.get('group_name', '')}:[{','.join(fnames)}]")
     return sig
 
 
@@ -1966,11 +2019,214 @@ def check_es3_safety(jsx_code: str) -> None:
             raise RuntimeError(f"ES3 lint failure: found {desc}")
 
 
+def build_acrylic_2zone_cut_and_design_spec(args: argparse.Namespace, canvas_w: int, canvas_h: int) -> Dict[str, object]:
+    """Scaffold psd_spec.json for 2-zone FILE CUT + FILE DESIGN acrylic keychain (Dark/Light/Clear)."""
+    default_w = 1200 if canvas_w == 4500 else canvas_w
+    default_h = 2400 if canvas_h == 5400 else canvas_h
+    cw, ch, dpi, _, _ = _read_template_json_canvas(args, default_w, default_h)
+    zone_h = ch // 2
+    photo_box = [
+        int(round(cw * 0.26)),
+        zone_h + int(round(zone_h * 0.22)),
+        int(round(cw * 0.74)),
+        zone_h + int(round(zone_h * 0.75)),
+    ]
+    colorways = [
+        {"filename": "bg1_Dark.psd", "label": "Dark Finish", "main": "#F6F5F0", "sub": "#D6D8DE", "body_visible": True, "body_asset": "assets/body_dark.png"},
+        {"filename": "bg2_Light.psd", "label": "Light Finish", "main": "#19191D", "sub": "#44464F", "body_visible": True, "body_asset": "assets/body_light.png"},
+        {"filename": "bg3_Clear.psd", "label": "Clear Finish", "main": "#19191D", "sub": "#44464F", "body_visible": False, "body_asset": "assets/body_clear_preview.png"},
+    ]
+    if args.colorways_json and os.path.isfile(args.colorways_json):
+        with open(args.colorways_json, "r", encoding="utf-8-sig") as fh:
+            loaded = json.load(fh)
+        if isinstance(loaded, list) and loaded:
+            colorways = loaded
+
+    variants = []
+    for c in colorways:
+        stem = os.path.splitext(str(c["filename"]))[0]
+        variants.append({
+            "filename": str(c["filename"]),
+            "label": str(c.get("label", stem)),
+            "bw_default": False,
+            "body_visible": bool(c.get("body_visible", True)),
+            "text_colors": {
+                "main": str(c.get("main", "#19191D")),
+                "sub": str(c.get("sub", "#44464F")),
+            },
+            "assets": {
+                "file_cut": "assets/file_cut_solid_black.png",
+                "base_body": str(c.get("body_asset", f"assets/body_{stem}.png")),
+                "photo_mask": "assets/photo_1_mask.png",
+                "sample_photo": "assets/sample_photo.png",
+                "guides": "assets/guides_overlay.png",
+            },
+        })
+
+    return {
+        "archetype": "acrylic_2zone_cut_and_design",
+        "output_dir": args.output_dir,
+        "canvas": {"width": cw, "height": ch, "dpi": dpi},
+        "layers": [
+            {"kind": "png", "layer_name": "FILE CUT (không cần sửa)", "asset_key": "file_cut", "visible": True},
+            {
+                "kind": "png",
+                "parent_group": "FILE DESIGN",
+                "layer_name": "Base_Body",
+                "asset_key": "base_body",
+                "visible": True,
+                "variant_visibility_key": "body_visible",
+            },
+            {
+                "kind": "photo_group",
+                "name": "Khung Ảnh",
+                "parent_group": "FILE DESIGN",
+                "mask_asset_key": "photo_mask",
+                "sample_asset_key": "sample_photo",
+                "box": photo_box,
+                "bw_adjustment": True,
+            },
+            {
+                "kind": "font_groups",
+                "parent_group": "FILE DESIGN",
+                "group_name": "Text",
+                "fonts": [
+                    {
+                        "group_name": "Font 1",
+                        "visible": True,
+                        "items": [
+                            {"layer_name": "Custom Text", "contents": "Custom Headline", "fonts": DEFAULT_SANS_FONTS, "size_px": round(cw * 0.038), "x_ratio": 0.50, "y_ratio": 0.895, "align": "center", "max_width_px": round(cw * 0.44), "color_key": "main"},
+                            {"layer_name": "Custom Name or Date", "contents": "Name 1 & Name 2", "fonts": DEFAULT_SANS_FONTS, "size_px": round(cw * 0.022), "x_ratio": 0.50, "y_ratio": 0.930, "align": "center", "max_width_px": round(cw * 0.42), "color_key": "sub"},
+                        ],
+                    },
+                    {
+                        "group_name": "Font 2",
+                        "visible": False,
+                        "items": [
+                            {"layer_name": "Custom Text", "contents": "Custom Headline", "fonts": DEFAULT_SCRIPT_FONTS, "size_px": round(cw * 0.042), "x_ratio": 0.50, "y_ratio": 0.895, "align": "center", "max_width_px": round(cw * 0.44), "color_key": "main"},
+                            {"layer_name": "Custom Name or Date", "contents": "Name 1 & Name 2", "fonts": DEFAULT_SANS_FONTS, "size_px": round(cw * 0.022), "x_ratio": 0.50, "y_ratio": 0.930, "align": "center", "max_width_px": round(cw * 0.42), "color_key": "sub"},
+                        ],
+                    },
+                    {
+                        "group_name": "Font 3",
+                        "visible": False,
+                        "items": [
+                            {"layer_name": "Custom Text", "contents": "Custom Headline", "fonts": DEFAULT_SERIF_FONTS, "size_px": round(cw * 0.038), "x_ratio": 0.50, "y_ratio": 0.895, "align": "center", "max_width_px": round(cw * 0.44), "color_key": "main"},
+                            {"layer_name": "Custom Name or Date", "contents": "Name 1 & Name 2", "fonts": DEFAULT_SANS_FONTS, "size_px": round(cw * 0.022), "x_ratio": 0.50, "y_ratio": 0.930, "align": "center", "max_width_px": round(cw * 0.42), "color_key": "sub"},
+                        ],
+                    },
+                ],
+            },
+            {"kind": "png", "group": "Group-Temp", "role": "guides", "group_visible": False, "layer_name": "Vendor_Guides", "asset_key": "guides", "visible": True},
+        ],
+        "variants": variants,
+    }
+
+
+def build_default_sample_order(spec: Dict[str, object]) -> Dict[str, object]:
+    """Generate a neutral sample_order_test.json matching the generated archetype's custom fields."""
+    archetype = str(spec.get("archetype") or "bootleg_shirt")
+    presets: Dict[str, Dict[str, object]] = {
+        "frame_memorial_cutout_sandwich": {
+            "sku": "SHIRT-MEMORIAL-01",
+            "title": "Personalized Memorial Photo Tee",
+            "custom_fields": {
+                "Select Color Design Option": "1 - Gold",
+                "Enter Custom Text (Above)": "Custom Text",
+                "Sunrise Date": "01-01-1960",
+                "Sunset Date": "01-01-2025",
+                "Enter Name": "Name Here",
+                "Enter Custom Quote": "CUSTOM QUOTES",
+            },
+            "cutout_urls": ["https://example.com/customer_cutout.png"],
+            "has_cutout": True,
+        },
+        "monogram_alphabet": {
+            "sku": "SHIRT-MONOGRAM-01",
+            "title": "Personalized Monogram Initial Tee",
+            "custom_fields": {
+                "Select Plaid Color": "Color 1",
+                "Select Letter": "A",
+                "Enter Custom Name (Below)": "Custom Name",
+            },
+            "selected_letter": "A",
+        },
+        "bootleg_shirt": {
+            "sku": "SHIRT-BOOTLEG-01",
+            "title": "Personalized Graphic Tee",
+            "custom_fields": {
+                "Select Background Color": "Color 1",
+                "Enter Custom Text (Above)": "CUSTOM TEXT",
+                "Enter Nickname (Below)": "NICKNAME",
+            },
+            "cutout_urls": ["https://example.com/customer_cutout.png"],
+            "has_cutout": True,
+        },
+        "character_skin_variant_toggle": {
+            "sku": "SHIRT-COUPLE-01",
+            "title": "Personalized Couple Character Tee",
+            "custom_fields": {
+                "Select Woman Skin Tone": "Light",
+                "Select Man Skin Tone": "Medium",
+                "Enter Left Name": "Name 1",
+                "Enter Right Name": "Name 2",
+                "Since / Est. Year": "Since 2020",
+            },
+        },
+        "wallet_card_2sides_nobg": {
+            "sku": "WALLET-CARD-01",
+            "title": "Personalized 2-Sided Metal Wallet Insert Card",
+            "custom_fields": {
+                "Enter Custom Text": "CUSTOM HEADLINE",
+                "Enter Subtitle": "Custom Subtitle",
+                "Enter Custom Quote": "Custom Back Line",
+                "Enter Name": "Custom Signature",
+            },
+            "has_cutout": False,
+        },
+        "wallet_card_2sides_fullbleed": {
+            "sku": "WALLET-CARD-FB-01",
+            "title": "Personalized 2-Sided Full-Bleed Wallet Card",
+            "custom_fields": {
+                "Enter Custom Title": "CUSTOM TITLE",
+                "Enter Date": "01-01-2025",
+                "Enter Custom Quote": "Custom Message Line",
+                "Enter Names": "Name 1 & Name 2",
+            },
+            "has_cutout": False,
+        },
+        "shaped_plaque_3d_relief": {
+            "sku": "WOOD-PLAQUE-01",
+            "title": "Personalized 3D Layered Plaque",
+            "custom_fields": {
+                "Enter Couple Names": "Name 1 & Name 2",
+                "Enter Left Text": "Custom Left",
+                "Enter Right Text": "Custom Right",
+            },
+            "has_cutout": False,
+        },
+        "acrylic_2zone_cut_and_design": {
+            "sku": "KEYCHAIN-ACRYLIC-01",
+            "title": "Personalized Acrylic Photo Keychain",
+            "custom_fields": {
+                "Select Finish": "1 - Dark Finish",
+                "Select Photo Style": "Color",
+                "Select Font": "Font 1 - Minimal Sans",
+                "Enter Custom Text": "Custom Headline",
+                "Enter Name or Date": "Name 1 & Name 2",
+            },
+            "has_cutout": False,
+        },
+    }
+    return presets.get(archetype, presets["bootleg_shirt"])
+
+
 def emit_bundle(
     spec: Dict[str, object],
     assets_dir: str,
     write_spec: bool = True,
     allow_missing_assets: bool = False,
+    write_sample_order: bool = True,
 ) -> None:
     """Validate spec and write psd_spec.json, build_psd.jsx, and run_build_psd.bat."""
     os.makedirs(assets_dir, exist_ok=True)
@@ -2006,6 +2262,13 @@ def emit_bundle(
     with open(bat_path, "w", encoding="utf-8", newline="\r\n") as fh:
         fh.write(BAT_TEMPLATE)
 
+    sample_order_path = os.path.join(assets_dir, "sample_order_test.json")
+    if write_sample_order and not os.path.isfile(sample_order_path):
+        with open(sample_order_path, "w", encoding="utf-8") as fh:
+            json.dump(build_default_sample_order(spec), fh, indent=2, ensure_ascii=False)
+            fh.write("\n")
+        print(f"Generated: {sample_order_path}")
+
     print(f"Validated {variant_count} variant(s) — structural_sig PASS ({len(sig)} groups/layers)")
     print(f"Generated: {spec_path}")
     print(f"Generated: {jsx_path}")
@@ -2037,6 +2300,7 @@ def main() -> None:
     parser.add_argument("--template-json", default=None, help="Optional template_info.json from inspect_vendor_template.py (for multi-carrier archetypes)")
     parser.add_argument("--colorways-json", default=None, help="Optional JSON list of colorways for multi-carrier archetypes")
     parser.add_argument("--allow-missing-assets", action="store_true", help="Scaffold psd_spec.json + JSX even when PNG assets are not generated yet")
+    parser.add_argument("--no-sample-order", action="store_true", help="Skip auto-emitting sample_order_test.json beside psd_spec.json")
     parser.add_argument("--validate-only", action="store_true", help="Validate --spec without rewriting files")
     args = parser.parse_args()
     args.demo_visible = not args.hide_demo
@@ -2049,7 +2313,7 @@ def main() -> None:
             count, sig = validate_spec(spec, assets_dir, allow_missing_assets=args.allow_missing_assets)
             print(f"Validate PASS: {count} variant(s), {len(sig)} signature entries")
             return
-        emit_bundle(spec, assets_dir, write_spec=False, allow_missing_assets=args.allow_missing_assets)
+        emit_bundle(spec, assets_dir, write_spec=False, allow_missing_assets=args.allow_missing_assets, write_sample_order=(not args.no_sample_order))
         return
 
     if not args.archetype:
@@ -2064,9 +2328,10 @@ def main() -> None:
         "wallet_card_2sides_nobg": build_wallet_card_nobg_spec,
         "wallet_card_2sides_fullbleed": build_wallet_card_fullbleed_spec,
         "shaped_plaque_3d_relief": build_shaped_plaque_3d_spec,
+        "acrylic_2zone_cut_and_design": build_acrylic_2zone_cut_and_design_spec,
     }
     spec = builders[args.archetype](args, cw, ch)
-    emit_bundle(spec, os.path.abspath(args.assets_dir), write_spec=True, allow_missing_assets=args.allow_missing_assets)
+    emit_bundle(spec, os.path.abspath(args.assets_dir), write_spec=True, allow_missing_assets=args.allow_missing_assets, write_sample_order=(not args.no_sample_order))
 
 
 if __name__ == "__main__":

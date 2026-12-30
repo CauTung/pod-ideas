@@ -603,8 +603,12 @@ def check_same_psd_structure(psd_checks: List[Dict[str, Any]], ignore_parens: bo
     return res
 
 
-def run_photoshop_agent_validator(psd_dir: Path, archetype: Optional[str]) -> Dict[str, Any]:
-    """Invoke sibling validate_with_photoshop_agent.py on psd_dir."""
+def run_photoshop_agent_validator(
+    psd_dir: Path,
+    archetype: Optional[str],
+    order_json: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Invoke sibling validate_with_photoshop_agent.py on psd_dir (auto-picking sample_order_test.json if present)."""
     validator = Path(__file__).resolve().parent / "validate_with_photoshop_agent.py"
     if not validator.is_file():
         return {"ok": False, "returncode": 1, "error": f"Validator not found: {validator}"}
@@ -612,6 +616,8 @@ def run_photoshop_agent_validator(psd_dir: Path, archetype: Optional[str]) -> Di
     cmd = [sys.executable, str(validator), "--psd-dir", str(psd_dir)]
     if archetype:
         cmd.extend(["--archetype", archetype])
+    if order_json and order_json.is_file():
+        cmd.extend(["--order-json", str(order_json)])
 
     print(f"\n[AGENT] Running: {' '.join(cmd)}")
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -619,7 +625,7 @@ def run_photoshop_agent_validator(psd_dir: Path, archetype: Optional[str]) -> Di
         print(proc.stdout.rstrip())
     if proc.stderr:
         print(proc.stderr.rstrip(), file=sys.stderr)
-    return {"ok": proc.returncode == 0, "returncode": proc.returncode}
+    return {"ok": proc.returncode == 0, "returncode": proc.returncode, "order_json": str(order_json) if order_json else None}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -662,6 +668,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--validate-agent", action="store_true", help="Also run validate_with_photoshop_agent.py.")
     parser.add_argument("--archetype", help="Archetype forwarded to validate_with_photoshop_agent.py.")
+    parser.add_argument("--order-json", help="Optional sample_order_test.json forwarded to validate_with_photoshop_agent.py.")
     parser.add_argument("--json-report", help="Optional path to save structured JSON report.")
     return parser
 
@@ -762,7 +769,16 @@ def main() -> int:
         if target_agent_dir is None:
             overall_failures.append("--validate-agent requested but no PSD directory resolved.")
         else:
-            agent_res = run_photoshop_agent_validator(target_agent_dir, args.archetype)
+            order_json_p: Optional[Path] = Path(args.order_json).resolve() if args.order_json else None
+            if order_json_p is None:
+                cands = [target_agent_dir.parent / "03_psd_assets" / "sample_order_test.json"]
+                if jsx_path is not None:
+                    cands.insert(0, jsx_path.parent / "sample_order_test.json")
+                for cand in cands:
+                    if cand.is_file():
+                        order_json_p = cand.resolve()
+                        break
+            agent_res = run_photoshop_agent_validator(target_agent_dir, args.archetype, order_json=order_json_p)
             report["agent_validation"] = agent_res
             if not agent_res["ok"]:
                 overall_failures.append(

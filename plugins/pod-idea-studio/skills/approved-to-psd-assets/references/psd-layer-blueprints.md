@@ -204,3 +204,38 @@ Dùng cho các sản phẩm cắt CNC / laser theo biên dạng đặc biệt ho
 - **Tránh bẫy IP & `isProtectedStaticDesignText`:**
   - Không dùng tên thương hiệu/nền tảng hoặc logo có bản quyền; luôn thay bằng biểu tượng trung tính (safe-generic).
   - Các cụm thiết kế tĩnh kích hoạt khóa chữ trong `photoshop-agent` (`isProtectedStaticDesignText`) cần được đổi sang placeholder trung tính (`Custom Text Here`, `Custom Left Text`) trên các layer cho phép khách nhập khi đấu nối tự động HapiTrack.
+
+---
+
+## 5D. Phôi Cắt 2 Tầng Trên/Dưới (`FILE CUT` + `FILE DESIGN`) & Biến Thể Trong Suốt
+
+Dùng cho móc khóa / phụ kiện cắt khuôn laser 1 mặt hoặc 2 mặt có bố cục template xưởng xếp chồng dọc (nửa trên là khuôn cắt đen thuần, nửa dưới là vùng thiết kế in).
+
+### Quy ước bắt buộc
+- **Cấu trúc 2 vùng căn chỉnh chính xác:**
+  - Layer `FILE CUT (không cần sửa)` nằm ở nửa trên (màu đen thuần `#000000`, `0 px` lọt sang nửa dưới).
+  - Group `FILE DESIGN` nằm ở nửa dưới (dịch đúng `design_offset_y` từ `inspect_vendor_template.py`, cắt gọn `0 px` tràn viền khuôn cắt).
+  - Group `Group-Temp` chứa guideline/chú thích xưởng, **tắt mắt mặc định**.
+- **Dung sai vật lý tai treo & lỗ khoen:** Chạy `inspect_vendor_template.py --audit-eyelet` (hoặc tự động khi phát hiện layout 2 tầng) kiểm đạt đường kính lỗ `>= 0.09 in` và thành bao quanh lỗ `>= 0.12 in` (mục tiêu `0.13–0.15 in`).
+- **Biến thể trong suốt (`Clear`):** Đặt layer thân nền `Base_Body` trong `FILE DESIGN` ở trạng thái **`visible = false` mặc định** trên file `Clear` (giữ cùng `structural_sig` với bản `Dark` và `Light`!) để khi xuất file in PNG có nền trong suốt hoàn toàn.
+- **Tích hợp `Select Finish` + `Select Photo Style` + `Select Font`:** Bên trong `FILE DESIGN`, đặt `Khung Ảnh` có Adjustment Layer `Black & White` clip sẵn (`visible = false`) và group `Text` chứa `Font 1..N` đồng bộ tọa độ để `photoshop-agent` tự bật/tắt hoàn toàn tự động.
+
+---
+
+## 5E. Dòng Đơn `Photo-to-Art` (AI Chuyển Ảnh Khách Lúc Chạy Đơn & Khuôn Cắt Động)
+
+Dùng cho các sản phẩm cá nhân hoá chuyển ảnh thật của khách (người, thú cưng/động vật hoặc cả hai) thành minh hoạ nghệ thuật rồi cắt die-cut theo đường bao từng đơn.
+
+### Quy ước bắt buộc
+- **Xuất kèm SOP vận hành GĐ 2:** Khi dự án có tùy chọn chuyển ảnh thành art, xuất thêm file `03_psd_assets/fulfillment_photo_to_art_sop.md` tham chiếu kho prompt chuẩn [`photo-to-art-fulfillment-prompts.md`](./photo-to-art-fulfillment-prompts.md) (5 phong cách `1:1 Likeness Lock`, tự xóa logo/dải sọc thương hiệu trên trang phục/phụ kiện, nền trắng phẳng `#FFFFFF`, đáy cắt ngang sạch).
+- **Tạo khuôn cắt động an toàn xưởng:** Sau khi tách nền RGBA sạch, dùng [`generate_dynamic_diecut.py`](../scripts/generate_dynamic_diecut.py) để tự bù biên cắt mượt (mặc định `3.0 mm`), gắn tai lỗ khoen tại đỉnh cao nhất không đụng vùng hình in (`hole_art_overlap_px == 0`), và kiểm đạt ngưỡng lỗ/thành trước khi xuất `FILE CUT` hoặc tấm ghép 2 tầng.
+- **Tương phản chữ ký góc:** Nếu có chữ ký/nhãn ngắn đặt đè góc dưới vùng ảnh/áo khách, luôn gắn viền mực trắng (`white ink halo` / `Stroke`) hoặc đặt trên dải tab nền sáng để đảm bảo đọc rõ trên mọi màu áo.
+
+---
+
+## 5F. Hợp Đồng Runtime Nâng Cao (`Spec 074`) & Kiểm Chứng `sample_order_test.json`
+
+1. **Bật/tắt chế độ ảnh Đen Trắng tự động (`FR-184`):** Layer Adjustment `Black & White` nằm trong group ảnh (`PHOTOS`, `Khung Ảnh`, `Ảnh Khách`, `FILE IN`, `FILE DESIGN`) bắt buộc bật cờ **clip (`grouped = true`)** và khớp các trường `Select Photo Style` / `Select Photo Color` / `Photo Filter` / `Photo Mode` (`Color` = tắt mắt, `Black & White` = bật mắt; vắng trường = giữ nguyên PSD gốc).
+2. **Đặt nhãn `Select Font` thân thiện kèm mô tả (`FR-185`):** `photoshop-agent` chấp nhận cả dạng rút gọn (`Font 1`, `Font 2`) lẫn dạng có mô tả sau dấu phân cách (`Font 1 - Minimal Sans`, `Font 2 - Script`, `Style 3: Italic Serif`). Vẫn bắt buộc giữ tên `LayerSet` con chuẩn dạng `Font 1`, `Font 2`, `Font 3`...
+3. **Chữ Live Text tách rời từng ký tự (`FR-186`):** Nếu bố cục cần phối màu luân phiên trên từng chữ cái của 1 từ, đặt các layer `TEXT` 1 ký tự bên trong cùng 1 `LayerSet` với tên đánh số rõ ràng (`L_01_A`, `L_02_B`... hoặc `CHAR_01`..`CHAR_N`, `>= 3` slot, nội dung mẫu `<= 2` ký tự/slot) và gắn viền sticker tổng ở **cấp `LayerSet` cha**. Runtime tự rải từ khách nhập, ẩn slot dư, nhân bản theo chu kỳ nếu từ dài hơn và căn giữa lại theo tâm ngang ban đầu.
+4. **Kiểm chứng bắt buộc bằng `sample_order_test.json`:** Mỗi bộ Auto-PSD ở GĐ 2 xuất kèm `03_psd_assets/sample_order_test.json` lấy trực tiếp từ bảng Amazon Custom Fields gợi ý cho Seller (mặc định được sinh bởi `generate_psd_builder.py`); `run_and_verify_psd.py --validate-agent` tự động phát hiện và truyền file này vào `--order-json` để kiểm tra chéo đúng tên trường thật.

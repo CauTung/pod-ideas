@@ -89,7 +89,7 @@ Chạy **bắt buộc trước khi gọi `image-generator`**:
      - Hỏi chọn ngắn: **(A) Lấy nhanh qua Gemini Web ngay** hay **(B) Chờ `agy` reset** (trong lúc chờ làm tiếp phần brief/copy/JSON không cần ảnh AI).
      - Sau khi ảnh về `02_concepts\`, chạy tiếp Bước 5.4 (`read_file` soi 8 cầu chì) và Bước 5.5 (`prepare_concepts_4x5.py`).
 4. **Cổng tự soi BẮT BUỘC (`Visual Reject Checklist` — 8 cầu chì):**
-   - Sau mỗi ảnh `image-generator` trả về, **BẮT BUỘC mở ảnh bằng `read_file`** (khuyến khích xuất kèm dải kiểm định 1 ảnh qua [`scripts/build_qa_audit_strip.py`](./scripts/build_qa_audit_strip.py) gồm ảnh gốc + **thumbnail `200px` đúng tỷ lệ 1:1** + 4 ô zoom `2.5×` khóa tự động vào vùng chi tiết cao nhất) và chấm đủ **8 cầu chì** trong [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md), đọc chính tả từng chữ.
+   - Sau mỗi ảnh `image-generator` trả về, **BẮT BUỘC mở ảnh bằng `read_file`** (khuyến khích xuất kèm dải kiểm định 1 ảnh qua [`scripts/build_qa_audit_strip.py`](./scripts/build_qa_audit_strip.py) gồm ảnh gốc + **thumbnail `200px` & `140px` mobile trên nền trắng `#FFFFFF`** + nền tối tùy chọn + 4 ô zoom `2.5×` khóa tự động vào vùng chi tiết cao nhất, kèm `--competitor-grid` khi có ảnh chụp kệ đối thủ) và chấm đủ **8 cầu chì** trong [visual-taste-and-deslop.md](./references/visual-taste-and-deslop.md), đọc chính tả từng chữ.
    - **Trượt dù chỉ 1 mục** → **LOẠI NGAY**, chỉ sửa đúng lỗi đó trong prompt theo tinh thần `Edit, Don't Re-roll`, rồi chạy lại (tối đa **1 lượt thử lại** khi cần tiết kiệm quota, hoặc tối đa **2 lượt** khi còn dư quota). Tuyệt đối không bàn giao ảnh chưa vượt qua bước tự kiểm định.
 5. Lưu các ảnh đạt chuẩn vào `02_concepts\`. Nếu cần chuẩn hoá tỷ lệ áo `4:5` (`.png`, `reflect` padding; cấm `np.repeat`), dùng [`scripts/prepare_concepts_4x5.py`](./scripts/prepare_concepts_4x5.py). Khi ghép **bảng tổng hợp showcase / so sánh nhiều mẫu gửi Seller duyệt** (mọi tỷ lệ: `4:5`, `1:1`, thẻ ví `1.6:1`, lưới `2×2`/`5×2`), ưu tiên xuất **`.jpg` (quality 91)** qua [`scripts/build_showcase_sheet.py`](./scripts/build_showcase_sheet.py) (hoặc `--sheet-out *.jpg`) để giữ repo Git nhẹ hơn **5–8×** so với PNG khổng lồ (chỉ giữ `.png` cho asset RGBA tách nền/mask). Không đưa lại các mẫu đã bị bác bỏ vào bảng so sánh mới.
 
@@ -115,14 +115,14 @@ Chạy **bắt buộc trước khi gọi `image-generator`**:
      --cols 5 --title "Variant Comparison Showcase" `
      --out "03_psd_assets/previews/SHOWCASE.jpg"
    ```
-3. **[`scripts/pod_style_roulette.py`](./scripts/pod_style_roulette.py)** — Quay seed ngẫu nhiên mật mã (`secrets.SystemRandom`, không thư viện ngoài) chống mode collapse theo `--carrier`, `--mode` và **thang mật độ `--density` (`auto | light | balanced | rich`)** + **kiểm toán tương phản WCAG bằng toán** (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất thẳng `style_dna_seed` 4 dòng và `anti_cliche_bans`:
+3. **[`scripts/pod_style_roulette.py`](./scripts/pod_style_roulette.py)** — Quay seed ngẫu nhiên mật mã (`secrets.SystemRandom`, không thư viện ngoài) chống mode collapse theo `--carrier` (`shirt`, `wallet-card`, `car-visor`, `keychain`, `plaque`, `ornament`, `mug`), `--mode` và **thang mật độ `--density` (`auto | light | balanced | rich`)** + **kiểm toán tương phản WCAG bằng toán** (`ink >= 7.0:1`, `muted/accent >= 4.5:1`), xuất thẳng `style_dna_seed` 4 dòng và `anti_cliche_bans`:
    ```powershell
    # Ví dụ quà khổ nhỏ ưu tiên nhẹ nhàng, thoáng mắt
    python "<plugin>/skills/seller-idea-remix/scripts/pod_style_roulette.py" --carrier wallet-card --mode vintage --density light --count 3
    # Ví dụ áo thun POD pha nhiều hướng sáng tạo (xuất JSON)
    python "<plugin>/skills/seller-idea-remix/scripts/pod_style_roulette.py" --carrier shirt --mode mixed --density auto --count 4 --json
    ```
-4. **[`scripts/build_qa_audit_strip.py`](./scripts/build_qa_audit_strip.py)** — Xuất 1 ảnh **QA Audit Strip** duy nhất (`[FULL]` + `[TRUE 200px THUMB 1:1]` + `[4 ô ZOOM 2.5×]` tự động bám vùng giàu chi tiết bằng mật độ cạnh) phục vụ tự soi bằng `read_file` ở GĐ 1 & GĐ 3:
+4. **[`scripts/build_qa_audit_strip.py`](./scripts/build_qa_audit_strip.py)** — Xuất 1 ảnh **QA Audit Strip** duy nhất (`[FULL]` + `[200px & 140px mobile trên nền trắng #FFFFFF]` + `[200px nền tối]` + `[4 ô ZOOM 2.5×]` + tùy chọn `--competitor-grid` đặt cạnh đối thủ) phục vụ tự soi bằng `read_file` ở GĐ 1 & GĐ 3:
    ```powershell
    python "<plugin>/skills/seller-idea-remix/scripts/build_qa_audit_strip.py" `
      --input "02_concepts/concept_01.png" --out "02_concepts/_scratch/qa_01.jpg"

@@ -46,16 +46,17 @@ Dùng khi 1 bố cục đang đạt hiệu quả thương mại tốt và muốn
 
 ---
 
-### Chế độ D — Tự động xuất bảng `COLOR DESIGN OPTION` cho listing Amazon (đa tỷ lệ)
-Dùng ngay sau Chế độ A để tạo ảnh bảng chọn màu đánh số `①..⑨` đăng trực tiếp lên Amazon, triệt tiêu hoàn toàn lỗi sót chữ demo khi copy-paste tay giữa các ô:
-1. Gom toàn bộ chữ Placeholder từ Note Seller vào **1 file JSON duy nhất** (`option_sheet_config.json`: mặc định `"layout": "memorial_shirt"` cho áo Memorial `4:5`, hoặc đặt **`"layout": "grid_generic"`** cho quà phi áo `1:1` / `1.6:1` và cặp `front_image` + `back_image`, hỗ trợ xuất `.png` hoặc `.jpg`).
+### Chế độ D — Tự động xuất bảng `COLOR DESIGN OPTION` & Thẻ Thông Số / Hướng Dẫn Listing (0 lượt AI)
+Dùng ngay sau Chế độ A để tạo ảnh bảng chọn phương án đăng trực tiếp lên sàn, triệt tiêu lỗi sót chữ demo khi copy-paste tay giữa các ô:
+1. Gom toàn bộ chữ Placeholder từ Note Seller vào **1 file JSON duy nhất** (`option_sheet_config.json`: `"layout": "memorial_shirt"` cho áo `4:5`, `"layout": "grid_generic"` cho quà phi áo đơn trục / cặp `front_image` + `back_image`, hoặc **`"layout": "multi_axis"`** cho bảng nhiều phân mục `Finish × Font × Photo Mode` trong 1 ảnh; hỗ trợ `.png`/`.jpg`).
 2. Chạy [`scripts/build_option_sheet.py`](./scripts/build_option_sheet.py):
    ```powershell
    python "<plugin>/skills/shirt-variant-scaler/scripts/build_option_sheet.py" `
      --config "03_psd_assets/option_sheet_config.json" `
      --output "03_psd_assets/COLOR_DESIGN_OPTION.png"
    ```
-3. Mở file kết quả bằng `read_file` để kiểm tra lần cuối: vòng tròn số liền nét, chữ/nhãn rõ ràng trên màn hình nhỏ, và 100% các ô đều dùng đúng placeholder.
+3. *(Tùy chọn Listing Launch Kit — 0 lượt AI)* Dùng [`scripts/build_spec_and_howto_cards.py`](./scripts/build_spec_and_howto_cards.py) xuất thêm **Thẻ kích thước vật lý (`size-spec` kèm mũi tên `in`/`cm` và vật neo tỷ lệ thật `wallet-card | quarter | house-key`)** và **Thẻ hướng dẫn cá nhân hoá (`before-after` 2–3 bước)**.
+4. Mở file kết quả bằng `read_file` để kiểm tra lần cuối: vòng tròn số liền nét, chữ/nhãn rõ ràng trên màn hình nhỏ, và 100% các ô đều dùng đúng placeholder.
 
 ---
 

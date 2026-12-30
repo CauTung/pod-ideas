@@ -115,21 +115,28 @@ def build_qa_strip(
     input_path: Path,
     out_path: Path,
     thumb_width: int = 200,
+    mobile_width: int = 140,
     zoom: float = 2.5,
     crop_size: int = 160,
     focus_boxes: Optional[List[Tuple[int, int, int, int]]] = None,
     title: Optional[str] = None,
     quality: int = 92,
+    no_dark_thumb: bool = False,
+    competitor_grid_path: Optional[Path] = None,
 ) -> Path:
     im = Image.open(input_path)
-    if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+    is_transparent = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+    if is_transparent:
         rgba = im.convert("RGBA")
-        # Composite onto mid-dark matte so both white & dark strokes remain visible
-        bg = Image.new("RGBA", rgba.size, (34, 37, 44, 255))
-        bg.alpha_composite(rgba)
-        rgb = bg.convert("RGB")
+        bg_d = Image.new("RGBA", rgba.size, (34, 37, 44, 255))
+        bg_d.alpha_composite(rgba)
+        rgb = bg_d.convert("RGB")
+        bg_w = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        bg_w.alpha_composite(rgba)
+        rgb_on_white = bg_w.convert("RGB")
     else:
         rgb = im.convert("RGB")
+        rgb_on_white = rgb
 
     iw, ih = rgb.size
     eff_crop = max(32, min(crop_size, iw, ih))
@@ -154,7 +161,12 @@ def build_qa_strip(
 
     thumb_w = max(80, thumb_width)
     thumb_h = max(40, int(round(ih * (thumb_w / float(iw)))))
-    thumb_im = rgb.resize((thumb_w, thumb_h), Image.LANCZOS)
+    thumb_white_im = rgb_on_white.resize((thumb_w, thumb_h), Image.LANCZOS)
+    thumb_dark_im = rgb.resize((thumb_w, thumb_h), Image.LANCZOS)
+
+    mob_w = max(80, mobile_width)
+    mob_h = max(32, int(round(ih * (mob_w / float(iw)))))
+    mob_white_im = rgb_on_white.resize((mob_w, mob_h), Image.LANCZOS)
 
     zoom_tile = max(220, int(round(eff_crop * min(zoom, 3.0))))
     zoom_tile = min(zoom_tile, 360)
@@ -162,10 +174,32 @@ def build_qa_strip(
     zoom_label_h = 24
     zoom_grid_h = (zoom_tile + zoom_label_h) * 2 + pad
 
-    mid_col_w = max(thumb_w + 48, 280)
+    mid_col_w = max(thumb_w + 48, mob_w + 48, 280)
+    shelf_card_pad = 16
+    shelf_col_h = (
+        22 + thumb_h + shelf_card_pad * 2 + 16
+        + 22 + mob_h + shelf_card_pad * 2 + 16
+        + (0 if no_dark_thumb else (22 + thumb_h + shelf_card_pad * 2 + 16))
+        + 52
+    )
+
+    comp_band_h = 0
+    comp_tiles: List[Image.Image] = []
+    if competitor_grid_path and competitor_grid_path.is_file():
+        cg_im = Image.open(competitor_grid_path).convert("RGB")
+        cg_w, cg_h = cg_im.size
+        tile_src_w = max(1, cg_w // 2)
+        for ti in range(2):
+            crop_t = cg_im.crop((ti * tile_src_w, 0, min(cg_w, (ti + 1) * tile_src_w), cg_h))
+            th_t = max(40, int(round(crop_t.size[1] * (thumb_w / float(crop_t.size[0])))))
+            th_t = min(th_t, 260)
+            comp_tiles.append(crop_t.resize((thumb_w, th_t), Image.LANCZOS))
+        max_tile_h = max([thumb_h] + [t.size[1] for t in comp_tiles])
+        comp_band_h = 46 + max_tile_h + 44
+
     canvas_w = pad + full_w + pad + mid_col_w + pad + zoom_grid_w + pad
-    body_h = max(full_h, thumb_h + 120, zoom_grid_h)
-    canvas_h = header_h + section_h + body_h + pad + 16
+    body_h = max(full_h, shelf_col_h, zoom_grid_h)
+    canvas_h = header_h + section_h + body_h + pad + comp_band_h + 16
 
     bg_color = (27, 29, 34)
     panel_border = (86, 92, 106)
@@ -191,18 +225,36 @@ def build_qa_strip(
     canvas.paste(full_im, (x_full, y_top))
     dr.rectangle([x_full - 1, y_top - 1, x_full + full_w, y_top + full_h], outline=panel_border, width=1)
 
-    # Section 2: TRUE 200px THUMBNAIL (1:1 pixel scale)
+    # Section 2: MARKETPLACE SEARCH SHELF (WHITE #FFFFFF + MOBILE 140px + OPTIONAL DARK)
     x_mid = x_full + full_w + pad
-    dr.text((x_mid, header_h + 6), f"[2] TRUE {thumb_w}px THUMB (1:1)", font=f_sec, fill=accent)
-    mat_w = mid_col_w
-    mat_h = thumb_h + 48
-    dr.rectangle([x_mid, y_top, x_mid + mat_w, y_top + mat_h], fill=(238, 239, 242), outline=panel_border, width=1)
-    tx_off = x_mid + (mat_w - thumb_w) // 2
-    ty_off = y_top + 24
-    canvas.paste(thumb_im, (tx_off, ty_off))
+    dr.text((x_mid, header_h + 6), "[2] SHELF THUMBNAILS (1:1)", font=f_sec, fill=accent)
+    cur_y = y_top
+
+    dr.text((x_mid, cur_y), f"[2A] {thumb_w}px DESKTOP ON #FFFFFF", font=f_sm, fill=text_muted)
+    cur_y += 20
+    mat_h_a = thumb_h + shelf_card_pad * 2
+    dr.rectangle([x_mid, cur_y, x_mid + mid_col_w, cur_y + mat_h_a], fill=(255, 255, 255), outline=(226, 229, 235), width=1)
+    canvas.paste(thumb_white_im, (x_mid + (mid_col_w - thumb_w) // 2, cur_y + shelf_card_pad))
+    cur_y += mat_h_a + 14
+
+    dr.text((x_mid, cur_y), f"[2B] {mob_w}px MOBILE ON #FFFFFF", font=f_sm, fill=text_muted)
+    cur_y += 20
+    mat_h_b = mob_h + shelf_card_pad * 2
+    dr.rectangle([x_mid, cur_y, x_mid + mid_col_w, cur_y + mat_h_b], fill=(255, 255, 255), outline=(226, 229, 235), width=1)
+    canvas.paste(mob_white_im, (x_mid + (mid_col_w - mob_w) // 2, cur_y + shelf_card_pad))
+    cur_y += mat_h_b + 14
+
+    if not no_dark_thumb:
+        dr.text((x_mid, cur_y), f"[2C] {thumb_w}px ON DARK (#1E2128)", font=f_sm, fill=text_muted)
+        cur_y += 20
+        mat_h_c = thumb_h + shelf_card_pad * 2
+        dr.rectangle([x_mid, cur_y, x_mid + mid_col_w, cur_y + mat_h_c], fill=(30, 33, 40), outline=panel_border, width=1)
+        canvas.paste(thumb_dark_im, (x_mid + (mid_col_w - thumb_w) // 2, cur_y + shelf_card_pad))
+        cur_y += mat_h_c + 12
+
     dr.text(
-        (x_mid + 8, y_top + mat_h + 12),
-        f"Displayed at exact {thumb_w}x{thumb_h}px\n(no upscaling — check 2s readability\nand hero focal order 1->2->3).",
+        (x_mid + 4, cur_y),
+        "Exact 1:1 scale (no upscaling).\nCheck white-edge separation on #FFFFFF\nand 2s focal order 1->2->3.",
         font=f_sm,
         fill=text_muted,
     )
@@ -225,6 +277,25 @@ def build_qa_strip(
             width=1,
         )
 
+    # Optional Section 4: Competitor Shelf Pop Comparison on #FFFFFF
+    if comp_tiles:
+        sy = y_top + body_h + pad
+        dr.text((pad, sy), f"[4] COMPETITOR SHELF COMPARISON ON #FFFFFF ({thumb_w}px)", font=f_sec, fill=accent)
+        shelf_y = sy + 28
+        max_tile_h = max([thumb_h] + [t.size[1] for t in comp_tiles])
+        shelf_w = canvas_w - 2 * pad
+        dr.rectangle([pad, shelf_y, pad + shelf_w, shelf_y + max_tile_h + 40], fill=(255, 255, 255), outline=(226, 229, 235), width=1)
+        items = [("CANDIDATE", thumb_white_im, (18, 122, 62)), ("COMPETITOR A", comp_tiles[0], (96, 102, 114)), ("COMPETITOR B", comp_tiles[1], (96, 102, 114))]
+        gap_s = 36
+        total_items_w = sum(im_t.size[0] for _, im_t, _ in items) + gap_s * (len(items) - 1)
+        sx = pad + max(16, (shelf_w - total_items_w) // 2)
+        for lbl_s, im_t, col_s in items:
+            iy = shelf_y + 12 + (max_tile_h - im_t.size[1]) // 2
+            canvas.paste(im_t, (sx, iy))
+            dr.rectangle([sx - 1, iy - 1, sx + im_t.size[0], iy + im_t.size[1]], outline=col_s if lbl_s == "CANDIDATE" else (210, 214, 220), width=2 if lbl_s == "CANDIDATE" else 1)
+            dr.text((sx, shelf_y + max_tile_h + 18), lbl_s, font=f_sm, fill=col_s)
+            sx += im_t.size[0] + gap_s
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if out_path.suffix.lower() in (".jpg", ".jpeg"):
         canvas.save(out_path, "JPEG", quality=quality, subsampling=0, optimize=True)
@@ -240,7 +311,10 @@ def main() -> int:
     )
     parser.add_argument("--input", type=Path, required=True, help="Input concept, preview, or mockup image")
     parser.add_argument("--out", type=Path, required=True, help="Output QA strip path (.jpg recommended or .png)")
-    parser.add_argument("--thumb-width", type=int, default=200, help="Exact 1:1 thumbnail width in px (default: 200)")
+    parser.add_argument("--thumb-width", type=int, default=200, help="Exact 1:1 desktop thumbnail width in px (default: 200)")
+    parser.add_argument("--mobile-width", type=int, default=140, help="Exact 1:1 mobile grid thumbnail width in px (default: 140)")
+    parser.add_argument("--no-dark-thumb", action="store_true", help="Omit the optional dark-background 200px thumbnail tile")
+    parser.add_argument("--competitor-grid", type=Path, default=None, help="Optional competitor shelf screenshot to compare at 200px on #FFFFFF")
     parser.add_argument("--zoom", type=float, default=2.5, help="Zoom label/factor for detail crops (default: 2.5)")
     parser.add_argument("--crop-size", type=int, default=160, help="Source square crop size in px for auto crops (default: 160)")
     parser.add_argument("--focus-box", type=str, action="append", help="Optional explicit focus box X0,Y0,X1,Y1 (repeatable up to 4)")
@@ -256,11 +330,14 @@ def main() -> int:
         input_path=args.input,
         out_path=args.out,
         thumb_width=args.thumb_width,
+        mobile_width=args.mobile_width,
         zoom=args.zoom,
         crop_size=args.crop_size,
         focus_boxes=boxes,
         title=args.title,
         quality=args.quality,
+        no_dark_thumb=args.no_dark_thumb,
+        competitor_grid_path=args.competitor_grid,
     )
     return 0
 

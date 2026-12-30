@@ -10,6 +10,28 @@ Lịch sử thay đổi đáng chú ý của kho **`pod-ideas`** và plugin **`p
 
 ---
 
+## [2.3.0] — 2026-12-30
+
+### Added & Upgraded (`pod-idea-studio` — Full Workflow P0+P1+P2 & `photoshop-agent` Spec 074 Alignment)
+- **Khớp nối hợp đồng `photoshop-agent` Spec 074 (`FR-184..FR-186`):** Bổ sung tự động bật/tắt Adjustment `Black & White` theo tùy chọn chế độ màu ảnh, đọc nhãn `Select Font` kèm mô tả (VD `"Font 2 - Script"`), và rải tự động từ khách nhập vào nhóm Live Text tách từng ký tự (`L_01..`/`CHAR_01..`).
+- **Validator & Runner (`validate_with_photoshop_agent.py`, `run_and_verify_psd.py`):** Thêm preset `acrylic_keychain`/`acrylic_2zone_cut_and_design`, dựng cây layer lồng `font_groups`/`FILE DESIGN`, kiểm cờ clipping `Black & White`, kiểm khớp `Select Font`, nhận diện nhóm chữ tách ký tự, và tự nạp `sample_order_test.json`.
+- **Phôi 2 tầng & `Photo-to-Art` (`inspect_vendor_template.py`, `generate_psd_builder.py`, `generate_dynamic_diecut.py`, `photo-to-art-fulfillment-prompts.md`):**
+  - Tự nhận layout 2 tầng `FILE CUT` + `FILE DESIGN` và đo dung sai lỗ khoen/thành lỗ (`--audit-eyelet`).
+  - Archetype `acrylic_2zone_cut_and_design` (Dark/Light/Clear, `Text / Font 1..3`, `Black & White` clip) + tự xuất `sample_order_test.json`.
+  - Script mới `generate_dynamic_diecut.py` (PIL Unicode-safe, bù biên mượt mặc định `3.0 mm`, tự đặt tai lỗ khoen đỉnh `overlap == 0 px`, xuất tấm 2 tầng).
+  - Tài liệu chuẩn trung tính `photo-to-art-fulfillment-prompts.md` (5 prompt `1:1 Likeness Lock` cho người/thú cưng + mẫu SOP GĐ 2).
+- **GĐ 1 & GĐ 3 Listing Launch Kit (`pod_style_roulette.py`, `build_qa_audit_strip.py`, `build_option_sheet.py`, `build_spec_and_howto_cards.py`):**
+  - Thêm `--carrier keychain` vào `pod_style_roulette.py`.
+  - Nâng cấp `build_qa_audit_strip.py` thêm ô `200px` desktop & `140px` mobile trên nền trắng `#FFFFFF` + tùy chọn `--competitor-grid`.
+  - Thêm `"layout": "multi_axis"` vào `build_option_sheet.py`.
+  - Script mới `build_spec_and_howto_cards.py` (`size-spec` kèm vật neo tỷ lệ thật & `before-after` 2–3 bước).
+- **Health Test Suite & Reference Packs:** Thêm `scripts/test_plugin_health.py` + cờ `--doctor` trong `sync_plugin.bat`, thêm `reference-packs/y2k-chrome/style-dna.md` và đúc kết bài học trung tính vào `photoshop-jsx-pitfalls.md` & `psd-layer-blueprints.md`.
+
+### Projects
+- **`2026-12-29_seller_acrylic-portrait-keychain`** & **`2026-12-30_seller_acrylic-photo-keychain`** + **`reference-packs/acrylic-keychain/`**: Đồng bộ và commit sạch vào kho `pod-ideas`.
+
+---
+
 ## [2.2.0] — 2026-12-29
 
 ### Added & Upgraded (`pod-idea-studio` — Multi-Carrier Auto-PSD, Mockup Engine `v2`, Parametric `4×` & Mindset `v2.2.0`)

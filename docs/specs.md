@@ -1,4 +1,4 @@
-# Đặc tả kỹ thuật — `pod-ideas` & `pod-idea-studio` (`v2.2.0`)
+# Đặc tả kỹ thuật — `pod-ideas` & `pod-idea-studio` (`v2.3.0`)
 
 Tài liệu gốc tổng hợp toàn bộ kiến trúc, quy trình, ràng buộc kỹ thuật và hợp đồng tích hợp của kho **`pod-ideas`** và plugin Antigravity **`pod-idea-studio`** (nối trực tiếp vào repo đồng cấp `../photoshop-agent`).
 

@@ -26,7 +26,8 @@
 ### Chế độ D — Single-Source `COLOR DESIGN OPTION` Sheet
 - **Luật cấm:** Không gõ tay lặp lại chữ placeholder trên từng ô `①..⑨` (chống lỗi sót chữ mẫu cũ khi sao chép thủ công giữa các ô).
 - Gom toàn bộ chữ placeholder map từ Note Seller vào **1 file JSON duy nhất** (`option_sheet_config.json`: `top_text`, `left_label`/`left_sub`, `right_label`/`right_sub`, `name_text`, `quote_text` + danh sách `variants`).
-- Chạy [`build_option_sheet.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/build_option_sheet.py) (hỗ trợ cả `"layout": "memorial_shirt"` lẫn **`"layout": "grid_generic"`** đa tỷ lệ `1:1` / `1.6:1` / cặp `front_image`+`back_image`, xuất `.png`/`.jpg`).
+- Chạy [`build_option_sheet.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/build_option_sheet.py) (hỗ trợ `"layout": "memorial_shirt"`, **`"layout": "grid_generic"`** đa tỷ lệ `1:1` / `1.6:1` / cặp `front_image`+`back_image`, và **`"layout": "multi_axis"`** gộp nhiều phân mục trong 1 ảnh, xuất `.png`/`.jpg`).
+- *(Tùy chọn Listing Launch Kit — 0 lượt AI)* Dùng [`build_spec_and_howto_cards.py`](../../plugins/pod-idea-studio/skills/shirt-variant-scaler/scripts/build_spec_and_howto_cards.py) xuất thẻ thông số kích thước (`size-spec` kèm vật neo tỷ lệ thật `wallet-card | quarter | house-key`) và thẻ hướng dẫn cá nhân hoá (`before-after` 2–3 bước).
 - Bắt buộc mở ảnh kết quả bằng `read_file` để kiểm vòng tròn số liền nét, chữ `SUNRISE/DATE` & `SUNSET/DATE` rõ nét ở cỡ nhỏ, và 100% ô dùng đúng placeholder.
 
 ### Chế độ E — Ghép Mockup Bối Cảnh Thật Đăng Listing (`Clean-Scene-First & Zero-Synthetic Optical Realism`)

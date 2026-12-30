@@ -51,8 +51,8 @@ Chia concept đã chốt thành 3–4 file tách biệt (hoặc 2 lớp Back + F
    - **Cây Layer & Group PSD chuẩn `photoshop-agent`** (tên group ảnh khách, tên layer Text / Smart Object `.psb`, quy tắc tránh tên cấm như `-Photoroom` + ID hay `Vector Smart Object`).
    - **Checklist tự kiểm trước khi lưu vào kho lưu trữ sản xuất** (quy ước đặt tên `1.psd..9.psd`, kiểm `structural_sig`, tắt/ẩn layer `DEMO` / `MẪU PREVIEW`).
    - **Bảng Amazon Custom Fields gợi ý cho Seller** (copy gửi thẳng cho Seller cài lên Amazon để HapiTrack bóc tách sạch 100%).
-2. **Sinh bộ Auto-PSD 1-click (`psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat`)** bằng [`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py) theo đúng loại phôi của dự án (4 phôi áo `4500×5400`: `frame_memorial_cutout_sandwich`, `monogram_alphabet`, `bootleg_shirt`, `character_skin_variant_toggle`; hoặc 3 phôi phi áo: `wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief`).
-3. **Kiểm tra chéo với repo đồng cấp `../photoshop-agent`** (nếu có trên máy) bằng [`scripts/validate_with_photoshop_agent.py`](./scripts/validate_with_photoshop_agent.py) (`--spec` trước khi mở Photoshop và `--psd-dir` sau khi dựng xong `.psd`) để chắc chắn đạt `GREEN` và đồng nhất `structural_sig`.
+2. **Sinh bộ Auto-PSD 1-click (`psd_spec.json` + `build_psd.jsx` + `run_build_psd.bat` + `sample_order_test.json`)** bằng [`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py) theo đúng loại phôi của dự án (4 phôi áo `4500×5400`: `frame_memorial_cutout_sandwich`, `monogram_alphabet`, `bootleg_shirt`, `character_skin_variant_toggle`; hoặc 4 phôi phi áo: `wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief`, `acrylic_2zone_cut_and_design`). Nếu dự án thuộc nhóm `Photo-to-Art` (chuyển ảnh khách thành minh hoạ khi làm đơn), xuất kèm `03_psd_assets\fulfillment_photo_to_art_sop.md` tham chiếu [photo-to-art-fulfillment-prompts.md](./references/photo-to-art-fulfillment-prompts.md).
+3. **Kiểm tra chéo với repo đồng cấp `../photoshop-agent`** (nếu có trên máy) bằng [`scripts/validate_with_photoshop_agent.py`](./scripts/validate_with_photoshop_agent.py) (`--spec` kèm `--order-json sample_order_test.json` trước khi mở Photoshop và `--psd-dir` sau khi dựng xong `.psd`) để chắc chắn đạt `GREEN`, đúng cờ clipping `Black & White`, nhãn `Select Font` kèm mô tả, nhóm chữ tách ký tự (`Spec 074`), và đồng nhất `structural_sig`.
 
 ### Bước 5 — Bàn giao
 Trả lời người dùng kèm link `file://` tới các file ảnh trong `03_psd_assets\`, `psd-handoff-checklist.md`, và `run_build_psd.bat` / `build_psd.jsx` (nhắc có thể chạy `run_build_psd.bat "<thu-muc-dich>\SKU_NAME"` trên máy có Photoshop để dựng tự động `1.psd..9.psd`). Nhắc: khi mẫu cần mở rộng kinh doanh, có thể gọi tiếp `shirt-variant-scaler` để tạo đồng bộ bộ biến thể màu, tông da hoặc chuyển đổi ngách.
@@ -81,13 +81,18 @@ Thư mục `scripts/` trong skill này đóng gói sẵn các script tái sử d
      --output "01_master_transparent/master_back_layer_rgba.png" `
      --resize 2000x2500 --verify-dark "01_master_transparent/verify_back_dark.png"
    ```
-4. **[`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py)** — Đóng gói bộ Auto-PSD (`psd_spec.json` + `build_psd.jsx` chuẩn ES3 + `run_build_psd.bat`) cho **4 phôi áo (`4500×5400`) + 3 phôi phi áo (`wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief`)** đọc thẳng `--template-json` & `--colorways-json` (hỗ trợ `--allow-missing-assets` khi dựng khung trước):
+4. **[`scripts/generate_psd_builder.py`](./scripts/generate_psd_builder.py)** — Đóng gói bộ Auto-PSD (`psd_spec.json` + `build_psd.jsx` chuẩn ES3 + `run_build_psd.bat` + `sample_order_test.json`) cho **4 phôi áo (`4500×5400`) + 4 phôi phi áo (`wallet_card_2sides_nobg`, `wallet_card_2sides_fullbleed`, `shaped_plaque_3d_relief`, `acrylic_2zone_cut_and_design`)** đọc thẳng `--template-json` & `--colorways-json` (hỗ trợ `--allow-missing-assets` khi dựng khung trước):
    ```powershell
    python "<plugin>/skills/approved-to-psd-assets/scripts/generate_psd_builder.py" `
-     --archetype wallet_card_2sides_nobg --template-json "03_psd_assets/template_info.json" `
-     --assets-dir "03_psd_assets"
+     --archetype acrylic_2zone_cut_and_design --assets-dir "03_psd_assets"
    ```
-5. **[`scripts/validate_with_photoshop_agent.py`](./scripts/validate_with_photoshop_agent.py)** — Cầu nối kiểm tra chéo với repo đồng cấp `../photoshop-agent` (`CompatibilityTriageEngine` + `analyze_psd_readiness` + `compute_structural_signature` + **`evaluate_tier1_qc` (`spec-073`)**), hỗ trợ `--spec` và `--psd-dir --archetype <shirt|wallet_card_2sides|car_visor_clip|wood_plaque_3d>` (`--no-qc` để bỏ qua Tier-1 QC):
+5. **[`scripts/generate_dynamic_diecut.py`](./scripts/generate_dynamic_diecut.py)** — Sinh khuôn cắt `FILE CUT` đen đặc `#000000` mượt từ ảnh RGBA tách nền bất kỳ (bù biên mặc định `3.0 mm`, tự đặt tai lỗ khoen tại đỉnh cao nhất, `overlap == 0 px`, kiểm dung sai `hole >= 0.09 in` / `wall >= 0.12 in`, tùy chọn ghép tấm 2 tầng trên/dưới):
+   ```powershell
+   python "<plugin>/skills/approved-to-psd-assets/scripts/generate_dynamic_diecut.py" `
+     --input "03_psd_assets/art_rgba.png" --cut-out "03_psd_assets/assets/file_cut_solid_black.png" `
+     --two-zone-out "03_psd_assets/previews/two_zone_preview.png"
+   ```
+6. **[`scripts/validate_with_photoshop_agent.py`](./scripts/validate_with_photoshop_agent.py)** — Cầu nối kiểm tra chéo với repo đồng cấp `../photoshop-agent` (`CompatibilityTriageEngine` + `analyze_psd_readiness` + `compute_structural_signature` + `evaluate_tier1_qc` + kiểm `Spec 074`), hỗ trợ `--spec`, `--psd-dir --archetype <...>`, `--order-json sample_order_test.json`:
    ```powershell
    python "<plugin>/skills/approved-to-psd-assets/scripts/validate_with_photoshop_agent.py" `
      --psd-dir "04_psd_output" --archetype wallet_card_2sides

@@ -529,8 +529,98 @@ def render_generic_cell(
     return cell
 
 
+def build_multi_axis_sheet(cfg: Dict[str, object], fonts: Dict[str, str], config_dir: str, output_path: str) -> Tuple[int, int]:
+    """Render stacked multi-axis option sections (e.g., Finish x Font x Photo Mode) into one image."""
+    sections = list(cfg.get("sections", []))
+    if not sections:
+        raise ValueError("multi_axis layout requires a non-empty 'sections' list.")
+
+    canvas_w = int(cfg.get("canvas_width", 2400))
+    header_h = int(cfg.get("header_height", 190))
+    margin_x = int(cfg.get("margin_x", 60))
+    margin_bottom = int(cfg.get("margin_bottom", 60))
+    col_gap = int(cfg.get("col_gap", 24))
+    row_gap = int(cfg.get("row_gap", 24))
+    section_gap = int(cfg.get("section_gap", 44))
+    heading_h = int(cfg.get("section_heading_height", 74))
+
+    bg_rgb = parse_hex_color(str(cfg.get("bg_color", "#F6F7F9")))
+    title_color = parse_hex_color(str(cfg.get("title_color", "#14161B")))
+    heading_color = parse_hex_color(str(cfg.get("heading_color", "#1F2430")))
+    label_color = parse_hex_color(str(cfg.get("label_color", "#1F2430")))
+    tile_bg_rgb = parse_hex_color(str(cfg["tile_bg_color"])) if cfg.get("tile_bg_color") else (255, 255, 255)
+    badge_style = dict(cfg.get("badge_style", {"color": "#FFFFFF"}))
+    pair_orient = str(cfg.get("pair_orientation", "horizontal"))
+
+    plan = []
+    total_h = header_h
+    for sec in sections:
+        items = list(sec.get("items", []))
+        if not items:
+            continue
+        scols = max(1, int(sec.get("cols", 3)))
+        srows = (len(items) + scols - 1) // scols
+        cell_w = (canvas_w - 2 * margin_x - (scols - 1) * col_gap) // scols
+        aspect = float(sec.get("tile_aspect", 1.0))
+        cell_h = int(round(cell_w / max(0.25, aspect)))
+        sec_h = heading_h + srows * cell_h + max(0, srows - 1) * row_gap
+        plan.append((sec, items, scols, cell_w, cell_h, total_h))
+        total_h += sec_h + section_gap
+    total_h = max(header_h + margin_bottom, total_h - section_gap + margin_bottom)
+
+    sheet = Image.new("RGBA", (canvas_w, total_h), (*bg_rgb, 255))
+    draw = ImageDraw.Draw(sheet)
+
+    title = str(cfg.get("title", "CUSTOMIZATION OPTIONS"))
+    if title:
+        t_font = ImageFont.truetype(fonts["sans"], int(cfg.get("title_font_size", 86)))
+        tb = draw.textbbox((0, 0), title, font=t_font)
+        draw.text(
+            (canvas_w / 2.0 - (tb[2] - tb[0]) / 2.0 - tb[0], header_h / 2.0 - (tb[3] - tb[1]) / 2.0 - tb[1]),
+            title,
+            font=t_font,
+            fill=(*title_color, 255),
+        )
+
+    h_font = ImageFont.truetype(fonts["sans"], int(cfg.get("section_font_size", 42)))
+    for sec, items, scols, cell_w, cell_h, sy in plan:
+        heading = str(sec.get("heading", "")).strip()
+        if heading:
+            draw.text((margin_x, sy + 12), heading, font=h_font, fill=(*heading_color, 255))
+            draw.line([(margin_x, sy + heading_h - 14), (canvas_w - margin_x, sy + heading_h - 14)], fill=(210, 214, 222, 255), width=2)
+        sec_bg = parse_hex_color(str(sec["tile_bg_color"])) if sec.get("tile_bg_color") else tile_bg_rgb
+        sec_lbl = parse_hex_color(str(sec["label_color"])) if sec.get("label_color") else label_color
+        for idx, item in enumerate(items):
+            r = idx // scols
+            c = idx % scols
+            cx = margin_x + c * (cell_w + col_gap)
+            cy = sy + heading_h + r * (cell_h + row_gap)
+            item_num = item.get("number", idx + 1)
+            cell_im = render_generic_cell(
+                variant={**item, "number": item_num},
+                cell_size=(cell_w, cell_h),
+                badge_style=badge_style,
+                fonts=fonts,
+                config_dir=config_dir,
+                label_color=sec_lbl,
+                tile_bg_rgb=sec_bg,
+                pair_orientation=str(sec.get("pair_orientation", pair_orient)),
+            )
+            sheet.alpha_composite(cell_im, (cx, cy))
+
+    out_dir = os.path.dirname(os.path.abspath(output_path))
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    rgb_out = sheet.convert("RGB")
+    if output_path.lower().endswith((".jpg", ".jpeg")):
+        rgb_out.save(output_path, format="JPEG", quality=int(cfg.get("jpg_quality", 91)), subsampling=0, optimize=True)
+    else:
+        rgb_out.save(output_path, format="PNG", optimize=True)
+    return canvas_w, total_h
+
+
 def build_option_sheet(config_path: str, output_path: str) -> Tuple[int, int]:
-    """Assemble the complete numbered COLOR DESIGN OPTION sheet (memorial_shirt or grid_generic)."""
+    """Assemble the complete numbered COLOR DESIGN OPTION sheet (memorial_shirt, grid_generic, or multi_axis)."""
     with open(config_path, "r", encoding="utf-8-sig") as fh:
         cfg = json.load(fh)
 
@@ -542,6 +632,9 @@ def build_option_sheet(config_path: str, output_path: str) -> Tuple[int, int]:
         "serif": resolve_font(fonts_cfg.get("serif"), DEFAULT_SERIF_FONTS),
         "sans": resolve_font(fonts_cfg.get("sans"), DEFAULT_SANS_FONTS),
     }
+
+    if layout_mode == "multi_axis":
+        return build_multi_axis_sheet(cfg, fonts, config_dir, output_path)
 
     variants: List[Dict[str, object]] = list(cfg["variants"])
     cols = max(1, int(cfg.get("cols", 3)))

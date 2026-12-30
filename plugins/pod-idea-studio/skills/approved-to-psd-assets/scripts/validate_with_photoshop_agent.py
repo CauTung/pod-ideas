@@ -41,6 +41,10 @@ STATIC_FROZEN_PATTERNS = (
     re.compile(r"^but\s+my\s+soul\s+knows\s+you\s+are\s+at\s+peace\b", re.IGNORECASE),
 )
 FONT_VARIANT_SLOT_RE = re.compile(r"^font\s*\d+$", re.IGNORECASE)
+PER_CHAR_SLOT_RE = re.compile(r"^(?:l|char|letter|ch)[_\-\s]*0*(\d+)(?:[_\-\s].*)?$", re.IGNORECASE)
+BW_ADJ_NAME_RE = re.compile(r"^(?:black\s*(?:&|and)\s*white|b\s*&\s*w|đen\s*trắng)(?:\s*\d+|\s+copy(?:\s*\d+)?)?(?:\s*\(.*\))?$", re.IGNORECASE)
+PHOTO_GROUP_HINT_RE = re.compile(r"(?:photos?|khung\s*ảnh|ảnh\s*khách|anh\s*khach|file\s*in|custom\s*img)", re.IGNORECASE)
+FONT_GROUP_KEY_RE = re.compile(r"^font\s*[-_#]?\s*([0-9a-z]+)\b", re.IGNORECASE)
 DESIGNER_NOTE_TEXT_RE = re.compile(
     r"(?:m[oọ]i\s+ng[uư][oờ]i|cho\s+v[aà]o\s+khu\s+[aả]nh|h[oò]a\s+tr[oộ]n|ra\s+[aả]nh\s+m[aẫ]u|nh[oớ]\s+t[aắ]t\s+[dđ]i|kh[oô]ng\s+c[aầ]n\s+s[uử]a|l[uư]u\s+[yý]\s*:|x[oó]a\s+layer\s+n[aà]y)",
     re.IGNORECASE,
@@ -164,6 +168,30 @@ def default_order_for_archetype(archetype: str, sku_override: Optional[str]) -> 
             },
             "has_cutout": False,
         },
+        "acrylic_keychain": {
+            "sku": "KEYCHAIN-ACRYLIC-01",
+            "title": "Personalized Acrylic Photo Keychain",
+            "custom_fields": {
+                "Select Finish": "1 - Dark",
+                "Select Photo Style": "Color",
+                "Select Font": "Font 1 - Minimal Sans",
+                "Enter Custom Text": "Custom Headline",
+                "Enter Name or Date": "Name 1 & Name 2",
+            },
+            "has_cutout": False,
+        },
+        "acrylic_2zone_cut_and_design": {
+            "sku": "KEYCHAIN-ACRYLIC-01",
+            "title": "Personalized Acrylic Photo Keychain",
+            "custom_fields": {
+                "Select Finish": "1 - Dark",
+                "Select Photo Style": "Color",
+                "Select Font": "Font 1 - Minimal Sans",
+                "Enter Custom Text": "Custom Headline",
+                "Enter Name or Date": "Name 1 & Name 2",
+            },
+            "has_cutout": False,
+        },
     }
     order = dict(defaults.get(archetype, defaults["bootleg_shirt"]))
     if sku_override:
@@ -171,26 +199,66 @@ def default_order_for_archetype(archetype: str, sku_override: Optional[str]) -> 
     return order
 
 
-def spec_variant_to_parsed_psd(spec: Dict[str, Any], variant: Dict[str, Any]) -> Dict[str, Any]:
-    """Convert one psd_spec.json variant into photoshop-agent's `parsed` PSD tree dict."""
+def _build_spec_node_list(spec: Dict[str, Any], variant: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Build top-down parsed PSD layer tree from psd_spec.json supporting nested parent groups & font_groups."""
     w = int(spec["canvas"]["width"])
     h = int(spec["canvas"]["height"])
-    layers_top_down: List[Dict[str, Any]] = []
+    root_layers: List[Dict[str, Any]] = []
+    group_cache: Dict[str, Dict[str, Any]] = {}
 
-    # build_psd.jsx adds spec["layers"] bottom-to-top, so top-to-bottom is reversed.
-    for layer_spec in reversed(spec.get("layers", [])):
+    def _get_or_create_group(path_str: str, visible: bool = True) -> Dict[str, Any]:
+        parts = [p.strip() for p in path_str.split("/") if p.strip()]
+        cur_list = root_layers
+        key_acc = ""
+        node: Optional[Dict[str, Any]] = None
+        for part in parts:
+            key_acc = f"{key_acc}/{part}" if key_acc else part
+            if key_acc in group_cache:
+                node = group_cache[key_acc]
+            else:
+                node = {
+                    "name": part,
+                    "kind": "group",
+                    "visible": bool(visible),
+                    "clipping": False,
+                    "locked": False,
+                    "has_mask": False,
+                    "bounds": [0, 0, w, h],
+                    "children": [],
+                }
+                group_cache[key_acc] = node
+                cur_list.insert(0, node)
+            cur_list = node["children"]
+        assert node is not None
+        return node
+
+    def _append_to_parent(parent_path: str, node: Dict[str, Any], parent_visible: bool = True) -> None:
+        if parent_path:
+            grp = _get_or_create_group(parent_path, visible=parent_visible)
+            grp["children"].insert(0, node)
+        else:
+            root_layers.insert(0, node)
+
+    # Process bottom-to-top, inserting at index 0 so final list is top-to-bottom.
+    for layer_spec in spec.get("layers", []):
         kind = layer_spec["kind"]
+        parent_path = str(layer_spec.get("parent_group") or layer_spec.get("group") or "").strip()
+        p_vis = bool(layer_spec.get("group_visible", True))
         if kind == "png":
-            layers_top_down.append({
+            node = {
                 "name": layer_spec["layer_name"],
                 "kind": "pixel",
                 "visible": bool(layer_spec.get("visible", True)),
-                "clipping": False,
+                "clipping": bool(layer_spec.get("clip_to_below", False)),
                 "locked": False,
                 "has_mask": False,
-                "bounds": [90, 0, w - 90, h],
+                "bounds": [0, 0, w, h],
                 "children": [],
-            })
+            }
+            if layer_spec.get("variant_visibility_key"):
+                vkey = str(layer_spec["variant_visibility_key"])
+                node["visible"] = bool(variant.get(vkey, layer_spec.get("visible", True)))
+            _append_to_parent(parent_path, node, parent_visible=p_vis)
         elif kind == "png_set":
             skey = layer_spec["set_key"]
             items = variant.get("asset_sets", {}).get(skey, [])
@@ -207,7 +275,7 @@ def spec_variant_to_parsed_psd(spec: Dict[str, Any], variant: Dict[str, Any]) ->
                 }
                 for item in items
             ]
-            layers_top_down.append({
+            node = {
                 "name": layer_spec["group_name"],
                 "kind": "group",
                 "visible": True,
@@ -216,14 +284,63 @@ def spec_variant_to_parsed_psd(spec: Dict[str, Any], variant: Dict[str, Any]) ->
                 "has_mask": False,
                 "bounds": [90, 0, w - 90, h],
                 "children": children,
-            })
+            }
+            _append_to_parent(parent_path, node, parent_visible=p_vis)
         elif kind == "photo_group":
-            box = layer_spec.get("demo_box") or {"x_ratio": 0.30, "y_ratio": 0.28, "w_ratio": 0.40, "h_ratio": 0.40}
-            x1 = int(round(box["x_ratio"] * w))
-            y1 = int(round(box["y_ratio"] * h))
-            x2 = int(round((box["x_ratio"] + box["w_ratio"]) * w))
-            y2 = int(round((box["y_ratio"] + box["h_ratio"]) * h))
-            layers_top_down.append({
+            box = layer_spec.get("box")
+            if isinstance(box, list) and len(box) == 4:
+                x1, y1, x2, y2 = (int(v) for v in box)
+            else:
+                rbox = layer_spec.get("demo_box") or {"x_ratio": 0.30, "y_ratio": 0.28, "w_ratio": 0.40, "h_ratio": 0.40}
+                x1 = int(round(rbox["x_ratio"] * w))
+                y1 = int(round(rbox["y_ratio"] * h))
+                x2 = int(round((rbox["x_ratio"] + rbox["w_ratio"]) * w))
+                y2 = int(round((rbox["y_ratio"] + rbox["h_ratio"]) * h))
+            children = []
+            if layer_spec.get("bw_adjustment"):
+                children.append({
+                    "name": "Black & White",
+                    "kind": "adjustment",
+                    "visible": bool(variant.get("bw_default", False)),
+                    "clipping": True,
+                    "locked": False,
+                    "has_mask": False,
+                    "bounds": [x1, y1, x2, y2],
+                    "children": [],
+                })
+            if layer_spec.get("sample_asset_key"):
+                children.append({
+                    "name": "PHOTO_1_IMAGE",
+                    "kind": "pixel",
+                    "visible": True,
+                    "clipping": True,
+                    "locked": False,
+                    "has_mask": False,
+                    "bounds": [x1, y1, x2, y2],
+                    "children": [],
+                })
+                children.append({
+                    "name": "PHOTO_1_MASK",
+                    "kind": "pixel",
+                    "visible": True,
+                    "clipping": False,
+                    "locked": False,
+                    "has_mask": False,
+                    "bounds": [x1, y1, x2, y2],
+                    "children": [],
+                })
+            else:
+                children.append({
+                    "name": "DEMO",
+                    "kind": "pixel",
+                    "visible": bool(layer_spec.get("demo_visible", True)),
+                    "clipping": False,
+                    "locked": False,
+                    "has_mask": False,
+                    "bounds": [x1, y1, x2, y2],
+                    "children": [],
+                })
+            node = {
                 "name": layer_spec.get("name", "Ảnh Khách"),
                 "kind": "group",
                 "visible": True,
@@ -231,55 +348,76 @@ def spec_variant_to_parsed_psd(spec: Dict[str, Any], variant: Dict[str, Any]) ->
                 "locked": False,
                 "has_mask": bool(layer_spec.get("bottom_fade_mask")),
                 "bounds": [x1, y1, x2, y2],
-                "children": [
-                    {
-                        "name": "DEMO",
-                        "kind": "pixel",
-                        "visible": bool(layer_spec.get("demo_visible", True)),
-                        "clipping": False,
-                        "locked": False,
-                        "has_mask": False,
-                        "bounds": [x1, y1, x2, y2],
-                        "children": [],
-                    }
-                ],
-            })
+                "children": children,
+            }
+            _append_to_parent(parent_path, node, parent_visible=p_vis)
         elif kind == "text_group":
             text_children = []
             for item in layer_spec.get("items", []):
                 cx = int(round(item["x_ratio"] * w))
                 cy = int(round(item["y_ratio"] * h))
-                node = {
+                text_children.append({
                     "name": item["layer_name"],
                     "kind": "text",
                     "visible": True,
                     "clipping": False,
                     "locked": False,
                     "has_mask": False,
-                    "bounds": [cx - 400, cy - 60, cx + 400, cy + 60],
+                    "bounds": [max(0, cx - 260), max(0, cy - 40), min(w, cx + 260), min(h, cy + 40)],
                     "text_preview": str(item.get("contents") or ""),
                     "children": [],
-                }
-                text_children.append(node)
-            if layer_spec.get("group_name"):
-                layers_top_down.append({
-                    "name": layer_spec["group_name"],
+                })
+            gname = str(layer_spec.get("group_name") or "").strip()
+            if gname:
+                full_path = f"{parent_path}/{gname}" if parent_path else gname
+                grp = _get_or_create_group(full_path, visible=True)
+                for tc in reversed(text_children):
+                    grp["children"].insert(0, tc)
+            else:
+                for tc in reversed(text_children):
+                    _append_to_parent(parent_path, tc, parent_visible=p_vis)
+        elif kind == "font_groups":
+            outer_name = str(layer_spec.get("group_name") or "Text").strip()
+            full_outer = f"{parent_path}/{outer_name}" if parent_path else outer_name
+            outer_grp = _get_or_create_group(full_outer, visible=True)
+            for fg in layer_spec.get("fonts", []):
+                fg_children = []
+                for item in fg.get("items", []):
+                    cx = int(round(item["x_ratio"] * w))
+                    cy = int(round(item["y_ratio"] * h))
+                    fg_children.append({
+                        "name": item["layer_name"],
+                        "kind": "text",
+                        "visible": True,
+                        "clipping": False,
+                        "locked": False,
+                        "has_mask": False,
+                        "bounds": [max(0, cx - 260), max(0, cy - 30), min(w, cx + 260), min(h, cy + 30)],
+                        "text_preview": str(item.get("contents") or ""),
+                        "children": [],
+                    })
+                outer_grp["children"].append({
+                    "name": fg["group_name"],
                     "kind": "group",
-                    "visible": True,
+                    "visible": bool(fg.get("visible", False)),
                     "clipping": False,
                     "locked": False,
                     "has_mask": False,
                     "bounds": [0, 0, w, h],
-                    "children": text_children,
+                    "children": fg_children,
                 })
-            else:
-                layers_top_down.extend(text_children)
+    return root_layers
 
+
+def spec_variant_to_parsed_psd(spec: Dict[str, Any], variant: Dict[str, Any]) -> Dict[str, Any]:
+    """Convert one psd_spec.json variant into photoshop-agent's `parsed` PSD tree dict."""
+    w = int(spec["canvas"]["width"])
+    h = int(spec["canvas"]["height"])
     return {
         "width": w,
         "height": h,
         "version": 1,
-        "layers": layers_top_down,
+        "layers": _build_spec_node_list(spec, variant),
     }
 
 
@@ -323,6 +461,92 @@ def check_extra_jsx_invariants(spec: Dict[str, Any]) -> List[str]:
                             "color_toggle.jsx _isKnownSkinToneToken (expected Light/Medium/Tan/Dark/etc.)."
                         )
     return issues
+
+
+def _check_bw_adjustment_clipping(layers: List[Dict[str, Any]], in_photo_group: bool = False) -> List[str]:
+    """Flag unclipped Black & White adjustment layers inside photo containers."""
+    warnings: List[str] = []
+    for node in layers or []:
+        kind = str(node.get("kind") or "").lower()
+        name = str(node.get("name") or "").strip()
+        if kind == "group":
+            is_pg = in_photo_group or bool(PHOTO_GROUP_HINT_RE.search(name))
+            warnings.extend(_check_bw_adjustment_clipping(node.get("children") or [], is_pg))
+        elif in_photo_group and BW_ADJ_NAME_RE.match(name) and kind not in ("text", "smart_object", "smartobject"):
+            if not bool(node.get("clipping", False)):
+                warnings.append(
+                    f"Adjustment layer '{name}' inside photo group is NOT clipped (grouped=false); it may desaturate text/background."
+                )
+    return warnings
+
+
+def _detect_per_char_text_groups(layers: List[Dict[str, Any]]) -> List[str]:
+    """Detect groups containing >= 3 sequential per-character Live Text layers (Spec 074 FR-186)."""
+    notices: List[str] = []
+    for node in layers or []:
+        if str(node.get("kind") or "").lower() != "group":
+            continue
+        children = node.get("children") or []
+        slot_indices = set()
+        long_samples = 0
+        for ch in children:
+            if str(ch.get("kind") or "").lower() != "text" or not bool(ch.get("visible", True)):
+                continue
+            m = PER_CHAR_SLOT_RE.match(str(ch.get("name") or "").strip())
+            if m:
+                slot_indices.add(int(m.group(1)))
+                txt = str(ch.get("text_preview") or ch.get("text") or "").strip()
+                if len(txt) > 2:
+                    long_samples += 1
+        if len(slot_indices) >= 3:
+            if long_samples == 0:
+                notices.append(
+                    f"[PER-CHAR LIVE TEXT] Group '{node.get('name')}' ({len(slot_indices)} slots) "
+                    "is compatible with Spec 074 FR-186 auto-distribution."
+                )
+            else:
+                notices.append(
+                    f"[PER-CHAR LIVE TEXT] Group '{node.get('name')}' has {len(slot_indices)} numbered slots "
+                    f"but {long_samples} slot(s) hold >2 chars (verify manually before auto-run)."
+                )
+        notices.extend(_detect_per_char_text_groups(children))
+    return notices
+
+
+def _collect_font_group_keys(layers: List[Dict[str, Any]]) -> List[str]:
+    keys: List[str] = []
+    for node in layers or []:
+        if str(node.get("kind") or "").lower() != "group":
+            continue
+        nm = str(node.get("name") or "").strip()
+        m = FONT_GROUP_KEY_RE.match(nm)
+        if m:
+            keys.append(m.group(1).lower())
+        keys.extend(_collect_font_group_keys(node.get("children") or []))
+    return keys
+
+
+def _check_font_option_against_psd(order_summary: Dict[str, Any], layers: List[Dict[str, Any]]) -> List[str]:
+    """Verify Select Font values (including descriptive labels like 'Font 2 - Script') resolve to PSD Font N groups."""
+    warnings: List[str] = []
+    avail = sorted(set(_collect_font_group_keys(layers)))
+    if len(avail) < 2:
+        return warnings
+    cf = order_summary.get("custom_fields") or {}
+    for fk, fv in cf.items():
+        if "font" not in str(fk).lower():
+            continue
+        val = str(fv or "").strip()
+        if not val:
+            continue
+        m_num = re.match(r"^(?:font|style|mẫu\s*chữ)?\s*[-_#]?\s*(\d+)\b", val, re.IGNORECASE)
+        m_short = re.match(r"^(?:font|style)?\s*[-_#]?\s*([0-9a-z]+)$", val, re.IGNORECASE)
+        token = (m_num.group(1) if m_num else (m_short.group(1) if m_short else "")).lower()
+        if token and token not in avail:
+            warnings.append(
+                f"Order field '{fk}: {val}' resolved font key '{token}', which is missing from PSD font groups {avail}."
+            )
+    return warnings
 
 
 def _iter_binary_text_warnings(layers: List[Dict[str, Any]], parent_visible: bool = True) -> List[str]:
@@ -422,6 +646,7 @@ def run_validation(
     qc_hard_fail = False
     extra_issues: List[str] = []
     binary_warnings: List[Tuple[str, str]] = []
+    contract_notices: List[Tuple[str, str]] = []
     qc_reports: List[Tuple[str, str, List[Dict[str, Any]]]] = []
 
     if spec_path:
@@ -458,6 +683,12 @@ def run_validation(
                 sig,
                 list(verdict.reasons) + list(verdict.warnings),
             ))
+            for bw_msg in _check_bw_adjustment_clipping(parsed["layers"]):
+                binary_warnings.append((var["filename"], bw_msg))
+            for f_msg in _check_font_option_against_psd(order_summary, parsed["layers"]):
+                binary_warnings.append((var["filename"], f_msg))
+            for pc_msg in _detect_per_char_text_groups(parsed["layers"]):
+                contract_notices.append((var["filename"], pc_msg))
     else:
         assert psd_dir is not None
         psd_files = sorted(glob.glob(os.path.join(psd_dir, "*.psd")))
@@ -469,7 +700,7 @@ def run_validation(
         print(f"Sibling agent repo: {agent_root}")
         print(f"Archetype preset: {eff_archetype} | Simulated SKU: {order_summary['sku']}")
 
-        non_shirt_archetypes = {"wallet_card_2sides", "car_visor_clip", "wood_plaque_3d"}
+        non_shirt_archetypes = {"wallet_card_2sides", "car_visor_clip", "wood_plaque_3d", "acrylic_keychain", "acrylic_2zone_cut_and_design"}
         for pfile in psd_files:
             psd_info = inspect_psd_file(Path(pfile), sku=str(order_summary["sku"]))
             sig = compute_structural_signature(psd_info)
@@ -487,6 +718,12 @@ def run_validation(
             ))
             for bw in _iter_binary_text_warnings(psd_info.get("layers") or []):
                 binary_warnings.append((os.path.basename(pfile), bw))
+            for bw_adj in _check_bw_adjustment_clipping(psd_info.get("layers") or []):
+                binary_warnings.append((os.path.basename(pfile), bw_adj))
+            for f_msg in _check_font_option_against_psd(order_summary, psd_info.get("layers") or []):
+                binary_warnings.append((os.path.basename(pfile), f_msg))
+            for pc_msg in _detect_per_char_text_groups(psd_info.get("layers") or []):
+                contract_notices.append((os.path.basename(pfile), pc_msg))
 
             if run_qc:
                 qc_state = _psd_info_to_qc_state(psd_info)
@@ -528,8 +765,12 @@ def run_validation(
     print("-" * 78)
     print(f"structural_sig count: {len(unique_sigs)} ({unique_sigs}) -> {'PASS' if sig_ok else 'MISMATCH'}")
 
+    if contract_notices:
+        for nfile, nmsg in contract_notices:
+            print(f"  {nfile}: {nmsg}")
+
     if binary_warnings:
-        print(f"[TEXT CONTRACT WARN] {len(binary_warnings)} finding(s):")
+        print(f"[TEXT/CONTRACT WARN] {len(binary_warnings)} finding(s):")
         for bfile, msg in binary_warnings:
             print(f"  - {bfile}: {msg}")
 
@@ -567,7 +808,7 @@ def main() -> None:
     parser.add_argument(
         "--archetype",
         default=None,
-        help="Optional archetype preset (bootleg_shirt, frame_memorial_cutout_sandwich, monogram_alphabet, character_skin_variant_toggle, wallet_card_2sides, car_visor_clip, wood_plaque_3d)",
+        help="Optional archetype preset (bootleg_shirt, frame_memorial_cutout_sandwich, monogram_alphabet, character_skin_variant_toggle, wallet_card_2sides, car_visor_clip, wood_plaque_3d, acrylic_keychain, acrylic_2zone_cut_and_design)",
     )
     parser.add_argument("--order-json", default=None, help="Optional real HapiTrack order JSON file")
     parser.add_argument("--no-qc", action="store_true", help="Skip Tier-1 geometry QC check on --psd-dir")

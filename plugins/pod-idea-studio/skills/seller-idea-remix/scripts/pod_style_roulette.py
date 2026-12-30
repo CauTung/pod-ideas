@@ -70,7 +70,11 @@ CARRIER_SPECS: dict[str, dict[str, str]] = {
     },
     "car-visor": {
         "aspect_ratio": "1:1 or 4:5 (~3.5-4.5 in mounted on car sun visor)",
-        "physical_notes": "Clear beveled cast acrylic or 2-layer 3D laser-cut hardwood clip; keep silhouette organic & crisp, subject 42%-56% focal share, zero Spotify trademark logos.",
+        "physical_notes": "Clear beveled cast acrylic or 2-layer 3D laser-cut hardwood clip; keep silhouette organic & crisp, subject 42%-56% focal share, zero third-party platform trademark logos.",
+    },
+    "keychain": {
+        "aspect_ratio": "2:3 or 1:1 die-cut (~2x3 in pocket acrylic)",
+        "physical_notes": "Laser-cut cast acrylic pocket charm (~3mm thick) with top eyelet tab & split keyring; favor light visual density so faces and 1-2 short captions stay effortless at 200px thumbnail.",
     },
 }
 
@@ -150,6 +154,14 @@ CAR_VISOR_MEDIA: list[str] = [
     "Handcrafted natural birch plywood visor keepsake with deeply recessed dark-walnut laser engraving and organic relief",
     "Warm honey-oak dashboard marquetry crest with dark espresso inlay contours and satin brushed steel top visor clip",
     "Crystal-clear transparent acrylic pocket-single plaque revealing warm tan car sun visor texture through generous air",
+]
+
+KEYCHAIN_ACRYLIC_MEDIA: list[str] = [
+    "Crystal-clear 3mm laser-cut cast acrylic with polished refractive edge, silver split keyring, and flat UV white underbase",
+    "Matte satin jet-black cast acrylic pocket charm with high-contrast ivory UV-printed typography and clean rounded tab",
+    "Opaque satin warm-white cast acrylic rectangular charm paired with crisp charcoal UV ink and honest grounded daylight shadow",
+    "Minimalist contour die-cut clear acrylic silhouette charm featuring an uncluttered bottom caption margin and thin protective border",
+    "Instant-film style pocket acrylic keepsake balancing a dominant upper portrait window with airy two-tier lower typography",
 ]
 
 # ---------------------------------------------------------------------------
@@ -351,7 +363,7 @@ DENSITY_GUIDANCE: dict[str, str] = {
     "rich": "Allow fuller layered graphic craft and tactile material detail while strictly preserving subject dominance and 200px legibility.",
 }
 
-COMPACT_CARRIERS = {"wallet-card", "ornament", "car-visor"}
+COMPACT_CARRIERS = {"wallet-card", "ornament", "car-visor", "keychain"}
 
 # ---------------------------------------------------------------------------
 # Axis 5: Mode-specific anti-cliché guardrails (product-agnostic)
@@ -460,6 +472,8 @@ def _target_surfaces(carrier: str, surface: str) -> list[str]:
         return ["black-metal", "silver-metal", "gold-metal"]
     if carrier == "car-visor":
         return ["walnut-wood", "birch-wood", "dark-tee"]
+    if carrier == "keychain":
+        return ["light-tee", "dark-tee", "silver-metal"]
     return ["dark-tee", "light-tee"]
 
 
@@ -468,6 +482,8 @@ def _resolve_density_seq(carrier: str, density: str) -> list[str]:
         return [density]
     if carrier == "car-visor":
         return ["balanced", "light", "balanced"]
+    if carrier == "keychain":
+        return ["light", "light", "balanced"]
     if carrier in COMPACT_CARRIERS:
         return ["light", "light", "balanced"]
     return ["light", "balanced", "rich"]
@@ -478,12 +494,16 @@ def _build_craft_pool(mode: str, carrier: str, density: str) -> list[str]:
         pool = list(LIGHT_CRAFT_MEDIA)
         if carrier == "car-visor":
             pool.extend(CAR_VISOR_MEDIA)
+        elif carrier == "keychain":
+            pool.extend(KEYCHAIN_ACRYLIC_MEDIA)
         return pool
     pool = list(CRAFT_MEDIA[mode])
     if carrier == "wallet-card":
         pool.extend(WALLET_CARD_METAL_MEDIA)
     elif carrier == "car-visor":
         pool.extend(CAR_VISOR_MEDIA)
+    elif carrier == "keychain":
+        pool.extend(KEYCHAIN_ACRYLIC_MEDIA)
     if density == "balanced":
         pool.extend(LIGHT_CRAFT_MEDIA)
     return pool

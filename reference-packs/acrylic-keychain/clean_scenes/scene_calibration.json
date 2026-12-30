@@ -1,0 +1,75 @@
+{
+  "carrier": "acrylic-keychain",
+  "aspect_ratio": "5:4",
+  "canvas_size_px": [1800, 1440],
+  "light_direction": "upper-right-to-lower-left",
+  "physical_calibration": {
+    "acrylic_body_width_cm": 5.55,
+    "acrylic_cut_px": [656, 1080],
+    "acrylic_body_px": [656, 982],
+    "hole_center_in_cut_px": [327.6, 60.6],
+    "hole_radius_px": 19.0,
+    "silver_keyring_outer_diameter_cm": 2.5,
+    "keyring_to_keychain_width_ratio": 0.4505
+  },
+  "hardware_asset": {
+    "file": "keyring_silver_rgba.png",
+    "src_size_px": [1024, 1024],
+    "ring_center_px": [511.5, 441.0],
+    "ring_outer_diameter_px": 684,
+    "anchor_hole_xy_px": [510.5, 900.0]
+  },
+  "scenes": {
+    "scene_01_upright_clear": {
+      "scene_image": "scene_01_upright_clear.png",
+      "mode": "upright_clear_slab_overlay",
+      "neutral_bounce": true,
+      "acrylic_outer_rect_px": [649, 588, 1149, 1298],
+      "safe_content_padding_px": {
+        "left_right": 28,
+        "top": 24,
+        "bottom": 22
+      }
+    },
+    "scene_02_flatlay_single": {
+      "scene_image": "scene_02_flatlay_single.png",
+      "mode": "flatlay_single",
+      "neutral_bounce_for_light_variants": true,
+      "extrude_xy_px": [-4.5, 7.5],
+      "slots": [
+        {
+          "role": "single_hero",
+          "center": [930, 865],
+          "width": 540,
+          "angle_deg_ccw": 11.5
+        }
+      ]
+    },
+    "scene_03_flatlay_trio": {
+      "scene_image": "scene_03_flatlay_trio.png",
+      "mode": "flatlay_trio",
+      "neutral_bounce_for_light_variants": true,
+      "extrude_xy_px": [-3.2, 5.2],
+      "slots": [
+        {
+          "role": "left_dark",
+          "center": [405, 770],
+          "width": 375,
+          "angle_deg_ccw": 10.5
+        },
+        {
+          "role": "center_clear",
+          "center": [900, 645],
+          "width": 375,
+          "angle_deg_ccw": -3.0
+        },
+        {
+          "role": "right_light",
+          "center": [1395, 965],
+          "width": 375,
+          "angle_deg_ccw": -13.0
+        }
+      ]
+    }
+  }
+}

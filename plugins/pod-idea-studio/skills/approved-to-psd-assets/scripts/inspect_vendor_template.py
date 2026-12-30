@@ -716,6 +716,169 @@ def generate_material_preview(
     print(f"[PREVIEW] Saved {out_path} ({material_name}, {len(boxes)} region(s))")
 
 
+def detect_two_zone_cut_and_design(info: Dict[str, Any], raw_arr: Optional[np.ndarray]) -> Optional[Dict[str, Any]]:
+    """Detect stacked 2-zone templates (top FILE CUT + bottom FILE DESIGN/FILE IN) and compute Y offset."""
+    h = int(info.get("height") or 0)
+    w = int(info.get("width") or 0)
+    if h <= 0 or w <= 0:
+        return None
+    layers = info.get("layers") or []
+    cut_lyrs = [l for l in layers if re.search(r"file\s*cut|layer\s*cut|cut\s*line", str(l.get("name") or ""), re.IGNORECASE)]
+    des_lyrs = [l for l in layers if re.search(r"file\s*design|file\s*in", str(l.get("name") or ""), re.IGNORECASE)]
+    if cut_lyrs and des_lyrs:
+        cb = cut_lyrs[0].get("bbox") or [0, 0, 0, 0]
+        db = des_lyrs[0].get("bbox") or [0, 0, 0, 0]
+        if cb[3] > cb[1] and db[3] > db[1] and db[1] >= cb[3] - 10:
+            return {
+                "layout_type": "two_zone_cut_and_design",
+                "cut_bbox": list(cb),
+                "design_bbox": list(db),
+                "design_offset_y": int(db[1] - cb[1]),
+                "zone_height": int(h // 2),
+                "source": "layers",
+            }
+    # Fallback pixel detection: dark opaque silhouette in top half + empty middle seam
+    if raw_arr is not None and raw_arr.shape[2] >= 4 and h >= w * 1.6:
+        mid = h // 2
+        alpha = raw_arr[:, :, 3]
+        top_mask = alpha[:mid, :] > 128
+        bot_mask = alpha[mid:, :] > 128
+        top_ys = np.where(top_mask.any(axis=1))[0]
+        bot_ys = np.where(bot_mask.any(axis=1))[0]
+        seam_band = alpha[max(0, mid - 12) : min(h, mid + 12), :]
+        if top_ys.size >= 20 and int((seam_band > 20).sum()) == 0:
+            offset_y = mid
+            if bot_ys.size >= 20:
+                offset_y = int((mid + bot_ys.min()) - top_ys.min())
+            return {
+                "layout_type": "two_zone_cut_and_design",
+                "cut_top_y": int(top_ys.min()),
+                "cut_bottom_y": int(top_ys.max()) + 1,
+                "design_offset_y": int(offset_y),
+                "zone_height": int(mid),
+                "source": "alpha_halves",
+            }
+    return None
+
+
+def audit_eyelet_geometry(
+    source_arr: np.ndarray,
+    dpi: float,
+    top_limit_y: Optional[int] = None,
+) -> Optional[Dict[str, Any]]:
+    """Measure circular eyelet hole diameter and minimum surrounding wall thickness from a FILE CUT alpha mask."""
+    if source_arr is None or source_arr.ndim != 3 or source_arr.shape[2] < 4 or dpi <= 0:
+        return None
+    h, w, _ = source_arr.shape
+    y_end = min(h, top_limit_y) if top_limit_y else h
+    sub_a = source_arr[:y_end, :, 3] > 128
+    if int(sub_a.sum()) < 200:
+        return None
+    # Locate dark/solid cut silhouette pixels in the upper 35% of the silhouette
+    ys, xs = np.where(sub_a)
+    sil_top = int(ys.min())
+    sil_bot = int(ys.max())
+    sil_h = max(1, sil_bot - sil_top + 1)
+    scan_bot = min(y_end, sil_top + max(40, int(round(sil_h * 0.35))))
+
+    # Flood-fill exterior transparent region within [0:scan_bot+20] to find enclosed interior holes
+    roi_end = min(y_end, scan_bot + 20)
+    solid = sub_a[:roi_end, :]
+    rh, rw = solid.shape
+    exterior = np.zeros((rh, rw), dtype=bool)
+    q: deque[Tuple[int, int]] = deque()
+    for cx in range(rw):
+        if not solid[0, cx]:
+            exterior[0, cx] = True
+            q.append((0, cx))
+    for cy in range(rh):
+        for cx in (0, rw - 1):
+            if not solid[cy, cx] and not exterior[cy, cx]:
+                exterior[cy, cx] = True
+                q.append((cy, cx))
+    while q:
+        cy, cx = q.popleft()
+        if cy > 0 and not exterior[cy - 1, cx] and not solid[cy - 1, cx]:
+            exterior[cy - 1, cx] = True
+            q.append((cy - 1, cx))
+        if cy + 1 < rh and not exterior[cy + 1, cx] and not solid[cy + 1, cx]:
+            exterior[cy + 1, cx] = True
+            q.append((cy + 1, cx))
+        if cx > 0 and not exterior[cy, cx - 1] and not solid[cy, cx - 1]:
+            exterior[cy, cx - 1] = True
+            q.append((cy, cx - 1))
+        if cx + 1 < rw and not exterior[cy, cx + 1] and not solid[cy, cx + 1]:
+            exterior[cy, cx + 1] = True
+            q.append((cy, cx + 1))
+
+    holes = (~solid) & (~exterior)
+    hy, hx = np.where(holes)
+    if hy.size < 16:
+        return None
+    # Restrict to the top-most hole component around min hy
+    hole_top_y = int(hy.min())
+    visited_h = np.zeros((rh, rw), dtype=bool)
+    seed_idx = int(np.argmin(hy))
+    sy, sx = int(hy[seed_idx]), int(hx[seed_idx])
+    hq: deque[Tuple[int, int]] = deque([(sy, sx)])
+    visited_h[sy, sx] = True
+    comp_pts: List[Tuple[int, int]] = []
+    while hq:
+        cy, cx = hq.popleft()
+        comp_pts.append((cx, cy))
+        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+            if 0 <= ny < rh and 0 <= nx < rw and holes[ny, nx] and not visited_h[ny, nx]:
+                visited_h[ny, nx] = True
+                hq.append((ny, nx))
+    if len(comp_pts) < 16:
+        return None
+    pts_arr = np.array(comp_pts, dtype=np.int32)
+    hx0, hy0 = int(pts_arr[:, 0].min()), int(pts_arr[:, 1].min())
+    hx1, hy1 = int(pts_arr[:, 0].max()) + 1, int(pts_arr[:, 1].max()) + 1
+    hole_w = hx1 - hx0
+    hole_h = hy1 - hy0
+    hole_diam_px = 0.5 * (hole_w + hole_h)
+    hole_cx = int(round((hx0 + hx1 - 1) / 2.0))
+    hole_cy = int(round((hy0 + hy1 - 1) / 2.0))
+
+    # Measure minimum wall thickness along top, left, and right rays from hole edge
+    top_wall = 0
+    for yy in range(hy0 - 1, -1, -1):
+        if solid[yy, hole_cx]:
+            top_wall += 1
+        else:
+            break
+    left_wall = 0
+    for xx in range(hx0 - 1, -1, -1):
+        if solid[hole_cy, xx]:
+            left_wall += 1
+        else:
+            break
+    right_wall = 0
+    for xx in range(hx1, rw):
+        if solid[hole_cy, xx]:
+            right_wall += 1
+        else:
+            break
+    min_wall_px = min(top_wall, left_wall, right_wall)
+    hole_in = hole_diam_px / dpi
+    wall_in = min_wall_px / dpi
+    status = "PASS" if (hole_in >= 0.09 and wall_in >= 0.12) else "WARN"
+    return {
+        "status": status,
+        "hole_bbox": [hx0, hy0, hx1, hy1],
+        "hole_center": [hole_cx, hole_cy],
+        "hole_diameter_px": round(hole_diam_px, 2),
+        "hole_diameter_in": round(hole_in, 4),
+        "wall_top_px": top_wall,
+        "wall_left_px": left_wall,
+        "wall_right_px": right_wall,
+        "min_wall_px": min_wall_px,
+        "min_wall_in": round(wall_in, 4),
+        "target_note": "hole >= 0.09 in, wall >= 0.12 in (ideal 0.13-0.15 in)",
+    }
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Read-only inspector for vendor .tif/.tiff (Tag 37724), .psd, or guides .png print templates."
@@ -744,6 +907,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Manual override 'x0,y0,x1,y1;x0,y0,x1,y1' for die-cut regions.",
     )
     parser.add_argument("--corner-radius", type=int, default=16, help="Corner radius px for blank previews (default: 16).")
+    parser.add_argument(
+        "--audit-eyelet",
+        action="store_true",
+        help="Explicitly measure eyelet hole diameter and surrounding wall thickness (in) from alpha cut mask.",
+    )
     return parser
 
 
@@ -804,6 +972,18 @@ def main() -> int:
     regions = detect_regions(info, rgb_arr)
     info["detected_regions"] = regions
 
+    two_zone = detect_two_zone_cut_and_design(info, raw_source_arr)
+    if two_zone is not None:
+        info["two_zone_layout"] = two_zone
+        info["layout_type"] = two_zone["layout_type"]
+        info["design_offset_y"] = two_zone["design_offset_y"]
+
+    if args.audit_eyelet or two_zone is not None:
+        top_lim = int(two_zone["zone_height"]) if two_zone is not None else None
+        eyelet = audit_eyelet_geometry(raw_source_arr, float(info.get("dpi_x") or 300.0), top_limit_y=top_lim)
+        if eyelet is not None:
+            info["eyelet_audit"] = eyelet
+
     if args.die_cut_boxes:
         die_cut_boxes = args.die_cut_boxes
     else:
@@ -818,6 +998,15 @@ def main() -> int:
     print(f"  Die-cut boxes ({len(die_cut_boxes)}): {die_cut_boxes}")
     print(f"  Safe-zone boxes ({len(regions['safe_zone_candidates'])}): {[s['bbox'] for s in regions['safe_zone_candidates']]}")
     print(f"  Side labels ({len(regions['side_labels'])}): {[s['name'] for s in regions['side_labels']]}")
+    if info.get("two_zone_layout"):
+        tz = info["two_zone_layout"]
+        print(f"  Two-zone layout: {tz['layout_type']} | design_offset_y={tz['design_offset_y']}px ({tz['source']})")
+    if info.get("eyelet_audit"):
+        ea = info["eyelet_audit"]
+        print(
+            f"  Eyelet audit [{ea['status']}]: hole={ea['hole_diameter_in']} in ({ea['hole_diameter_px']}px) | "
+            f"min_wall={ea['min_wall_in']} in ({ea['min_wall_px']}px) [{ea['target_note']}]"
+        )
 
     if args.guides_out:
         if rgb_arr is None:

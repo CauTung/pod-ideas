@@ -118,7 +118,7 @@ var POD_PS = (function () {
 
     api.moveToGroup = function (layer, group, toTop) {
         if (group.layers.length === 0) {
-            layer.move(group, ElementPlacement.INSIDE);
+            layer.move(group, ElementPlacement.PLACEATBEGINNING);
         } else if (toTop) {
             layer.move(group.layers[0], ElementPlacement.PLACEBEFORE);
         } else {

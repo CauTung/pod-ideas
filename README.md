@@ -6,7 +6,9 @@ Thư mục làm việc dành riêng cho khâu phân tích ý tưởng thương m
 
 ```text
 <repo-root>/
-├── sync_plugin.bat                   # [1-Click] Kéo git pull & đồng bộ plugin live sang máy hiện tại
+├── sync_plugin.bat                   # [1-Click] Kéo git pull & đồng bộ plugin live (hỗ trợ --doctor)
+├── scripts\
+│   └── test_plugin_health.py         # Kiểm thử sức khỏe & smoke test tự động cho toàn bộ script plugin
 ├── docs\                             # Đặc tả kỹ thuật tổng thể (specs.md & spec/01..06)
 ├── CHANGELOG.md                      # Nhật ký phiên bản & cột mốc dự án
 ├── plugins\
@@ -17,7 +19,9 @@ Thư mục làm việc dành riêng cho khâu phân tích ý tưởng thương m
 │   ├── character-skin\               # Mẫu áo Nhân vật đổi màu da + style-dna.md
 │   ├── monogram-alphabet\            # Mẫu áo Chữ cái Monogram A–Z + style-dna.md
 │   ├── wallet-card\                  # Thẻ ví kim loại 2 mặt (không nền, in tràn nền cắt khuôn & bối cảnh mockup) + style-dna.md
-│   └── car-visor-clip\               # Kẹp chắn nắng ô tô (acrylic đa ảnh & vật liệu nổi 3D đa lớp) + style-dna.md
+│   ├── car-visor-clip\               # Kẹp chắn nắng ô tô (acrylic đa ảnh & vật liệu nổi 3D đa lớp) + style-dna.md
+│   ├── acrylic-keychain\             # Móc khóa acrylic chữ nhật & bối cảnh sạch tái sử dụng + style-dna.md
+│   └── y2k-chrome\                   # Chữ kim loại ánh chrome & viền sticker đa lớp ở cấp Group + style-dna.md
 └── projects\                         # Mỗi đơn hàng/ý tưởng của Seller là 1 thư mục theo ngày
     └── YYYY-MM-DD_seller_ten-mau\
         ├── 01_seller_input\          # Ảnh mẫu & note gốc từ Seller + brief.md
