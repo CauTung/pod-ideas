@@ -1,0 +1,12 @@
+{
+  "order_id": "TEST-MUSIC-KC-001",
+  "sku": "MUSIC-PLAYER-ACRYLIC-KEYCHAIN",
+  "customizations": {
+    "Select Style": "Vinyl Disc",
+    "Select Text Color": "Black",
+    "Select Photo Style": "Color",
+    "Enter Song Name": "Our First Valentine",
+    "Enter Custom Text": "May & Andrew",
+    "Upload Photo 1": "sample_couple_photo.png"
+  }
+}
