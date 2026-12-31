@@ -1,6 +1,7 @@
 /*
  * Auto-PSD Builder — Vintage 1-Color Cruise Social Club Tee (9 Comfort Colors Editions)
  * Canvas: 4500 x 5100 px @ 300 DPI, RGB 8-bit, Transparent Background
+ * Fonts: AppleGaramond-Bold (tall flared vintage serif, lining figures) + BallantinesScriptEFBold (sweeping calligraphic script)
  * Archetype: 1-sided front-print monochrome tee, 100% Live Photoshop Text, 0 Disney/Mickey IP
  *
  * Strictly pure ES3 ASCII. Uses shared helper library ps_common_es3.jsxinc.
@@ -18,45 +19,45 @@
     var OUT_DIR = POD_PS.resolveOutputFolder(SCRIPT_DIR, "../04_psd_output");
     var LOG_FILE = new File(SCRIPT_DIR.fsName + "/build_psd.log");
     var SILENT = POD_PS.isSilentRun(SCRIPT_DIR);
+    var PATINA_MASK_FILE = new File(ASSETS_DIR.fsName + "/vintage_text_patina_mask.png");
 
     var DPI = 300;
     var CANVAS_W = 4500;
     var CANVAS_H = 5100;
     var CENTER_X = 2250;
 
-    // Layout constants synced with layout_metrics.json (recalibrated cleanly below)
-    var ART_X0 = 540;
-    var ART_Y0 = 880;
-    var ICONS_X0 = 380;
-    var ICONS_H = 280;
+    // Layout constants synced with layout_metrics.json (3600 x 2979 at (450, 920), horizon~3624)
+    var ART_X0 = 450;
+    var ART_Y0 = 920;
+    var WAVES_TOP_Y = 3670;
 
-    // Text geometry (all tuned for 4500 x 5100 @ 300 DPI)
-    var TOP_ARC_SIZE_PX = 470;
+    // Text geometry matched tightly to Concept 01 (02_concepts/concept_01_polish_master.png)
+    var TOP_ARC_SIZE_PX = 560;
     var TOP_ARC_TRACKING = 30;
     var TOP_ARC_MAX_W = 3680;
-    var TOP_ARC_BEND = 24;
+    var TOP_ARC_BEND = 27;
     var TOP_ARC_CX = CENTER_X;
-    var TOP_ARC_CY = 640;
+    var TOP_ARC_CY = 805;
 
-    var EST_YEAR_SIZE_PX = 168;
-    var EST_YEAR_TRACKING = 35;
-    var EST_LEFT_X = 520;
-    var YEAR_RIGHT_X = 3980;
-    var EST_YEAR_TOP_Y = 3190;
+    var EST_YEAR_SIZE_PX = 225;
+    var EST_YEAR_TRACKING = 30;
+    var EST_LEFT_X = 470;
+    var YEAR_RIGHT_X = 4030;
+    var EST_YEAR_TOP_Y = 3355;
 
-    var SCRIPT_SIZE_PX = 580;
-    var SCRIPT_MAX_W = 3560;
-    var SCRIPT_TOP_Y = 3690;
+    var SCRIPT_SIZE_PX = 740;
+    var SCRIPT_MAX_W = 3640;
+    var SCRIPT_TOP_Y = 3700;
 
-    var FAMILY_SIZE_PX = 165;
-    var FAMILY_TRACKING = 50;
-    var FAMILY_MAX_W = 2640;
+    var FAMILY_SIZE_PX = 230;
+    var FAMILY_TRACKING = 65;
+    var FAMILY_MAX_W = 2960;
     var FAMILY_TOP_Y = 4340;
 
-    var BOTTOM_OPT_SIZE_PX = 112;
+    var BOTTOM_OPT_SIZE_PX = 120;
     var BOTTOM_OPT_TRACKING = 85;
     var BOTTOM_OPT_MAX_W = 3200;
-    var BOTTOM_OPT_TOP_Y = 4610;
+    var BOTTOM_OPT_TOP_Y = 4660;
 
     var COLORWAYS = [
         { id: 1, slug: "Ivory",      label: "Ivory",       inkRgb: [91, 130, 179],  bgRgb: [243, 239, 230] },
@@ -85,6 +86,26 @@
         return bg;
     }
 
+    function applyTypeScaleAndBold(lyr, vScale, hScale, fauxBold) {
+        var ti = lyr.textItem;
+        if (vScale !== undefined) {
+            try { ti.verticalScale = vScale; } catch (e1) {}
+        }
+        if (hScale !== undefined) {
+            try { ti.horizontalScale = hScale; } catch (e2) {}
+        }
+        if (fauxBold === true) {
+            try { ti.fauxBold = true; } catch (e3) {}
+        }
+    }
+
+    function centerLayerHorizAndTopY(lyr, centerX, topY) {
+        var b = lyr.bounds;
+        var curCx = (b[0].as("px") + b[2].as("px")) / 2.0;
+        var curTop = b[1].as("px");
+        lyr.translate(UnitValue(centerX - curCx, "px"), UnitValue(topY - curTop, "px"));
+    }
+
     var logLines = [];
     var oldDialogs = app.displayDialogs;
     var oldRuler = app.preferences.rulerUnits;
@@ -96,34 +117,32 @@
     try {
         var fontMap = POD_PS.buildFontMap();
         var serifFont = POD_PS.resolveFont(fontMap, [
-            "Georgia-Bold",
-            "AGaramondPro-Bold",
             "AppleGaramond-Bold",
-            "Century725BT-Black",
-            "TimesNewRomanPS-BoldMT",
-            "Cambria-Bold"
+            "AGaramondPro-Bold",
+            "Calistoga-Regular",
+            "WindsorPro-Bold",
+            "Georgia-Bold"
         ]);
         var scriptFont = POD_PS.resolveFont(fontMap, [
-            "Pacifico-Regular",
-            "Pacifico",
+            "BallantinesScriptEFBold",
             "DancingScript-Bold",
-            "Satisfy-Regular",
-            "Satisfy",
-            "Allura-Regular",
-            "AlexBrush-Regular"
+            "GreatVibes-Regular",
+            "Allura-Regular"
         ]);
         logLines.push("[INFO] Output folder: " + OUT_DIR.fsName);
         logLines.push("[INFO] Resolved serifFont: " + serifFont);
         logLines.push("[INFO] Resolved scriptFont: " + scriptFont);
+        logLines.push("[INFO] Patina mask exists: " + PATINA_MASK_FILE.exists);
 
-        var i, cw, idx, artFile, iconsFile, doc, artGrp, textGrp;
-        var lyrTop, lyrEst, lyrYear, lyrScript, lyrFamily, lyrBottom;
-        var famBounds, famCy, iconsY0, psdFile, tmpPngFile, previewFile;
+        var i, cw, idx, artFile, wavesFile, iconsFile, doc, artGrp, textGrp;
+        var wavesLyr, iconsLyr, lyrTop, lyrEst, lyrYear, lyrScript, lyrFamily, lyrBottom;
+        var wb, famBounds, famCy, ib, icx, icy, psdFile, tmpPngFile, previewFile;
 
         for (i = 0; i < COLORWAYS.length; i += 1) {
             cw = COLORWAYS[i];
             idx = pad2(cw.id);
             artFile = new File(ASSETS_DIR.fsName + "/art_" + idx + "_" + cw.slug + ".png");
+            wavesFile = new File(ASSETS_DIR.fsName + "/waves_" + idx + "_" + cw.slug + ".png");
             iconsFile = new File(ASSETS_DIR.fsName + "/icons_" + idx + "_" + cw.slug + ".png");
 
             doc = app.documents.add(
@@ -138,21 +157,28 @@
             );
 
             try {
-                // Create groups bottom-to-top so Text sits on top of Artwork
                 artGrp = doc.layerSets.add();
                 artGrp.name = "Artwork";
 
                 textGrp = doc.layerSets.add();
                 textGrp.name = "Text";
 
-                // 1. Place text-free vintage cruise illustration & remove blank default Layer 1
-                POD_PS.placePngAt(doc, artGrp, artFile, "Vintage_Cruise_Artwork", ART_X0, ART_Y0, true);
+                // 1. Place Ocean_Waves_Layer below ship & palms (75% opacity for crisp script legibility)
+                wavesLyr = POD_PS.placePngExact(doc, artGrp, wavesFile, "Ocean_Waves_Layer", true);
+                wavesLyr.opacity = 75;
                 if (doc.artLayers.length > 0 && doc.artLayers[doc.artLayers.length - 1].name === "Layer 1") {
                     doc.artLayers[doc.artLayers.length - 1].remove();
                 }
+                wb = wavesLyr.bounds;
+                wavesLyr.translate(
+                    UnitValue(CENTER_X - (wb[0].as("px") + wb[2].as("px")) / 2.0, "px"),
+                    UnitValue(WAVES_TOP_Y - wb[1].as("px"), "px")
+                );
 
-                // 2. Live Editable Text (solid crisp ink across all 9 colors)
-                // Order inside Text group (bottom to top when using PLACEATBEGINNING/toTop=true)
+                // 2. Place text-free vintage cruise illustration above ocean waves
+                POD_PS.placePngAt(doc, artGrp, artFile, "Vintage_Cruise_Artwork", ART_X0, ART_Y0, true);
+
+                // 3. Live Editable Text (exact Concept 01 typography & proportions)
                 lyrBottom = POD_PS.createCenteredText(
                     doc, textGrp, "Custom Bottom Text", "CUSTOM TEXT",
                     serifFont, BOTTOM_OPT_SIZE_PX, BOTTOM_OPT_TRACKING,
@@ -166,17 +192,17 @@
                     serifFont, FAMILY_SIZE_PX, FAMILY_TRACKING,
                     CENTER_X, FAMILY_TOP_Y, cw.inkRgb, null, true, DPI
                 );
+                applyTypeScaleAndBold(lyrFamily, 112, 100, true);
+                centerLayerHorizAndTopY(lyrFamily, CENTER_X, FAMILY_TOP_Y);
                 POD_PS.autoFitTextWidth(lyrFamily, FAMILY_SIZE_PX, CENTER_X, FAMILY_TOP_Y, FAMILY_MAX_W, "center", DPI);
 
-                // Align flank star & anchor icons perfectly centered horizontally on CENTER_X
-                // and vertically on the rendered family name line (immune to transparent padding!)
+                // Align bolder tight flank star & tilted anchor icons cleanly to family name line
                 famBounds = lyrFamily.bounds;
                 famCy = (famBounds[1].as("px") + famBounds[3].as("px")) / 2.0;
-                iconsY0 = Math.round(famCy - ICONS_H / 2.0);
-                var iconsLyr = POD_PS.placePngExact(doc, artGrp, iconsFile, "Bottom_Flank_Icons", true);
-                var ib = iconsLyr.bounds;
-                var icx = (ib[0].as("px") + ib[2].as("px")) / 2.0;
-                var icy = (ib[1].as("px") + ib[3].as("px")) / 2.0;
+                iconsLyr = POD_PS.placePngExact(doc, artGrp, iconsFile, "Bottom_Flank_Icons", true);
+                ib = iconsLyr.bounds;
+                icx = (ib[0].as("px") + ib[2].as("px")) / 2.0;
+                icy = (ib[1].as("px") + ib[3].as("px")) / 2.0;
                 iconsLyr.translate(UnitValue(CENTER_X - icx, "px"), UnitValue(famCy - icy, "px"));
 
                 lyrScript = POD_PS.createCenteredText(
@@ -184,34 +210,50 @@
                     scriptFont, SCRIPT_SIZE_PX, 0,
                     CENTER_X, SCRIPT_TOP_Y, cw.inkRgb, null, true, DPI
                 );
+                applyTypeScaleAndBold(lyrScript, 108, 100, false);
+                centerLayerHorizAndTopY(lyrScript, CENTER_X, SCRIPT_TOP_Y);
                 POD_PS.autoFitTextWidth(lyrScript, SCRIPT_SIZE_PX, CENTER_X, SCRIPT_TOP_Y, SCRIPT_MAX_W, "center", DPI);
+                if (PATINA_MASK_FILE.exists) {
+                    POD_PS.applyMaskFromPng(doc, lyrScript, PATINA_MASK_FILE);
+                }
 
                 lyrYear = POD_PS.createRightText(
                     doc, textGrp, "Custom Year", "2027",
                     serifFont, EST_YEAR_SIZE_PX, EST_YEAR_TRACKING,
                     YEAR_RIGHT_X, EST_YEAR_TOP_Y, cw.inkRgb, null, true, DPI
                 );
+                applyTypeScaleAndBold(lyrYear, 108, 100, true);
+                var yb = lyrYear.bounds;
+                lyrYear.translate(UnitValue(YEAR_RIGHT_X - yb[2].as("px"), "px"), UnitValue(EST_YEAR_TOP_Y - yb[1].as("px"), "px"));
 
                 lyrEst = POD_PS.createLeftText(
                     doc, textGrp, "Static EST", "EST.",
                     serifFont, EST_YEAR_SIZE_PX, EST_YEAR_TRACKING,
                     EST_LEFT_X, EST_YEAR_TOP_Y, cw.inkRgb, null, true, DPI
                 );
+                applyTypeScaleAndBold(lyrEst, 108, 100, true);
+                var eb = lyrEst.bounds;
+                lyrEst.translate(UnitValue(EST_LEFT_X - eb[0].as("px"), "px"), UnitValue(EST_YEAR_TOP_Y - eb[1].as("px"), "px"));
 
                 lyrTop = POD_PS.createCenteredText(
                     doc, textGrp, "Custom Top Curved Text", "SAIL AWAY",
                     serifFont, TOP_ARC_SIZE_PX, TOP_ARC_TRACKING,
                     CENTER_X, 340, cw.inkRgb, null, true, DPI
                 );
+                applyTypeScaleAndBold(lyrTop, 132, 92, true);
+                centerLayerHorizAndTopY(lyrTop, CENTER_X, 340);
                 POD_PS.autoFitTextWidth(lyrTop, TOP_ARC_SIZE_PX, CENTER_X, 340, TOP_ARC_MAX_W, "center", DPI);
                 POD_PS.applyTextArcWarp(doc, lyrTop, TOP_ARC_BEND, 0, TOP_ARC_CX, TOP_ARC_CY);
+                if (PATINA_MASK_FILE.exists) {
+                    POD_PS.applyMaskFromPng(doc, lyrTop, PATINA_MASK_FILE);
+                }
 
-                // Verify transparency before saving final PSD
+                // Save transparent PSD first
                 psdFile = new File(OUT_DIR.fsName + "/" + cw.id + ".psd");
                 POD_PS.savePsd(doc, psdFile);
-                logLines.push("[OK] Saved " + psdFile.fsName + " (iconsY0=" + iconsY0 + ")");
+                logLines.push("[OK] Saved " + psdFile.fsName + " (famCy=" + Math.round(famCy) + ")");
 
-                // Export transparent verification PNGs for colorway 1 and 2 (1/4 size for speed)
+                // Export transparent verification PNGs for colorway 1 and 2
                 if (cw.id === 1 || cw.id === 2) {
                     var pngDoc = doc.duplicate("_TMP_PNG_" + cw.id, false);
                     pngDoc.resizeImage(UnitValue(1125, "px"), UnitValue(1275, "px"), 72, ResampleMethod.BICUBICAUTOMATIC);

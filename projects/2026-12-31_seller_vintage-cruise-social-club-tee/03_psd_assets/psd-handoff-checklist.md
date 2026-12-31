@@ -1,45 +1,46 @@
 # PSD Handoff Checklist — Vintage 1-Color Cruise Social Club Tee (9 Colorways · 100% IP-Safe)
 
-- **Ngày hoàn tất GĐ 2:** `2026-12-31`
+- **Ngày cập nhật GĐ 2 (khớp Concept 01):** `2026-12-31`
 - **Dự án:** `projects/2026-12-31_seller_vintage-cruise-social-club-tee/`
 - **Concept đã chốt:** Concept 01 (`02_concepts/concept_01_polish_master.png`)
-- **Loại sản phẩm:** Áo thun Comfort Colors in 1 mặt trước (`FRONT`), 1 màu đơn sắc (vintage screenprint patina nhẹ ở hình minh họa, chữ cá nhân hóa đậm sắc nét), **0 Disney / Mickey IP**.
-- **Quy cách file PSD:** `4500 × 5100 px @ 300 DPI`, RGB 8-bit, nền trong suốt (`alpha == 0` đạt `81.67%`).
+- **Loại sản phẩm:** Áo thun Comfort Colors in 1 mặt trước (`FRONT`), 1 màu đơn sắc (texture patina bạc nhẹ tự nhiên ở hình + mask nhẹ trên tiêu đề/script, ô tên gia đình & năm giữ nét rõ sắc), **0 Disney / Mickey IP**.
+- **Quy cách file PSD:** `4500 × 5100 px @ 300 DPI`, RGB 8-bit, nền trong suốt (`alpha == 0` đạt `78.61%`).
 
 ---
 
 ## 1. Thư mục đầu ra & Font đã khóa
 
-- **9 file PSD thành phẩm (`04_psd_output/`, gitignored cục bộ):**
-  - `04_psd_output/1.psd` .. `04_psd_output/9.psd` *(~13.0–15.6 MB/file; lấy `1.psd`..`6.psd` nếu bán gói 6 màu).*
+- **9 file PSD thành phẩm (`04_psd_output/`, lưu cục bộ / gitignored):**
+  - `04_psd_output/1.psd` .. `04_psd_output/9.psd` *(~24.6–26.7 MB/file; lấy `1.psd`..`6.psd` nếu bán gói 6 màu).*
 - **Tái tạo tự động 1-click trên mọi máy có Photoshop:**
   - `03_psd_assets/run_build_psd.bat "<thu-muc-dich>"` *(gọi `build_psd.jsx`, dùng thư viện chuẩn `plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/ps_common_es3.jsxinc`).*
-- **Font Live Text đã resolve thực tế trong Adobe Photoshop:**
-  - Vintage Serif Display (`SAIL AWAY`, `EST.`, `2027`, `THE ANDERSON FAMILY`, `CUSTOM TEXT`): **`Georgia-Bold`**
-  - Vintage Brush Script (`Social Club`): **`Pacifico-Regular`**
+- **Font Live Text đã resolve thực tế trong Adobe Photoshop (khớp Concept 01):**
+  - Vintage Serif Display (`SAIL AWAY`, `EST.`, `2027`, `THE ANDERSON FAMILY`, `CUSTOM TEXT`): **`AppleGaramond-Bold`** *(số `2027` lining thẳng hàng, dáng chữ cao cổ điển)*
+  - Vintage Calligraphic Script (`Social Club`): **`BallantinesScriptEFBold`** *(nét uốn mềm có vòng đầu `S`/`C` giống mẫu duyệt)*
 - **Ảnh preview kiểm chứng:**
   - Bảng tổng hợp 9 màu: `03_psd_assets/previews/PSD_9_COLORS_PREVIEW.jpg`
   - Từng màu: `03_psd_assets/previews/01_Ivory.jpg` .. `09_White.jpg`
 
 ---
 
-## 2. Cây Layer PSD chuẩn `photoshop-agent` (10 layers, 0 layer rác)
+## 2. Cây Layer PSD chuẩn `photoshop-agent` (11 layers, 0 layer rác)
 
 ```text
 ├── [Group] Text (ON)
-│   ├── [Type] Custom Top Curved Text (ON)  — "SAIL AWAY" (Arc Warp 24%, Live Text)
-│   ├── [Type] Static EST (ON)              — "EST." (tiêu đề tĩnh bên trái đường chân trời)
-│   ├── [Type] Custom Year (ON)             — "2027" (bên phải đường chân trời)
-│   ├── [Type] Custom Text (Script) (ON)    — "Social Club" (script đậm rõ nét)
-│   ├── [Type] Custom Family Name (ON)      — "THE ANDERSON FAMILY" (auto-fit maxWidth 2640px)
+│   ├── [Type] Custom Top Curved Text (ON)  — "SAIL AWAY" (Arc Warp 27%, AppleGaramond-Bold + Layer Mask patina nhẹ 6.6%)
+│   ├── [Type] Static EST (ON)              — "EST." (tiêu đề tĩnh bên trái đường chân trời, nét đậm đặc)
+│   ├── [Type] Custom Year (ON)             — "2027" (bên phải đường chân trời, lining figure, nét đậm đặc)
+│   ├── [Type] Custom Text (Script) (ON)    — "Social Club" (BallantinesScriptEFBold + Layer Mask patina nhẹ 6.6%)
+│   ├── [Type] Custom Family Name (ON)      — "THE ANDERSON FAMILY" (AppleGaramond-Bold, auto-fit maxWidth 2960px, nét đậm đặc)
 │   └── [Type] Custom Bottom Text (OFF)     — "CUSTOM TEXT" (tùy chọn, ẩn mặc định)
 └── [Group] Artwork (ON)
-    ├── [Pixel] Bottom_Flank_Icons (ON)     — ngôi sao 5 cánh (trái) + mỏ neo nghiêng -30° (phải)
-    └── [Pixel] Vintage_Cruise_Artwork (ON) — tàu mũi mỏ neo + mặt trời + la bàn + bánh lái + hải âu + 2 cây cọ (0 chữ, 0 IP)
+    ├── [Pixel] Bottom_Flank_Icons (ON)     — ngôi sao 5 cánh đậm (trái) + mỏ neo nghiêng -32° (phải) ôm sát tên gia đình
+    ├── [Pixel] Vintage_Cruise_Artwork (ON) — tàu mũi mỏ neo + mặt trời + la bàn + bánh lái + hải âu + 2 cây cọ (3600×2979, 0 chữ, 0 IP)
+    └── [Pixel] Ocean_Waves_Layer (ON)      — dải gợn sóng biển ngang khắc nét mảnh (Opacity 75%) lót sau "Social Club"
 ```
 
 - **Đảm bảo kỹ thuật:**
-  - Tất cả **6 layer chữ** đều là **Live Photoshop Text** màu mực đồng nhất sắc nét theo từng bản màu (không gộp phẳng, không rách chữ).
+  - Tất cả **6 layer chữ** đều là **Live Photoshop Text** màu mực đồng nhất theo từng bản màu (patina áp qua **Layer Mask không phá hủy** trên `SAIL AWAY` và `Social Club`, gỡ/chỉnh trực tiếp bất kỳ lúc nào; còn `EST.`, `2027`, `THE ANDERSON FAMILY`, `CUSTOM TEXT` giữ mực đặc sắc nét).
   - Không còn `Layer 1` rỗng `0x0`; không có layer mang tên cấm (`-Photoroom` + ID dài, UUID, `DEMO`, `MẪU PREVIEW`).
   - Khớp từng pixel (`0.00 px` drift) giữa cả 9 file `1.psd`..`9.psd`.
 
@@ -49,7 +50,7 @@
 
 | Công cụ kiểm định | Kết quả | Chi tiết |
 |---|---|---|
-| `run_and_verify_psd.py` | **PASS** | 9/9 PSDs `4500×5100 px @ 300 DPI`, `RGB 8-bit`, `layers=10`, `Groups=2`, `Type=6`, `alpha==0: 81.67%` (`bbox [130, 82, 995, 1126]`), `sig=34cf9fb5a654da92` |
+| `run_and_verify_psd.py` | **PASS** | 9/9 PSDs `4500×5100 px @ 300 DPI`, `RGB 8-bit`, `layers=11`, `Groups=2`, `Type=6`, `alpha==0: 78.61%` (`bbox [112, 110, 1008, 1137]`), `sig=93fa87324cee12ec` |
 | `validate_with_photoshop_agent.py` (kèm `sample_order_test.json`) | **GREEN** | 9/9 PSDs đạt **`GREEN`** (`text_only` / `FREEFORM_CUTOUT`), **`structural_sig count: 1` (`c4ebaf40e340474b`) → PASS** |
 | `qc_rules.evaluate_tier1_qc` | **PASS** | 9/9 PSDs đạt **`PASS (0 issue(s))`** |
 
@@ -90,6 +91,7 @@
 
 - [x] `1.psd`..`9.psd` nền trong suốt sạch (`alpha==0` xác minh qua `_tmp_01.png` & `_tmp_02.png`).
 - [x] `0` yếu tố Disney/Mickey (đã thay mũi tàu bằng mỏ neo, cờ góc trái bằng la bàn + hải âu, năm `1998` bằng `2027`).
+- [x] Font `AppleGaramond-Bold` + `BallantinesScriptEFBold`, lớp sóng biển `Ocean_Waves_Layer`, mask patina nhẹ không phá hủy khớp Concept 01.
 - [x] Chữ tên và năm rõ nét trên cả 3 cặp tonal nhẹ (`Ivory`, `Blossom`, `Mustard`).
 - [x] Đồng nhất `structural_sig` giữa cả 9 file (`validate_with_photoshop_agent.py` báo `GREEN`, `0 issues`).
-- [x] Đã xoá file tạm (`_scratch_assets_check.jpg`, `_tmp_01.png`, `_tmp_02.png`).
+- [x] Đã xoá file tạm (`_scratch_assets_check.jpg`, `_tmp_compare_ref_vs_psd.jpg`, `_tmp_01.png`, `_tmp_02.png`).
