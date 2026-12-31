@@ -1,0 +1,87 @@
+{
+  "canvas_w": 4500,
+  "canvas_h": 5100,
+  "art_x0": 540,
+  "art_y0": 820,
+  "art_w": 3420,
+  "art_h": 2830,
+  "horizon_local_y": 2569,
+  "horizon_canvas_y": 3389,
+  "icons_x0": 380,
+  "icons_w": 3740,
+  "icons_h": 280,
+  "colorways": [
+    {
+      "id": 1,
+      "slug": "Ivory",
+      "garment": "Ivory",
+      "ink_name": "Dusty Blue",
+      "hex": "#5B82B3",
+      "bg_hex": "#F3EFE6"
+    },
+    {
+      "id": 2,
+      "slug": "Pepper",
+      "garment": "Pepper",
+      "ink_name": "Sand",
+      "hex": "#E8CDA4",
+      "bg_hex": "#3B3A3B"
+    },
+    {
+      "id": 3,
+      "slug": "Moss",
+      "garment": "Moss",
+      "ink_name": "Cream",
+      "hex": "#F4E8CC",
+      "bg_hex": "#4E5847"
+    },
+    {
+      "id": 4,
+      "slug": "Chambray",
+      "garment": "Chambray",
+      "ink_name": "Navy",
+      "hex": "#2B4668",
+      "bg_hex": "#B8C7D6"
+    },
+    {
+      "id": 5,
+      "slug": "Blossom",
+      "garment": "Blossom",
+      "ink_name": "Brick Red",
+      "hex": "#A8464C",
+      "bg_hex": "#E8C6C8"
+    },
+    {
+      "id": 6,
+      "slug": "BlueSpruce",
+      "garment": "Blue Spruce",
+      "ink_name": "Butter Yellow",
+      "hex": "#F2D58C",
+      "bg_hex": "#3B5756"
+    },
+    {
+      "id": 7,
+      "slug": "Mustard",
+      "garment": "Mustard",
+      "ink_name": "Brown",
+      "hex": "#5A3820",
+      "bg_hex": "#CFA24C"
+    },
+    {
+      "id": 8,
+      "slug": "Berry",
+      "garment": "Berry",
+      "ink_name": "Blush Pink",
+      "hex": "#F6CFD3",
+      "bg_hex": "#6E3446"
+    },
+    {
+      "id": 9,
+      "slug": "White",
+      "garment": "White",
+      "ink_name": "Moss Green",
+      "hex": "#4F6B4C",
+      "bg_hex": "#F8F8F6"
+    }
+  ]
+}
