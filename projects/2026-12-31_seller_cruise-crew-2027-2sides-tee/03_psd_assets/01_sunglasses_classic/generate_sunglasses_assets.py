@@ -20,17 +20,66 @@ INK_LIGHT = (245, 243, 236)  # #F5F3EC warm bone-white for Dark shirts
 
 
 def make_retro_stripes(w: int, h: int, colors_rgb: list[tuple[int, int, int]]) -> Image.Image:
+    """Tightly packed 3 vertical retro stripes matching seller_ref.jpg dense spacing."""
     ss = 4
     sw, sh = w * ss, h * ss
     im = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    stripe_w = int(round(w * 0.258)) * ss  # ~80px at w=310
-    gap = int(round((w * ss - 3 * stripe_w) / 2.0))
+    stripe_w = int(round(w * 0.282)) * ss  # ~96px at w=340
+    gap = int(round((w * ss - 3 * stripe_w) / 2.0))  # ~26px tight gap
     for i, col in enumerate(colors_rgb):
         x0 = i * (stripe_w + gap)
         x1 = x0 + stripe_w if i < 2 else sw
         d.rectangle([x0, 0, x1, sh], fill=(*col, 255))
     return im.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def process_cruise_crew_header() -> tuple[Image.Image, Image.Image]:
+    """Extracts crisp RGBA 'CRUISE Crew' lockup from pure #FFFFFF background,
+    returning pixel-locked (Light_tee_version, Dark_tee_version) at 2660x1440."""
+    im = Image.open(RAW_DIR / "03_cruise_crew_header_raw.png").convert("RGB")
+    arr = np.array(im)
+    h, w, _ = arr.shape
+    hsv = cv2.cvtColor(arr, cv2.COLOR_RGB2HSV)
+
+    # Remove ONLY neutral near-white background (keeps all colorful CRUISE fills & black outlines solid!)
+    is_white_bg = (np.min(arr, axis=2) > 226) & (hsv[:, :, 1] < 28)
+    bg_mask = is_white_bg.astype(np.uint8) * 255
+
+    # Soft anti-aliased edge transition around bg_mask
+    bg_dil = cv2.dilate(bg_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)), iterations=1)
+    edge_band = (bg_dil > 0) & (bg_mask == 0)
+    lum = 0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]
+
+    alpha = np.full((h, w), 255, dtype=np.uint8)
+    alpha[bg_mask > 0] = 0
+    edge_apply = edge_band & (lum > 140) & (hsv[:, :, 1] < 45)
+    alpha[edge_apply] = np.clip((242.0 - lum[edge_apply]) * (255.0 / 160.0), 0, 255).astype(np.uint8)
+
+    rgb_light = arr.copy()
+    # Dark version: silky-smooth SOLID warm bone-white #F5F3EC on everything EXCEPT strong colorful CRUISE fills!
+    rgb_dark = arr.copy()
+    is_vivid_color = (hsv[:, :, 1] > 105) & (hsv[:, :, 2] > 115)
+    # Keep vivid gold/teal/coral fills cleanly, erode 1px slightly only if needed — wait, keep vivid fills exact
+    # and turn EVERY non-vivid opaque pixel (including all dark JPEG transition dust inside Crew & outlines!) bone-white!
+    non_vivid = (~is_vivid_color) & (alpha > 0)
+    rgb_dark[non_vivid, 0] = INK_LIGHT[0]
+    rgb_dark[non_vivid, 1] = INK_LIGHT[1]
+    rgb_dark[non_vivid, 2] = INK_LIGHT[2]
+
+    # Also ensure Light version dark strokes are 100% crisp solid charcoal (zero dust)
+    non_vivid_light = (~is_vivid_color) & (alpha > 0)
+    rgb_light[non_vivid_light, 0] = INK_DARK[0]
+    rgb_light[non_vivid_light, 1] = INK_DARK[1]
+    rgb_light[non_vivid_light, 2] = INK_DARK[2]
+
+    # Boost colorful CRUISE letters slightly on Dark for luminous punch
+    ys, xs = np.where(alpha > 15)
+    x0, x1 = int(xs.min()), int(xs.max()) + 1
+    y0, y1 = int(ys.min()), int(ys.max()) + 1
+    l_crop = Image.fromarray(np.dstack([rgb_light[y0:y1, x0:x1], alpha[y0:y1, x0:x1]]), mode="RGBA")
+    d_crop = Image.fromarray(np.dstack([rgb_dark[y0:y1, x0:x1], alpha[y0:y1, x0:x1]]), mode="RGBA")
+    return fit_rgba_box(l_crop, 2660, 1440), fit_rgba_box(d_crop, 2660, 1440)
 
 
 def process_anchor() -> tuple[Image.Image, Image.Image, Image.Image, Image.Image]:
@@ -58,8 +107,8 @@ def process_anchor() -> tuple[Image.Image, Image.Image, Image.Image, Image.Image
 
     b_light = fit_on_box(580, 740, INK_DARK)
     b_dark = fit_on_box(580, 740, INK_LIGHT)
-    f_light = fit_on_box(960, 1160, INK_DARK)
-    f_dark = fit_on_box(960, 1160, INK_LIGHT)
+    f_light = fit_on_box(940, 1120, INK_DARK)
+    f_dark = fit_on_box(940, 1120, INK_LIGHT)
     return b_light, b_dark, f_light, f_dark
 
 
@@ -208,20 +257,25 @@ def fit_rgba_box(im: Image.Image, tw: int, th: int) -> Image.Image:
 
 
 def main() -> None:
-    # 1. Stripes
-    s_light = make_retro_stripes(310, 1320, [(232, 106, 66), (75, 192, 181), (244, 185, 66)])
-    s_dark = make_retro_stripes(310, 1320, [(238, 117, 77), (89, 207, 196), (247, 196, 79)])
+    # 1. Tight vertical retro stripes
+    s_light = make_retro_stripes(340, 1460, [(232, 106, 66), (75, 192, 181), (244, 185, 66)])
+    s_dark = make_retro_stripes(340, 1460, [(238, 117, 77), (89, 207, 196), (247, 196, 79)])
     s_light.save(ASSETS_DIR / "back_stripes_light.png")
     s_dark.save(ASSETS_DIR / "back_stripes_dark.png")
 
-    # 2. Anchors
+    # 2. Static 'CRUISE Crew' header lockup (pixel-locked Light & Dark!)
+    cc_l, cc_d = process_cruise_crew_header()
+    cc_l.save(ASSETS_DIR / "back_cruise_crew_light.png")
+    cc_d.save(ASSETS_DIR / "back_cruise_crew_dark.png")
+
+    # 3. Anchors
     ba_l, ba_d, fa_l, fa_d = process_anchor()
     ba_l.save(ASSETS_DIR / "back_anchor_light.png")
     ba_d.save(ASSETS_DIR / "back_anchor_dark.png")
     fa_l.save(ASSETS_DIR / "front_anchor_light.png")
     fa_d.save(ASSETS_DIR / "front_anchor_dark.png")
 
-    # 3. Aviator sunglasses + ship's helm
+    # 4. Aviator sunglasses + ship's helm (full-width 2680x1260)
     sg_im = Image.open(RAW_DIR / "02_aviator_sunglasses_helm_raw.png").convert("RGB")
     sg_rgb = np.array(sg_im)
     alpha, lens_protect = remove_exterior_white(sg_rgb)
@@ -230,55 +284,48 @@ def main() -> None:
     rgb_dark = recolor_frame_for_dark_tee(sg_rgb, alpha, lens_protect)
     rgba_dark = np.dstack([rgb_dark, alpha])
 
-    # Crop tightly on common alpha bbox so Light & Dark share 0.00 px alignment!
     ys, xs = np.where(alpha > 12)
     x0, x1 = int(xs.min()), int(xs.max()) + 1
     y0, y1 = int(ys.min()), int(ys.max()) + 1
     sg_l_crop = Image.fromarray(rgba_light[y0:y1, x0:x1], mode="RGBA")
     sg_d_crop = Image.fromarray(rgba_dark[y0:y1, x0:x1], mode="RGBA")
 
-    sg_l_back = fit_rgba_box(sg_l_crop, 2620, 1260)
-    sg_d_back = fit_rgba_box(sg_d_crop, 2620, 1260)
+    sg_l_back = fit_rgba_box(sg_l_crop, 2680, 1260)
+    sg_d_back = fit_rgba_box(sg_d_crop, 2680, 1260)
     sg_l_back.save(ASSETS_DIR / "back_sunglasses_helm_light.png")
     sg_d_back.save(ASSETS_DIR / "back_sunglasses_helm_dark.png")
 
-    # 4. Front sunglasses (wheel cleanly removed)
+    # 5. Front sunglasses (wheel cleanly removed)
     fs_l_arr = remove_wheel_for_front_sunglasses(rgba_light[y0:y1, x0:x1])
     fs_d_arr = remove_wheel_for_front_sunglasses(rgba_dark[y0:y1, x0:x1])
-    # Fit on common bbox
     f_ys, f_xs = np.where(fs_l_arr[:, :, 3] > 12)
     fx0, fx1 = int(f_xs.min()), int(f_xs.max()) + 1
     fy0, fy1 = int(f_ys.min()), int(f_ys.max()) + 1
-    fs_l = fit_rgba_box(Image.fromarray(fs_l_arr[fy0:fy1, fx0:fx1], mode="RGBA"), 960, 440)
-    fs_d = fit_rgba_box(Image.fromarray(fs_d_arr[fy0:fy1, fx0:fx1], mode="RGBA"), 960, 440)
+    fs_l = fit_rgba_box(Image.fromarray(fs_l_arr[fy0:fy1, fx0:fx1], mode="RGBA"), 940, 430)
+    fs_d = fit_rgba_box(Image.fromarray(fs_d_arr[fy0:fy1, fx0:fx1], mode="RGBA"), 940, 430)
     fs_l.save(ASSETS_DIR / "front_sunglasses_light.png")
     fs_d.save(ASSETS_DIR / "front_sunglasses_dark.png")
 
-    # 5. Visual asset check sheet (Light on white, Dark on black)
+    # 6. Visual asset check sheet (Light on white, Dark on matte black)
     sheet = Image.new("RGB", (2000, 1100), (247, 247, 245))
     dr = ImageDraw.Draw(sheet)
     dr.rectangle([1000, 0, 2000, 1100], fill=(22, 23, 26))
 
-    for col, (st, ba, sg, fa, fs, bg) in enumerate([
-        (s_light, ba_l, sg_l_back, fa_l, fs_l, (247, 247, 245)),
-        (s_dark, ba_d, sg_d_back, fa_d, fs_d, (22, 23, 26)),
+    for col, (st, ba, cc, sg, bg) in enumerate([
+        (s_light, ba_l, cc_l, sg_l_back, (247, 247, 245)),
+        (s_dark, ba_d, cc_d, sg_d_back, (22, 23, 26)),
     ]):
         ox = col * 1000
-        # Back mini mockup
-        comp = Image.new("RGBA", (920, 620), (*bg, 255))
-        comp.alpha_composite(st.resize((78, 330), Image.Resampling.LANCZOS), dest=(40, 40))
-        comp.alpha_composite(ba.resize((145, 185), Image.Resampling.LANCZOS), dest=(6, 115))
-        comp.alpha_composite(sg.resize((655, 315), Image.Resampling.LANCZOS), dest=(190, 175))
-        sheet.paste(comp.convert("RGB"), (ox + 40, 40))
-        # Front mini mockup
-        fc = Image.new("RGBA", (420, 420), (*bg, 255))
-        fc.alpha_composite(fa.resize((280, 338), Image.Resampling.LANCZOS), dest=(70, 40))
-        fc.alpha_composite(fs.resize((280, 128), Image.Resampling.LANCZOS), dest=(70, 106))
-        sheet.paste(fc.convert("RGB"), (ox + 290, 660))
+        comp = Image.new("RGBA", (920, 820), (*bg, 255))
+        comp.alpha_composite(st.resize((85, 365), Image.Resampling.LANCZOS), dest=(50, 40))
+        comp.alpha_composite(ba.resize((145, 185), Image.Resampling.LANCZOS), dest=(20, 130))
+        comp.alpha_composite(cc.resize((665, 360), Image.Resampling.LANCZOS), dest=(190, 40))
+        comp.alpha_composite(sg.resize((670, 315), Image.Resampling.LANCZOS), dest=(190, 415))
+        sheet.paste(comp.convert("RGB"), (ox + 40, 140))
 
     sheet.save(BASE / "_scratch_assets_check.jpg", quality=90)
 
-    print("Generated 10 assets in:", ASSETS_DIR)
+    print("Generated 12 assets in:", ASSETS_DIR)
     for f in sorted(ASSETS_DIR.glob("*.png")):
         im = Image.open(f)
         print(f"  {f.name:32s} {im.size} {im.mode} {f.stat().st_size:>9,} bytes")

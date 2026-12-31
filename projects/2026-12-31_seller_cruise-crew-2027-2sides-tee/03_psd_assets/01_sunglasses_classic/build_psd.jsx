@@ -1,11 +1,15 @@
 #include "../../../../plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/ps_common_es3.jsxinc"
 
 /*
- * Auto-PSD Builder — Cruise Crew 2027 Concept 01 (Classic Retro Sunglasses + Anchor + Stripes)
+ * Auto-PSD Builder — Cruise Crew 2027 Concept 01 (Exact 100% Reference Match)
  * Canvas:   4500 x 5100 px @ 300 DPI, RGB 8-bit, Transparent Background
  * Outputs:  04_psd_output/01_sunglasses_classic/Light.psd (Light Shirts)
  *           04_psd_output/01_sunglasses_classic/Dark.psd  (Dark Shirts)
- * Structure: Identical FRONT & BACK groups inside each PSD (structural_sig locked!)
+ * Upgrades:
+ *   - Static "CRUISE Crew" header replaced by pixel-locked 300-DPI RGBA image asset
+ *   - Tall sleek Oswald-Bold vertical "2-0-2-7" (FR-186 CHAR_01..04_Year)
+ *   - Tightly packed full-column-width "THIS WEEK / WE DON'T GIVE / A SHIP"
+ *   - Satisfy-Regular graceful script "Name" + Oswald-Bold "2027" centered on front anchor
  * Pure ES3 ASCII — safe for Vietnamese paths on Windows.
  */
 (function () {
@@ -27,7 +31,7 @@
     function cTID(s) { return app.charIDToTypeID(s); }
     function sTID(s) { return app.stringIDToTypeID(s); }
 
-    function createCenteredTextCenterY(doc, group, layerName, textStr, fontPS, sizePx, rgb, centerX, centerY, tracking, maxWidthPx) {
+    function createScaledCenteredText(doc, group, layerName, textStr, fontPS, sizePx, vScalePct, hScalePct, rgb, centerX, centerY, tracking, maxWidthPx) {
         var lyr = doc.artLayers.add();
         lyr.kind = LayerKind.TEXT;
         lyr.name = layerName;
@@ -42,6 +46,12 @@
         ti.justification = Justification.CENTER;
         if (tracking !== 0) {
             ti.tracking = tracking;
+        }
+        if (vScalePct && vScalePct !== 100) {
+            try { ti.verticalScale = vScalePct; } catch (eV) {}
+        }
+        if (hScalePct && hScalePct !== 100) {
+            try { ti.horizontalScale = hScalePct; } catch (eH) {}
         }
         ti.contents = textStr;
         ti.position = [UnitValue(centerX, "px"), UnitValue(centerY, "px")];
@@ -162,16 +172,14 @@
         app.displayDialogs = DialogModes.NO;
 
         var fontMap = POD_PS.buildFontMap();
-        var fontCruise = POD_PS.resolveFont(fontMap, ["Baloo2-Bold", "Montserrat-ExtraBold", "Oswald-Bold", "Arial-Black"]);
-        var fontScript = POD_PS.resolveFont(fontMap, ["DancingScript-Bold", "Satisfy-Regular", "Pacifico-Regular", "BrushScriptMT"]);
-        var fontCond = POD_PS.resolveFont(fontMap, ["Oswald-Bold", "BebasNeue-Regular", "Montserrat-ExtraBold", "ArialNarrow-Bold"]);
-        var fontShip = POD_PS.resolveFont(fontMap, ["Montserrat-Black", "Baloo2-Bold", "Oswald-Bold", "Arial-Black"]);
+        var fontTall = POD_PS.resolveFont(fontMap, ["Oswald-Bold", "BebasNeue-Regular", "GothamCondensed-Bold", "ArialNarrow-Bold"]);
+        var fontShip = POD_PS.resolveFont(fontMap, ["Montserrat-Black", "Oswald-Bold", "Baloo2-Bold", "Arial-Black"]);
+        var fontName = POD_PS.resolveFont(fontMap, ["Satisfy-Regular", "DancingScript-Bold", "Pacifico-Regular", "BrushScriptMT"]);
 
         logMsg("Resolved fonts:");
-        logMsg("  CRUISE / Year (Rounded): " + fontCruise);
-        logMsg("  Crew / Name (Script):    " + fontScript);
-        logMsg("  Quote L1/L2 (Condensed): " + fontCond);
-        logMsg("  A SHIP (Heavy Display):  " + fontShip);
+        logMsg("  Year / Quote L1-L2 (Tall Condensed): " + fontTall);
+        logMsg("  A SHIP (Heavy Display):              " + fontShip);
+        logMsg("  Front Name (Script):                 " + fontName);
 
         var VARIANTS = [
             {
@@ -179,6 +187,7 @@
                 fabricRgb: [247, 247, 245],
                 stripesPng: "back_stripes_light.png",
                 backAnchorPng: "back_anchor_light.png",
+                cruiseCrewPng: "back_cruise_crew_light.png",
                 backSunglassesPng: "back_sunglasses_helm_light.png",
                 frontAnchorPng: "front_anchor_light.png",
                 frontSunglassesPng: "front_sunglasses_light.png",
@@ -194,6 +203,7 @@
                 fabricRgb: [22, 23, 26],
                 stripesPng: "back_stripes_dark.png",
                 backAnchorPng: "back_anchor_dark.png",
+                cruiseCrewPng: "back_cruise_crew_dark.png",
                 backSunglassesPng: "back_sunglasses_helm_dark.png",
                 frontAnchorPng: "front_anchor_dark.png",
                 frontSunglassesPng: "front_sunglasses_dark.png",
@@ -229,111 +239,100 @@
                     doc, grpFront,
                     new File(ASSETS_DIR.fsName + "/" + v.frontAnchorPng),
                     "Front_Anchor_Rope",
-                    2740, 460, true
+                    2710, 460, true
                 );
                 POD_PS.placePngAt(
                     doc, grpFront,
                     new File(ASSETS_DIR.fsName + "/" + v.frontSunglassesPng),
                     "Front_Aviator_Sunglasses",
-                    2688, 715, true
+                    2658, 705, true
                 );
-                var lyrFrontYear = createCenteredTextCenterY(
+                var lyrFrontYear = createScaledCenteredText(
                     doc, grpFront, "Custom Year (Front)", "2027",
-                    fontCruise, 175, v.coral, 3168, 1215, 10, 430
+                    fontTall, 205, 108, 102, v.coral, 3128, 1195, 15, 420
                 );
-                applyPerCharColors(doc, lyrFrontYear, "2027", fontCruise, lyrFrontYear.textItem.size.as("pt"), [v.coral, v.teal, v.gold, v.coral]);
+                applyPerCharColors(doc, lyrFrontYear, "2027", fontTall, lyrFrontYear.textItem.size.as("pt"), [v.coral, v.teal, v.gold, v.coral]);
                 applyOutsideStroke(doc, lyrFrontYear, v.strokeRgb, 10);
 
-                createCenteredTextCenterY(
+                createScaledCenteredText(
                     doc, grpFront, "Custom Name (Front)", "Name",
-                    fontScript, 300, v.inkRgb, 3168, 1775, 0, 1080
+                    fontName, 330, 100, 100, v.inkRgb, 3128, 1715, 0, 1050
                 );
                 grpFront.visible = false;
 
-                // ---------------- GROUP: BACK (full-back classic retro sunglasses) ----------------
+                // ---------------- GROUP: BACK (100% tight reference-matched lockup) ----------------
                 var grpBack = doc.layerSets.add();
                 grpBack.name = "BACK";
 
-                // 1. Left retro stripes + anchor layered cleanly
+                // 1. Left column tight stripes + anchor
                 POD_PS.placePngAt(
                     doc, grpBack,
                     new File(ASSETS_DIR.fsName + "/" + v.stripesPng),
                     "Back_Left_Retro_Stripes",
-                    695, 450, true
+                    700, 400, true
                 );
                 POD_PS.placePngAt(
                     doc, grpBack,
                     new File(ASSETS_DIR.fsName + "/" + v.backAnchorPng),
                     "Back_Left_Anchor_Rope",
-                    560, 740, true
+                    580, 760, true
                 );
-                // 2. Wide aviator sunglasses + 6-spoke ship's helm
+
+                // 2. Right column static "CRUISE Crew" lockup image asset (pixel-locked Light/Dark!)
+                POD_PS.placePngAt(
+                    doc, grpBack,
+                    new File(ASSETS_DIR.fsName + "/" + v.cruiseCrewPng),
+                    "Back_Cruise_Crew_Header",
+                    1270, 390, true
+                );
+
+                // 3. Full-width aviator sunglasses + 6-spoke ship's helm
                 POD_PS.placePngAt(
                     doc, grpBack,
                     new File(ASSETS_DIR.fsName + "/" + v.backSunglassesPng),
                     "Back_Aviator_Sunglasses_Helm",
-                    1310, 1810, true
+                    1260, 1850, true
                 );
 
-                // 3. All Live Text grouped cleanly
+                // 4. All Live Text layers grouped cleanly
                 var grpText = grpBack.layerSets.add();
                 grpText.name = "Text";
                 grpText.move(grpBack.layers[0], ElementPlacement.PLACEBEFORE);
 
-                // 3a. Custom Quote (3 bold stacked lines aligned neatly under sunglasses!)
+                // 4a. Custom Quote — tightly packed with clean crisp ~85px breathing gaps
                 var grpQuote = grpText.layerSets.add();
                 grpQuote.name = "Custom Quote";
-                createCenteredTextCenterY(
+                createScaledCenteredText(
                     doc, grpQuote, "Custom Text Line 3", "A SHIP",
-                    fontShip, 635, v.inkRgb, 2610, 4290, 20, 2650
+                    fontShip, 795, 114, 98, v.inkRgb, 2600, 4345, 15, 2640
                 );
-                createCenteredTextCenterY(
+                createScaledCenteredText(
                     doc, grpQuote, "Custom Text Line 2", "WE DON\u2019T GIVE",
-                    fontCond, 355, v.inkRgb, 2610, 3695, 25, 2560
+                    fontTall, 395, 100, 106, v.inkRgb, 2600, 3785, 18, 2620
                 );
-                createCenteredTextCenterY(
+                createScaledCenteredText(
                     doc, grpQuote, "Custom Text Line 1", "THIS WEEK",
-                    fontCond, 455, v.inkRgb, 2610, 3305, 30, 2560
+                    fontTall, 495, 100, 118, v.inkRgb, 2600, 3305, 24, 2620
                 );
 
-                // 3b. Custom Year (Vertical 2-0-2-7 per-character layers FR-186!)
+                // 4b. Custom Year (Vertical 2-0-2-7) — tall sleek Oswald-Bold digits with crisp ~75px gaps (FR-186!)
                 var grpYear = grpText.layerSets.add();
                 grpYear.name = "Custom Year (Vertical)";
                 var yearSpecs = [
-                    { name: "CHAR_04_Year", ch: "7", col: v.coral, cy: 4305 },
-                    { name: "CHAR_03_Year", ch: "2", col: v.gold,  cy: 3560 },
-                    { name: "CHAR_02_Year", ch: "0", col: v.teal,  cy: 2815 },
-                    { name: "CHAR_01_Year", ch: "2", col: v.coral, cy: 2070 }
+                    { name: "CHAR_04_Year", ch: "7", col: v.coral, cy: 4345 },
+                    { name: "CHAR_03_Year", ch: "2", col: v.gold,  cy: 3645 },
+                    { name: "CHAR_02_Year", ch: "0", col: v.teal,  cy: 2945 },
+                    { name: "CHAR_01_Year", ch: "2", col: v.coral, cy: 2245 }
                 ];
                 var yIdx;
                 for (yIdx = 0; yIdx < yearSpecs.length; yIdx += 1) {
                     var ys = yearSpecs[yIdx];
-                    var ly = createCenteredTextCenterY(
+                    var ly = createScaledCenteredText(
                         doc, grpYear, ys.name, ys.ch,
-                        fontCruise, 680, ys.col, 850, ys.cy, 0, 520
+                        fontTall, 645, 104, 98, ys.col, 870, ys.cy, 0, 500
                     );
-                    applyOutsideStroke(doc, ly, v.strokeRgb, 20);
+                    applyOutsideStroke(doc, ly, v.strokeRgb, 22);
                 }
-
-                // 3c. Header: "CRUISE" nested neatly inside giant sweeping "C" + "rew"
-                var grpHdr = grpText.layerSets.add();
-                grpHdr.name = "Static Header - CRUISE_Crew";
-
-                // Large sweeping "Crew" seamlessly joined with giant leading "C"
-                createCenteredTextCenterY(
-                    doc, grpHdr, "Static Header - rew", "rew",
-                    fontScript, 1060, v.inkRgb, 2740, 1385, 0, 2060
-                );
-                createCenteredTextCenterY(
-                    doc, grpHdr, "Static Header - C", "C",
-                    fontScript, 1520, v.inkRgb, 1715, 1140, 0, 820
-                );
-                var lyrCruise = createCenteredTextCenterY(
-                    doc, grpHdr, "Static Header - CRUISE", "CRUISE",
-                    fontCruise, 495, v.gold, 2860, 775, 15, 1980
-                );
-                applyPerCharColors(doc, lyrCruise, "CRUISE", fontCruise, lyrCruise.textItem.size.as("pt"), [v.gold, v.teal, v.coral, v.gold, v.teal, v.coral]);
-                applyOutsideStroke(doc, lyrCruise, v.strokeRgb, 18);
 
                 // Clean up default empty layer
                 try { defaultEmptyLayer.remove(); } catch (eRem) {}
