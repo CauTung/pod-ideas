@@ -173,6 +173,15 @@ def paste_rounded_cover(base: Image.Image, src: Image.Image, box, radius=24):
     return sc, ox, oy
 
 
+def draw_box_badge(draw: ImageDraw.ImageDraw, cx: float, cy: float, num_str: str, r: int = 21, fill=CORAL, halo=WHITE):
+    draw.ellipse([cx - r - 3, cy - r - 3, cx + r + 3, cy + r + 3], fill=halo)
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill)
+    fn = F_BLACK(25)
+    bb = draw.textbbox((0, 0), num_str, font=fn)
+    nw, nh = bb[2] - bb[0], bb[3] - bb[1]
+    draw.text((cx - nw / 2.0 - bb[0], cy - nh / 2.0 - bb[1]), num_str, font=fn, fill=WHITE)
+
+
 def draw_centered_text(draw, cx, y, text, font, fill):
     bb = draw.textbbox((0, 0), text, font=font)
     w = bb[2] - bb[0]
@@ -282,10 +291,7 @@ def build_guide(src_concept: Path, out_png: Path, out_jpg: Path, edition_label: 
     d.rounded_rectangle(zb, radius=23, fill=CORAL)
     draw_centered_text(d, (zb[0] + zb[2]) / 2, zb[1] + 9, "ZOOM 2.2×", F_BOLD(21), WHITE)
 
-    # Connector line from pocket dashed box -> top-right of zoom loupe
-    d.line([(emb_box[0], emb_box[3] - 10), (loupe_box[2] - 10, loupe_box[1] + 12)], fill=CORAL, width=4)
-
-    # Exact boxes INSIDE magnified zoom loupe for "2027" & "Name"
+    # Exact boxes INSIDE magnified zoom loupe for "2027" & "Name" + numbered corner badges (no arrows!)
     def map_loupe_box(sx0, sy0, sx1, sy1):
         lx0, ly0, lx1, ly1 = loupe_box[0] + 6, loupe_box[1] + 6, loupe_box[2] - 6, loupe_box[3] - 6
         cw = loupe_crop_src[2] - loupe_crop_src[0]
@@ -303,30 +309,16 @@ def build_guide(src_concept: Path, out_png: Path, out_jpg: Path, edition_label: 
     fn_box = map_loupe_box(384, 360, 508, 424)   # Front "Name"
     draw_dashed_rounded_rect(d, fy_box, radius=10, color=CORAL, width=5, dash=12, gap=8)
     draw_dashed_rounded_rect(d, fn_box, radius=12, color=CORAL, width=5, dash=12, gap=8)
+    draw_box_badge(d, fy_box[0] - 4, fy_box[1] - 4, "1")
+    draw_box_badge(d, fn_box[0] - 4, fn_box[1] - 4, "2")
 
-    # Front Callout Pills BELOW Front photo (y=1482..1716, clean side-by-side layout!)
+    # Front Callout Pills BELOW Front photo (y=1485..1712)
     p1_box = (85, 1485, 503, 1712)
     p2_box = (527, 1485, 945, 1712)
     draw_callout_pill(d, p1_box, "1", "ENTER YEAR", "e.g. 2027 (Front)")
     draw_callout_pill(d, p2_box, "2", "ENTER NAME", "e.g. Sarah, Mom")
 
-    # Crisp curved arrows from zoom loupe boxes -> Pill #1 (routing cleanly LEFT around "Name"!) & Pill #2
-    draw_curved_arrow(
-        d,
-        (fy_box[0] - 6, (fy_box[1] + fy_box[3]) / 2.0),
-        (90, 1280),
-        ((p1_box[0] + p1_box[2]) / 2.0 - 40, p1_box[1] + 2),
-        color=CORAL, width=7, head_len=24, head_w=19, halo_color=WHITE,
-    )
-    draw_curved_arrow(
-        d,
-        (fn_box[2] + 6, (fn_box[1] + fn_box[3]) / 2.0),
-        (680, 1265),
-        ((p2_box[0] + p2_box[2]) / 2.0, p2_box[1] + 2),
-        color=CORAL, width=7, head_len=24, head_w=19, halo_color=WHITE,
-    )
-
-    # ---------------- BACK CALLOUTS (local coords inside back_src cropped at x=586!) ----------------
+    # ---------------- BACK CALLOUTS (clean dashed boxes + numbered corner badges, no arrows!) ----------------
     by_src = (680 - 586, 392, 749 - 586, 756)    # Back vertical "2-0-2-7"
     bt_src = (751 - 586, 526, 1084 - 586, 758)   # Back 3-line "THIS WEEK WE DON'T GIVE A SHIP"
     by_box = map_src_box(by_src, back_box, b_sc, b_ox, b_oy)
@@ -334,26 +326,13 @@ def build_guide(src_concept: Path, out_png: Path, out_jpg: Path, edition_label: 
 
     draw_dashed_rounded_rect(d, by_box, radius=14, color=CORAL, width=6, dash=15, gap=10)
     draw_dashed_rounded_rect(d, bt_box, radius=16, color=CORAL, width=6, dash=16, gap=10)
+    draw_box_badge(d, by_box[0] - 2, by_box[1] - 2, "3")
+    draw_box_badge(d, bt_box[2] - 2, bt_box[1] - 2, "4")
 
     p3_box = (1055, 1485, 1425, 1712)
     p4_box = (1449, 1485, 1915, 1712)
     draw_callout_pill(d, p3_box, "3", "ENTER YEAR", "e.g. 2027 (Back)")
     draw_callout_pill(d, p4_box, "4", "CUSTOM TEXT", "e.g. WE DON'T GIVE A SHIP")
-
-    draw_curved_arrow(
-        d,
-        ((by_box[0] + by_box[2]) / 2.0, by_box[3] + 6),
-        (1240, 1410),
-        ((p3_box[0] + p3_box[2]) / 2.0, p3_box[1] + 2),
-        color=CORAL, width=7, head_len=24, head_w=19, halo_color=WHITE,
-    )
-    draw_curved_arrow(
-        d,
-        ((bt_box[0] + bt_box[2]) / 2.0, bt_box[3] + 6),
-        (1650, 1410),
-        ((p4_box[0] + p4_box[2]) / 2.0, p4_box[1] + 2),
-        color=CORAL, width=7, head_len=24, head_w=19, halo_color=WHITE,
-    )
 
     # 5. Bottom Conversion Step Bar
     bar = (55, 1785, 1945, 1945)
