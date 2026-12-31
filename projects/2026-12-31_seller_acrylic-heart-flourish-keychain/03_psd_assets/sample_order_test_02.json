@@ -1,0 +1,11 @@
+{
+  "sku": "KEYCHAIN-ACRYLIC-ARCH-02",
+  "title": "Personalized Clear Acrylic Arch Wedding Photo Keychain",
+  "custom_fields": {
+    "Enter Couple Names": "Grace & Jason",
+    "Enter Custom Date": "JUNE 14, 2026",
+    "Select Photo Style": "Color",
+    "Upload Photo 1": "https://example.com/customer_wedding_photo.jpg"
+  },
+  "has_cutout": false
+}

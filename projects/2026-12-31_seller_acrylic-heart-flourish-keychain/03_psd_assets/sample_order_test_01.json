@@ -1,0 +1,11 @@
+{
+  "sku": "KEYCHAIN-ACRYLIC-HEART-01",
+  "title": "Personalized Clear Acrylic Polaroid Wedding Photo Keychain with Heart Flourish",
+  "custom_fields": {
+    "Enter Name 1 (Left)": "Grace",
+    "Enter Name 2 (Right)": "Jason",
+    "Select Photo Style": "Color",
+    "Upload Photo 1": "https://example.com/customer_wedding_photo.jpg"
+  },
+  "has_cutout": false
+}
