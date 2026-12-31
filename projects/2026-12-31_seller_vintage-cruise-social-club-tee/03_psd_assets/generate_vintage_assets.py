@@ -15,15 +15,15 @@ PATINA_MASK_PATH = ASSETS_DIR / "vintage_text_patina_mask.png"
 CANVAS_W = 4500
 CANVAS_H = 5100
 
-TARGET_ART_W = 3600
-TARGET_ART_MAX_H = 3020
-ART_TOP_Y = 920  # Hugs tightly beneath arched "SAIL AWAY"
+TARGET_ART_W = 4040
+TARGET_ART_MAX_H = 3400
+ART_TOP_Y = 700  # Fills canvas generously with ~4% side margins matching reference
 
-WAVES_W = 3420
-WAVES_H = 560
+WAVES_W = 3900
+WAVES_H = 620
 
-ICONS_W = 3760
-ICONS_H = 300
+ICONS_W = 4100
+ICONS_H = 330
 
 COLORWAYS = [
     {"id": 1, "slug": "Ivory", "garment": "Ivory", "ink_name": "Dusty Blue", "hex": "#5B82B3", "bg_hex": "#F3EFE6"},
@@ -194,74 +194,74 @@ def build_flank_icons_alpha() -> np.ndarray:
     img = Image.new("L", (w, h), 0)
     draw = ImageDraw.Draw(img)
 
-    # 1. Left vintage outlined 5-point star (centered at x=420, y=150 — hugs tightly to family name)
-    cx, cy = 420 * ss, 150 * ss
-    r_out = 78 * ss
-    r_in = 33 * ss
+    # 1. Left vintage outlined 5-point star (centered at x=380, y=165)
+    cx, cy = 380 * ss, 165 * ss
+    r_out = 86 * ss
+    r_in = 36 * ss
     pts = []
     for i in range(10):
         ang = math.radians(-90 + i * 36)
         rad = r_out if i % 2 == 0 else r_in
         pts.append((cx + math.cos(ang) * rad, cy + math.sin(ang) * rad))
-    draw.polygon(pts, outline=255, width=14 * ss)
-    draw.ellipse((cx - 12 * ss, cy - 12 * ss, cx + 12 * ss, cy + 12 * ss), fill=255)
+    draw.polygon(pts, outline=255, width=15 * ss)
+    draw.ellipse((cx - 13 * ss, cy - 13 * ss, cx + 13 * ss, cy + 13 * ss), fill=255)
 
-    # 2. Right chunky classic vintage nautical anchor tilted -32 deg (~235 px tall)
-    tw = 320 * ss
+    # 2. Right chunky classic vintage nautical anchor tilted -32 deg (~260 px tall)
+    tw = 350 * ss
     tile = Image.new("L", (tw, tw), 0)
     td = ImageDraw.Draw(tile)
     acx = tw // 2
-    stroke = 26 * ss
+    stroke = 29 * ss
 
     # Shackle ring at top
-    ring_r = 24 * ss
-    ring_cy = 50 * ss
+    ring_r = 26 * ss
+    ring_cy = 54 * ss
     td.ellipse(
         (acx - ring_r, ring_cy - ring_r, acx + ring_r, ring_cy + ring_r),
         outline=255,
-        width=14 * ss,
+        width=15 * ss,
     )
     # Thick vertical shank
-    shank_top = 74 * ss
-    shank_bot = 252 * ss
+    shank_top = 80 * ss
+    shank_bot = 276 * ss
     td.line((acx, shank_top, acx, shank_bot), fill=255, width=stroke)
-    td.ellipse((acx - 14 * ss, shank_bot - 14 * ss, acx + 14 * ss, shank_bot + 14 * ss), fill=255)
+    td.ellipse((acx - 15 * ss, shank_bot - 15 * ss, acx + 15 * ss, shank_bot + 15 * ss), fill=255)
 
     # Thick horizontal stock bar with rounded knobbed ends
-    stock_y = 112 * ss
-    stock_hw = 62 * ss
-    td.line((acx - stock_hw, stock_y, acx + stock_hw, stock_y), fill=255, width=21 * ss)
+    stock_y = 122 * ss
+    stock_hw = 68 * ss
+    td.line((acx - stock_hw, stock_y, acx + stock_hw, stock_y), fill=255, width=23 * ss)
     for sx in (acx - stock_hw, acx + stock_hw):
-        td.ellipse((sx - 14 * ss, stock_y - 14 * ss, sx + 14 * ss, stock_y + 14 * ss), fill=255)
+        td.ellipse((sx - 15 * ss, stock_y - 15 * ss, sx + 15 * ss, stock_y + 15 * ss), fill=255)
 
     # Bold curved fluke arc
-    arc_bbox = (acx - 90 * ss, 114 * ss, acx + 90 * ss, 258 * ss)
+    arc_bbox = (acx - 98 * ss, 124 * ss, acx + 98 * ss, 282 * ss)
     td.arc(arc_bbox, start=16, end=164, fill=255, width=stroke)
 
     # Chunky triangular fluke arrow tips
-    l_base_x, l_base_y = acx - 78 * ss, 206 * ss
+    l_base_x, l_base_y = acx - 86 * ss, 226 * ss
     td.polygon(
         [
-            (l_base_x - 24 * ss, l_base_y - 26 * ss),
-            (l_base_x - 20 * ss, l_base_y + 28 * ss),
-            (l_base_x + 22 * ss, l_base_y + 6 * ss),
+            (l_base_x - 26 * ss, l_base_y - 28 * ss),
+            (l_base_x - 22 * ss, l_base_y + 30 * ss),
+            (l_base_x + 24 * ss, l_base_y + 6 * ss),
         ],
         fill=255,
     )
-    r_base_x, r_base_y = acx + 78 * ss, 206 * ss
+    r_base_x, r_base_y = acx + 86 * ss, 226 * ss
     td.polygon(
         [
-            (r_base_x + 24 * ss, r_base_y - 26 * ss),
-            (r_base_x + 20 * ss, r_base_y + 28 * ss),
-            (r_base_x - 22 * ss, r_base_y + 6 * ss),
+            (r_base_x + 26 * ss, r_base_y - 28 * ss),
+            (r_base_x + 22 * ss, r_base_y + 30 * ss),
+            (r_base_x - 24 * ss, r_base_y + 6 * ss),
         ],
         fill=255,
     )
 
     tile_rot = tile.rotate(-32, resample=Image.Resampling.BICUBIC, expand=True)
     rx, ry = tile_rot.size
-    paste_x = 3340 * ss - rx // 2
-    paste_y = 150 * ss - ry // 2
+    paste_x = 3720 * ss - rx // 2
+    paste_y = 165 * ss - ry // 2
     img.paste(tile_rot, (paste_x, paste_y), tile_rot)
 
     out = img.resize((ICONS_W, ICONS_H), resample=Image.Resampling.LANCZOS)

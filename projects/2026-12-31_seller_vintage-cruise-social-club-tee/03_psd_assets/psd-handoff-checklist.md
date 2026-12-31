@@ -4,19 +4,19 @@
 - **Dự án:** `projects/2026-12-31_seller_vintage-cruise-social-club-tee/`
 - **Concept đã chốt:** Concept 01 (`02_concepts/concept_01_polish_master.png`)
 - **Loại sản phẩm:** Áo thun Comfort Colors in 1 mặt trước (`FRONT`), 1 màu đơn sắc (texture patina bạc nhẹ tự nhiên ở hình + mask nhẹ trên tiêu đề/script, ô tên gia đình & năm giữ nét rõ sắc), **0 Disney / Mickey IP**.
-- **Quy cách file PSD:** `4500 × 5100 px @ 300 DPI`, RGB 8-bit, nền trong suốt (`alpha == 0` đạt `78.61%`).
+- **Quy cách file PSD:** `4500 × 5100 px @ 300 DPI`, RGB 8-bit, nền trong suốt (`alpha == 0` đạt `72.99%`, phủ rộng full-canvas chừa viền thoáng ~4% hai bên).
 
 ---
 
 ## 1. Thư mục đầu ra & Font đã khóa
 
 - **9 file PSD thành phẩm (`04_psd_output/`, lưu cục bộ / gitignored):**
-  - `04_psd_output/1.psd` .. `04_psd_output/9.psd` *(~24.6–26.7 MB/file; lấy `1.psd`..`6.psd` nếu bán gói 6 màu).*
+  - `04_psd_output/1.psd` .. `04_psd_output/9.psd` *(~27.8–30.4 MB/file; lấy `1.psd`..`6.psd` nếu bán gói 6 màu).*
 - **Tái tạo tự động 1-click trên mọi máy có Photoshop:**
   - `03_psd_assets/run_build_psd.bat "<thu-muc-dich>"` *(gọi `build_psd.jsx`, dùng thư viện chuẩn `plugins/pod-idea-studio/skills/approved-to-psd-assets/scripts/ps_common_es3.jsxinc`).*
 - **Font Live Text đã resolve thực tế trong Adobe Photoshop (khớp Concept 01):**
   - Vintage Serif Display (`SAIL AWAY`, `EST.`, `2027`, `THE ANDERSON FAMILY`, `CUSTOM TEXT`): **`AppleGaramond-Bold`** *(số `2027` lining thẳng hàng, dáng chữ cao cổ điển)*
-  - Vintage Calligraphic Script (`Social Club`): **`BallantinesScriptEFBold`** *(nét uốn mềm có vòng đầu `S`/`C` giống mẫu duyệt)*
+  - Vintage Calligraphic Script (`Social Club`): **`BelaYasmine`** *(Bela Yasmine — đúng font yêu cầu của Seller/Designer)*
 - **Ảnh preview kiểm chứng:**
   - Bảng tổng hợp 9 màu: `03_psd_assets/previews/PSD_9_COLORS_PREVIEW.jpg`
   - Từng màu: `03_psd_assets/previews/01_Ivory.jpg` .. `09_White.jpg`
@@ -27,16 +27,16 @@
 
 ```text
 ├── [Group] Text (ON)
-│   ├── [Type] Custom Top Curved Text (ON)  — "SAIL AWAY" (Arc Warp 27%, AppleGaramond-Bold + Layer Mask patina nhẹ 6.6%)
+│   ├── [Type] Custom Top Curved Text (ON)  — "SAIL AWAY" (Arc Warp 24%, AppleGaramond-Bold + Layer Mask patina nhẹ 6.6%)
 │   ├── [Type] Static EST (ON)              — "EST." (tiêu đề tĩnh bên trái đường chân trời, nét đậm đặc)
 │   ├── [Type] Custom Year (ON)             — "2027" (bên phải đường chân trời, lining figure, nét đậm đặc)
-│   ├── [Type] Custom Text (Script) (ON)    — "Social Club" (BallantinesScriptEFBold + Layer Mask patina nhẹ 6.6%)
-│   ├── [Type] Custom Family Name (ON)      — "THE ANDERSON FAMILY" (AppleGaramond-Bold, auto-fit maxWidth 2960px, nét đậm đặc)
+│   ├── [Type] Custom Text (Script) (ON)    — "Social Club" (BelaYasmine + Layer Mask patina nhẹ 6.6%)
+│   ├── [Type] Custom Family Name (ON)      — "THE ANDERSON FAMILY" (AppleGaramond-Bold, auto-fit maxWidth 3040px, nét đậm đặc)
 │   └── [Type] Custom Bottom Text (OFF)     — "CUSTOM TEXT" (tùy chọn, ẩn mặc định)
 └── [Group] Artwork (ON)
     ├── [Pixel] Bottom_Flank_Icons (ON)     — ngôi sao 5 cánh đậm (trái) + mỏ neo nghiêng -32° (phải) ôm sát tên gia đình
-    ├── [Pixel] Vintage_Cruise_Artwork (ON) — tàu mũi mỏ neo + mặt trời + la bàn + bánh lái + hải âu + 2 cây cọ (3600×2979, 0 chữ, 0 IP)
-    └── [Pixel] Ocean_Waves_Layer (ON)      — dải gợn sóng biển ngang khắc nét mảnh (Opacity 75%) lót sau "Social Club"
+    ├── [Pixel] Vintage_Cruise_Artwork (ON) — tàu mũi mỏ neo + mặt trời + la bàn + bánh lái + hải âu + 2 cây cọ (4040×3343, 0 chữ, 0 IP)
+    └── [Pixel] Ocean_Waves_Layer (ON)      — dải gợn sóng biển ngang khắc nét mảnh (3900×620, Opacity 68%) lót sau "Social Club"
 ```
 
 - **Đảm bảo kỹ thuật:**
@@ -50,7 +50,7 @@
 
 | Công cụ kiểm định | Kết quả | Chi tiết |
 |---|---|---|
-| `run_and_verify_psd.py` | **PASS** | 9/9 PSDs `4500×5100 px @ 300 DPI`, `RGB 8-bit`, `layers=11`, `Groups=2`, `Type=6`, `alpha==0: 78.61%` (`bbox [112, 110, 1008, 1137]`), `sig=93fa87324cee12ec` |
+| `run_and_verify_psd.py` | **PASS** | 9/9 PSDs `4500×5100 px @ 300 DPI`, `RGB 8-bit`, `layers=11`, `Groups=2`, `Type=6`, `alpha==0: 72.99%` (`bbox [49, 29, 1076, 1211]`), `sig=93fa87324cee12ec` |
 | `validate_with_photoshop_agent.py` (kèm `sample_order_test.json`) | **GREEN** | 9/9 PSDs đạt **`GREEN`** (`text_only` / `FREEFORM_CUTOUT`), **`structural_sig count: 1` (`c4ebaf40e340474b`) → PASS** |
 | `qc_rules.evaluate_tier1_qc` | **PASS** | 9/9 PSDs đạt **`PASS (0 issue(s))`** |
 
@@ -91,7 +91,7 @@
 
 - [x] `1.psd`..`9.psd` nền trong suốt sạch (`alpha==0` xác minh qua `_tmp_01.png` & `_tmp_02.png`).
 - [x] `0` yếu tố Disney/Mickey (đã thay mũi tàu bằng mỏ neo, cờ góc trái bằng la bàn + hải âu, năm `1998` bằng `2027`).
-- [x] Font `AppleGaramond-Bold` + `BallantinesScriptEFBold`, lớp sóng biển `Ocean_Waves_Layer`, mask patina nhẹ không phá hủy khớp Concept 01.
+- [x] Font `AppleGaramond-Bold` + `BelaYasmine`, bố cục phóng to full-canvas (`4040×3343`), lớp sóng biển `Ocean_Waves_Layer`, mask patina nhẹ không phá hủy khớp mẫu duyệt.
 - [x] Chữ tên và năm rõ nét trên cả 3 cặp tonal nhẹ (`Ivory`, `Blossom`, `Mustard`).
 - [x] Đồng nhất `structural_sig` giữa cả 9 file (`validate_with_photoshop_agent.py` báo `GREEN`, `0 issues`).
 - [x] Đã xoá file tạm (`_scratch_assets_check.jpg`, `_tmp_compare_ref_vs_psd.jpg`, `_tmp_01.png`, `_tmp_02.png`).

@@ -1,7 +1,7 @@
 /*
  * Auto-PSD Builder — Vintage 1-Color Cruise Social Club Tee (9 Comfort Colors Editions)
  * Canvas: 4500 x 5100 px @ 300 DPI, RGB 8-bit, Transparent Background
- * Fonts: AppleGaramond-Bold (tall flared vintage serif, lining figures) + BallantinesScriptEFBold (sweeping calligraphic script)
+ * Fonts: AppleGaramond-Bold (tall flared vintage serif, lining figures) + BelaYasmine (sweeping script)
  * Archetype: 1-sided front-print monochrome tee, 100% Live Photoshop Text, 0 Disney/Mickey IP
  *
  * Strictly pure ES3 ASCII. Uses shared helper library ps_common_es3.jsxinc.
@@ -26,38 +26,38 @@
     var CANVAS_H = 5100;
     var CENTER_X = 2250;
 
-    // Layout constants synced with layout_metrics.json (3600 x 2979 at (450, 920), horizon~3624)
-    var ART_X0 = 450;
-    var ART_Y0 = 920;
-    var WAVES_TOP_Y = 3670;
+    // Layout constants synced with layout_metrics.json (4040 x 3343 at (230, 700), horizon~3735)
+    var ART_X0 = 230;
+    var ART_Y0 = 700;
+    var WAVES_TOP_Y = 3780;
 
-    // Text geometry matched tightly to Concept 01 (02_concepts/concept_01_polish_master.png)
-    var TOP_ARC_SIZE_PX = 560;
-    var TOP_ARC_TRACKING = 30;
-    var TOP_ARC_MAX_W = 3680;
-    var TOP_ARC_BEND = 27;
+    // Enlarged full-canvas geometry matched tightly to user screenshot (4500 x 5100 @ 300 DPI)
+    var TOP_ARC_SIZE_PX = 680;
+    var TOP_ARC_TRACKING = 45;
+    var TOP_ARC_MAX_W = 4120;
+    var TOP_ARC_BEND = 24;
     var TOP_ARC_CX = CENTER_X;
-    var TOP_ARC_CY = 805;
+    var TOP_ARC_CY = 540;
 
-    var EST_YEAR_SIZE_PX = 225;
+    var EST_YEAR_SIZE_PX = 265;
     var EST_YEAR_TRACKING = 30;
-    var EST_LEFT_X = 470;
-    var YEAR_RIGHT_X = 4030;
-    var EST_YEAR_TOP_Y = 3355;
+    var EST_LEFT_X = 200;
+    var YEAR_RIGHT_X = 4300;
+    var EST_YEAR_TOP_Y = 3455;
 
-    var SCRIPT_SIZE_PX = 740;
-    var SCRIPT_MAX_W = 3640;
-    var SCRIPT_TOP_Y = 3700;
+    var SCRIPT_SIZE_PX = 880;
+    var SCRIPT_MAX_W = 3650;
+    var SCRIPT_TOP_Y = 3810;
 
-    var FAMILY_SIZE_PX = 230;
-    var FAMILY_TRACKING = 65;
-    var FAMILY_MAX_W = 2960;
-    var FAMILY_TOP_Y = 4340;
+    var FAMILY_SIZE_PX = 275;
+    var FAMILY_TRACKING = 50;
+    var FAMILY_MAX_W = 3040;
+    var FAMILY_TOP_Y = 4605;
 
-    var BOTTOM_OPT_SIZE_PX = 120;
-    var BOTTOM_OPT_TRACKING = 85;
-    var BOTTOM_OPT_MAX_W = 3200;
-    var BOTTOM_OPT_TOP_Y = 4660;
+    var BOTTOM_OPT_SIZE_PX = 115;
+    var BOTTOM_OPT_TRACKING = 80;
+    var BOTTOM_OPT_MAX_W = 3400;
+    var BOTTOM_OPT_TOP_Y = 4910;
 
     var COLORWAYS = [
         { id: 1, slug: "Ivory",      label: "Ivory",       inkRgb: [91, 130, 179],  bgRgb: [243, 239, 230] },
@@ -124,10 +124,10 @@
             "Georgia-Bold"
         ]);
         var scriptFont = POD_PS.resolveFont(fontMap, [
+            "BelaYasmine",
+            "Bela Yasmine",
             "BallantinesScriptEFBold",
-            "DancingScript-Bold",
-            "GreatVibes-Regular",
-            "Allura-Regular"
+            "DancingScript-Bold"
         ]);
         logLines.push("[INFO] Output folder: " + OUT_DIR.fsName);
         logLines.push("[INFO] Resolved serifFont: " + serifFont);
@@ -163,9 +163,9 @@
                 textGrp = doc.layerSets.add();
                 textGrp.name = "Text";
 
-                // 1. Place Ocean_Waves_Layer below ship & palms (75% opacity for crisp script legibility)
+                // 1. Place Ocean_Waves_Layer below ship & palms (68% opacity for crisp script legibility)
                 wavesLyr = POD_PS.placePngExact(doc, artGrp, wavesFile, "Ocean_Waves_Layer", true);
-                wavesLyr.opacity = 75;
+                wavesLyr.opacity = 68;
                 if (doc.artLayers.length > 0 && doc.artLayers[doc.artLayers.length - 1].name === "Layer 1") {
                     doc.artLayers[doc.artLayers.length - 1].remove();
                 }
@@ -210,7 +210,7 @@
                     scriptFont, SCRIPT_SIZE_PX, 0,
                     CENTER_X, SCRIPT_TOP_Y, cw.inkRgb, null, true, DPI
                 );
-                applyTypeScaleAndBold(lyrScript, 108, 100, false);
+                applyTypeScaleAndBold(lyrScript, 105, 100, false);
                 centerLayerHorizAndTopY(lyrScript, CENTER_X, SCRIPT_TOP_Y);
                 POD_PS.autoFitTextWidth(lyrScript, SCRIPT_SIZE_PX, CENTER_X, SCRIPT_TOP_Y, SCRIPT_MAX_W, "center", DPI);
                 if (PATINA_MASK_FILE.exists) {
@@ -238,11 +238,11 @@
                 lyrTop = POD_PS.createCenteredText(
                     doc, textGrp, "Custom Top Curved Text", "SAIL AWAY",
                     serifFont, TOP_ARC_SIZE_PX, TOP_ARC_TRACKING,
-                    CENTER_X, 340, cw.inkRgb, null, true, DPI
+                    CENTER_X, 140, cw.inkRgb, null, true, DPI
                 );
-                applyTypeScaleAndBold(lyrTop, 132, 92, true);
-                centerLayerHorizAndTopY(lyrTop, CENTER_X, 340);
-                POD_PS.autoFitTextWidth(lyrTop, TOP_ARC_SIZE_PX, CENTER_X, 340, TOP_ARC_MAX_W, "center", DPI);
+                applyTypeScaleAndBold(lyrTop, 128, 96, true);
+                centerLayerHorizAndTopY(lyrTop, CENTER_X, 140);
+                POD_PS.autoFitTextWidth(lyrTop, TOP_ARC_SIZE_PX, CENTER_X, 140, TOP_ARC_MAX_W, "center", DPI);
                 POD_PS.applyTextArcWarp(doc, lyrTop, TOP_ARC_BEND, 0, TOP_ARC_CX, TOP_ARC_CY);
                 if (PATINA_MASK_FILE.exists) {
                     POD_PS.applyMaskFromPng(doc, lyrTop, PATINA_MASK_FILE);
