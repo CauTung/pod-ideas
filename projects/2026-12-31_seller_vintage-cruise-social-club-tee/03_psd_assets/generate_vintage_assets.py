@@ -288,9 +288,13 @@ def main() -> None:
     raw_img = Image.open(RAW_PATH)
     alpha_full = extract_monochrome_alpha(raw_img)
     x0, y0, x1, y1 = find_trim_bbox(alpha_full, thresh=18, pad=10)
-    alpha_crop = alpha_full[y0:y1, x0:x1]
+    alpha_crop = alpha_full[y0:y1, x0:x1].copy()
     cw, ch = alpha_crop.shape[1], alpha_crop.shape[0]
-    print(f"[INFO] Raw size: {raw_img.size}, trimmed bbox: ({x0},{y0})-({x1},{y1}) -> {cw}x{ch}")
+    # Remove the 2 isolated hawsepipe/anchor blobs on the lower bow hull (safe padding, zero collateral)
+    # Left blob bbox=(264,413)-(293,450), Right blob bbox=(366,414)-(394,452) in 661x547 crop
+    alpha_crop[408:457, 259:298] = 0
+    alpha_crop[408:457, 361:399] = 0
+    print(f"[INFO] Raw size: {raw_img.size}, trimmed bbox: ({x0},{y0})-({x1},{y1}) -> {cw}x{ch} (bow blobs removed)")
 
     scale = min(TARGET_ART_W / cw, TARGET_ART_MAX_H / ch)
     new_w = int(round(cw * scale))
